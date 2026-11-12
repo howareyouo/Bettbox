@@ -131,6 +131,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
         (k, e) => MapEntry(k, e as String),
       ) ??
       const <String, String>{},
+  externalEditor: json['externalEditor'] as String? ?? '',
 );
 
 Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
@@ -201,6 +202,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'tracerouteOptions': instance.tracerouteOptions,
       'mobileDashboardSizes': instance.mobileDashboardSizes,
       'desktopDashboardSizes': instance.desktopDashboardSizes,
+      'externalEditor': instance.externalEditor,
     };
 
 const _$StartSwitchStyleEnumMap = {
