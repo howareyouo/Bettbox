@@ -770,7 +770,7 @@ enum OverlayPhase {
   error,
 }
 
-enum ImportOption { code, url, file }
+enum ImportOption { url, file }
 
 enum ScrollPositionCacheKeys { tools, profiles, proxiesList, proxiesTabList }
 
