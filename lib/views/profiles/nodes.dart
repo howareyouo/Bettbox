@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
-import 'package:bett_box/pages/editor.dart';
 import 'package:bett_box/pages/scan.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
@@ -231,31 +230,24 @@ class AddNodeView extends StatelessWidget {
     await _import(context, utf8.decode(bytes, allowMalformed: true));
   }
 
-  void _handleManual(
+  Future<void> _handleManual(
     BuildContext context, {
     String? title,
     String content = '',
-    List<Language> languages = const [],
-    bool allowSaveUnmodified = false,
     VoidCallback? onHelp,
-  }) {
-    BaseNavigator.push(
-      context,
-      EditorPage(
+  }) async {
+    final input = await globalState.showCommonDialog<String>(
+      child: InputDialog(
         title: title ?? appLocalizations.addNode,
-        content: content,
-        languages: languages,
-        allowSaveUnmodified: allowSaveUnmodified,
+        value: content,
+        maxLines: 10,
         onHelp: onHelp,
-        onSave: (editorContext, _, content) async {
-          final nodes = await _parse(content);
-          if (nodes == null) return;
-          if (editorContext.mounted) Navigator.of(editorContext).pop();
-          if (context.mounted) Navigator.of(context).pop(nodes);
-        },
       ),
-      maintainState: false,
     );
+    if (input == null || input.trim().isEmpty) return;
+    final nodes = await _parse(input);
+    if (nodes == null) return;
+    if (context.mounted) Navigator.of(context).pop(nodes);
   }
 
   Future<void> _handleWarp(BuildContext context) async {
@@ -428,8 +420,6 @@ class AddNodeView extends StatelessWidget {
                       context,
                       title: title,
                       content: content,
-                      languages: const [Language.yaml],
-                      allowSaveUnmodified: true,
                       onHelp: () => showOverlayHelp(kind),
                     ),
                   ),

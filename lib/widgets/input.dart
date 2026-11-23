@@ -176,6 +176,7 @@ class InputDialog extends StatefulWidget {
   final int maxLines;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final VoidCallback? onHelp;
 
   const InputDialog({
     super.key,
@@ -192,6 +193,7 @@ class InputDialog extends StatefulWidget {
     this.maxLines = 1,
     this.keyboardType,
     this.textInputAction,
+    this.onHelp,
     this.autovalidateMode = AutovalidateMode.onUserInteraction,
   });
 
@@ -258,6 +260,14 @@ class _InputDialogState extends State<InputDialog> with IdleAutofocusMixin {
       },
       child: CommonDialog(
         title: title,
+        titleTrailing: widget.onHelp == null
+            ? null
+            : IconButton(
+                onPressed: widget.onHelp,
+                visualDensity: VisualDensity.compact,
+                tooltip: appLocalizations.overlayHelp,
+                icon: const Icon(Icons.help_outline_rounded, size: 22),
+              ),
         actions: [
           if (widget.resetValue != null &&
               textController.value.text != widget.resetValue) ...[
