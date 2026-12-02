@@ -57,15 +57,19 @@ jobs:
             echo "main changed: $LAST_SHA -> $SOURCE_SHA"
           fi
 
-      # 跟随上游:main rebase 上游时 CI(build.yaml) pin 的 Flutter 版本随 main 走,
-      # 权威版本即 main 上的 build.yaml。解析失败时兜底读 pubspec environment.flutter;
-      # 仍失败回退默认值并打 warning,不静默用错版本。
+      # 跟随上游:main rebase 上游时 CI pin 的 Flutter 版本随 main 走。
+      # 解析顺序:build.yaml 的 flutter-version → .fvmrc(上游改用 version-file
+      # 后的权威 pin) → pubspec environment.flutter → 默认值;均不静默用错版本。
       # SDK/构建缓存 key 含版本号,版本没变则缓存照常命中,稳态不受影响。
       - name: Detect Flutter version
         id: fver
         run: |
           V=$(grep -E 'flutter-version:' .github/workflows/build.yaml 2>/dev/null \
               | grep -oE '[0-9]+\.[0-9x]+\.[0-9x]+' | tail -n 1)
+          if [ -z "$V" ]; then
+            V=$(grep -oE '"flutter"[[:space:]]*:[[:space:]]*"[^"]+"' .fvmrc 2>/dev/null \
+                | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | tail -n 1)
+          fi
           if [ -z "$V" ]; then
             V=$(sed -n '/^environment:/,/^[^ ]/p' pubspec.yaml 2>/dev/null \
                 | grep -E 'flutter:' \

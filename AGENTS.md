@@ -52,7 +52,8 @@ CI 全程不感知 upstream。
 | `windows_only/delete_manifest.txt` | 删除清单：每行一个 `git rm` 目标，`#` 注释 |
 | `windows_only/patches/*.patch` | 手工裁剪补丁：`strip_iperf_scan.patch`（iperf 页）、`strip_nodes_scan.patch`（节点库页） |
 
-Flutter 版本由 CI 从 main 的 `.github/workflows/build.yaml` pin 解析（兜底读 pubspec），
+Flutter 版本由 CI 依次从 main 的 `.github/workflows/build.yaml` pin、
+`.fvmrc`（上游自 v1.20.3 起改用 version-file）解析（兜底读 pubspec），
 rebase 上游时自动跟进，无需手动指定。
 
 ### jni 依赖摘除（步骤 3.5 + 3.6 + 3.7）
