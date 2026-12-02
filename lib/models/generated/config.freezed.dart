@@ -127,7 +127,8 @@ as IperfOptions,localPingOptions: null == localPingOptions ? _self.localPingOpti
 as LocalPingOptions,tracerouteOptions: null == tracerouteOptions ? _self.tracerouteOptions : tracerouteOptions // ignore: cast_nullable_to_non_nullable
 as TracerouteOptions,mobileDashboardSizes: null == mobileDashboardSizes ? _self.mobileDashboardSizes : mobileDashboardSizes // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,desktopDashboardSizes: null == desktopDashboardSizes ? _self.desktopDashboardSizes : desktopDashboardSizes // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,
+as Map<String, String>,externalEditor: null == externalEditor ? _self.externalEditor : externalEditor // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 /// Create a copy of AppSettingProps
@@ -400,6 +401,7 @@ class _AppSettingProps implements AppSettingProps {
   return EqualUnmodifiableMapView(_desktopDashboardSizes);
 }
 
+@override@JsonKey() final  String externalEditor;
 
 /// Create a copy of AppSettingProps
 /// with the given fields replaced by the non-null parameter values.
@@ -509,7 +511,8 @@ as IperfOptions,localPingOptions: null == localPingOptions ? _self.localPingOpti
 as LocalPingOptions,tracerouteOptions: null == tracerouteOptions ? _self.tracerouteOptions : tracerouteOptions // ignore: cast_nullable_to_non_nullable
 as TracerouteOptions,mobileDashboardSizes: null == mobileDashboardSizes ? _self._mobileDashboardSizes : mobileDashboardSizes // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,desktopDashboardSizes: null == desktopDashboardSizes ? _self._desktopDashboardSizes : desktopDashboardSizes // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,
+as Map<String, String>,externalEditor: null == externalEditor ? _self.externalEditor : externalEditor // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
