@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/models/models.dart';
-import 'package:bett_box/pages/editor.dart';
+import 'package:bett_box/pages/viewer.dart';
 import 'package:bett_box/pages/toolbox/common.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
@@ -24,24 +24,28 @@ void _showRuntimeConfig(BuildContext context) {
     return;
   }
   unawaited(
-    BaseNavigator.push(
-      context,
-      EditorPage(
-        title: 'DNS',
-        readOnly: true,
-        expandedKey: 'dns',
-        contentLoader: () async {
-          final content = await globalState.getRuntimeConfigContent(
-            patchConfig: globalState.config.patchClashConfig,
-            profile: profile,
-          );
-          if (!_dnsKeyPattern.hasMatch(content)) {
-            globalState.showNotifier(appLocalizations.dnsNotEnabled);
-          }
-          return content;
-        },
-      ),
-      maintainState: false,
+    globalState.appController.safeRun(
+      () async {
+        final content = await globalState.getRuntimeConfigContent(
+          patchConfig: globalState.config.patchClashConfig,
+          profile: profile,
+        );
+        if (!_dnsKeyPattern.hasMatch(content)) {
+          globalState.showNotifier(appLocalizations.dnsNotEnabled);
+        }
+        if (!context.mounted) return;
+        await BaseNavigator.push<String>(
+          context,
+          ViewerPage(
+            title: 'DNS',
+            content: content,
+            highlightMode: editorYamlMode,
+          ),
+          maintainState: false,
+        );
+      },
+      needLoading: true,
+      title: appLocalizations.tip,
     ),
   );
 }

@@ -12,7 +12,6 @@ import 'application.dart';
 import 'clash/core.dart';
 import 'common/common.dart';
 import 'common/external_control.dart';
-import 'common/network_matcher.dart';
 import 'common/url_import.dart';
 import 'models/models.dart';
 
