@@ -113,9 +113,14 @@ done
 # 父包版本须与本 fork 直接依赖的 API 兼容（2.3.5 与 2.5.6 的 lib/ 逐字节一致）。
 # 格式与 JNI_FREE_PINS 相同（“父包=版本=sha256”），3.6 一并改写。父包版本必须钉死：
 # 区间约束挡不住（低版本的 android 窗口会被环境下限排除）。
+# file_picker：android_file_picker 换占位包后，父包不再把 file_picker_platform_interface
+# 卡在 main 的 4.3.0，解析器升到 4.5.0，而 lock 里其余子包仍旧代 → 编译期
+# `FilePickerXxx.saveFile has fewer named arguments than ... saveFile`。把 interface
+# 钉回 main 的 4.3.0（13.4.x 的约束就是 ^4.3.0），子包可整体升到同代。
 JNI_FREE_PINS='
 path_provider=2.1.6=a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825
 shared_preferences=2.3.5=a752ce92ea7540fc35a0d19722816e04d0e72828a4200e83a98cf1a1eb524c9a
+file_picker_platform_interface=4.3.0=a2ef71c4628f92a4471d424576e3bf7042b40a2683c9f9a0e3033a7fc7f7763c
 '
 resolve_override_pins() {
   echo "$JNI_FREE_PINS" | sed '/^$/d'
@@ -239,9 +244,14 @@ done <<< "$ANDROID_ONLY_STUBS"
 # 13.4.x（子包同代发布），换成 0.0.1 占位包后解析器会升到 13.6.x，而其余子包
 # （file_picker_platform_interface 等）仍停在 main 的旧版本 → 编译期
 # `FilePickerXxx.saveFile has fewer named arguments than ... saveFile`。这里把父包
-# 收窄到 main 的大版本，子包便与占位包同代；上游升 file_picker 时同步改这一行。
+# 收窄到 main 的大版本，并把子包下限提到与 13.4.x 同代（interface 由 JNI_FREE_PINS
+# 钉回 4.3.0）；上游升 file_picker 时同步改这两张表。
 ANDROID_STUB_PARENT_PINS='
 file_picker=^13.4.0
+file_picker_web=^4.3.0
+file_picker_darwin=^2.6.0
+file_picker_linux=^2.0.6
+windows_file_picker=^2.1.0
 '
 while IFS='=' read -r pkg ver; do
   [ -n "$pkg" ] || continue
