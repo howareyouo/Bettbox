@@ -154,6 +154,8 @@ jobs:
           echo "lock=$(git rev-parse HEAD:pubspec.lock)" >> "$GITHUB_OUTPUT"
           echo "pubspec=$(git rev-parse HEAD:pubspec.yaml)" >> "$GITHUB_OUTPUT"
           echo "buildyaml=$(git rev-parse HEAD:build.yaml)" >> "$GITHUB_OUTPUT"
+          # Android 占位包：改了它们就是改了依赖图
+          echo "androidstubs=$(git rev-parse HEAD:windows_only/android_stubs)" >> "$GITHUB_OUTPUT"
 
       - name: Restore Go build cache
         id: go
@@ -237,7 +239,7 @@ jobs:
           # .dart_tool 里的 package_config.json 是依赖解析状态，缓存会把旧的
           # 依赖图带回来（曾致 generated_plugins.cmake 保留 jni → LNK1181）
           path: build/windows
-          key: flutter-${{ steps.flutter.outputs.VERSION }}-${{ steps.corehash.outputs.core_hash }}-${{ steps.keys.outputs.lib }}-${{ steps.keys.outputs.windows }}-${{ steps.keys.outputs.assets }}-${{ steps.keys.outputs.plugins }}-${{ steps.keys.outputs.arb }}-${{ steps.keys.outputs.lock }}-${{ steps.keys.outputs.pubspec }}-${{ steps.keys.outputs.buildyaml }}
+          key: flutter-${{ steps.flutter.outputs.VERSION }}-${{ steps.corehash.outputs.core_hash }}-${{ steps.keys.outputs.lib }}-${{ steps.keys.outputs.windows }}-${{ steps.keys.outputs.assets }}-${{ steps.keys.outputs.plugins }}-${{ steps.keys.outputs.arb }}-${{ steps.keys.outputs.lock }}-${{ steps.keys.outputs.pubspec }}-${{ steps.keys.outputs.buildyaml }}-${{ steps.keys.outputs.androidstubs }}
           # 前缀复用：同 Flutter 版本 + 同 core（CORE_SHA256 未变）时，
           # 用最近一次的 build/windows 做 CMake/MSVC 增量编译；
           # restore 命中不算 cache-hit，build 步骤照跑，产物正确性不受影响
@@ -276,7 +278,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: build/windows
-          key: flutter-${{ steps.flutter.outputs.VERSION }}-${{ steps.corehash.outputs.core_hash }}-${{ steps.keys.outputs.lib }}-${{ steps.keys.outputs.windows }}-${{ steps.keys.outputs.assets }}-${{ steps.keys.outputs.plugins }}-${{ steps.keys.outputs.arb }}-${{ steps.keys.outputs.lock }}-${{ steps.keys.outputs.pubspec }}-${{ steps.keys.outputs.buildyaml }}
+          key: flutter-${{ steps.flutter.outputs.VERSION }}-${{ steps.corehash.outputs.core_hash }}-${{ steps.keys.outputs.lib }}-${{ steps.keys.outputs.windows }}-${{ steps.keys.outputs.assets }}-${{ steps.keys.outputs.plugins }}-${{ steps.keys.outputs.arb }}-${{ steps.keys.outputs.lock }}-${{ steps.keys.outputs.pubspec }}-${{ steps.keys.outputs.buildyaml }}-${{ steps.keys.outputs.androidstubs }}
 
       - name: Package zip
         run: |

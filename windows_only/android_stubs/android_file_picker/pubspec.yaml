@@ -12,8 +12,10 @@ dependencies:
     sdk: flutter
   file_picker_platform_interface: ^4.5.0
 
-# 保留 implements 声明，使上级插件仍被视为有实现方的联邦插件；本包不声明
-# platforms，任何平台都不会注册实现（Windows 端本就不调用）。
+# platforms 必须存在即便为空（Flutter CLI 要求）；空表 = 任何平台都不注册实现。
+# 保留 implements 声明，使上级插件仍被视为有实现方的联邦插件（Windows 端本就不
+# 调用其 Android 实现）。
 flutter:
   plugin:
     implements: file_picker
+    platforms: {}
