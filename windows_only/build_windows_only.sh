@@ -235,6 +235,18 @@ while read -r pkg; do
   [ -n "$pkg" ] || continue
   override_to "$pkg" "{path: windows_only/android_stubs/$pkg}"
 done <<< "$ANDROID_ONLY_STUBS"
+# 占位包会放松父包的约束：android_file_picker ^2.4.0 原本把 file_picker 卡在
+# 13.4.x（子包同代发布），换成 0.0.1 占位包后解析器会升到 13.6.x，而其余子包
+# （file_picker_platform_interface 等）仍停在 main 的旧版本 → 编译期
+# `FilePickerXxx.saveFile has fewer named arguments than ... saveFile`。这里把父包
+# 收窄到 main 的大版本，子包便与占位包同代；上游升 file_picker 时同步改这一行。
+ANDROID_STUB_PARENT_PINS='
+file_picker=^13.4.0
+'
+while IFS='=' read -r pkg ver; do
+  [ -n "$pkg" ] || continue
+  override_to "$pkg" "$ver"
+done <<< "$ANDROID_STUB_PARENT_PINS"
 
 # --- 3.6 同步 pubspec.lock，与 3.5 注入的 override 保持一致 ---
 # 只改 pubspec.yaml 不够：lock 仍是 main 的解析结果（含 jni 与被压版本的上游），
