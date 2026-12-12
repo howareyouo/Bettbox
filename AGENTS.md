@@ -28,7 +28,7 @@ build_windows_only.sh（裁剪脚本，幂等）
    ├─ 以 main 为基线建干净 worktree
    ├─ 按 delete_manifest.txt 删除非 Windows 平台文件/目录
    ├─ 应用 patches/*.patch（手工裁剪补丁）
-   ├─ pubspec 追加 dependency_overrides（摘除 Android 专属 jni 依赖链）
+   ├─ pubspec 追加 dependency_overrides（Android 实现包 → android_stubs/ 占位包）
    ├─ 记录源 SHA（.source-sha）
    └─ commit → push 到 windows-only 分支（无历史包袱）
    ▼
@@ -51,71 +51,48 @@ CI 全程不感知 upstream。
 | `windows_only/build_windows_only.sh` | 裁剪脚本：`build_windows_only.sh [源 ref，默认 main] [输出分支，默认 windows-only-rebuild]`；退出码 `2` = 补丁无法应用（现场保留在 `.worktrees/`） |
 | `windows_only/delete_manifest.txt` | 删除清单：每行一个 `git rm` 目标，`#` 注释 |
 | `windows_only/patches/*.patch` | 手工裁剪补丁：`strip_iperf_scan.patch`（iperf 页）、`strip_nodes_scan.patch`（节点库页） |
+| `windows_only/android_stubs/` | Android 实现占位包（每个 0.0.1 本地包，`publish_to: none`），3.55 把它们覆盖到 `*_android` 等包上；说明见其 `README.md` |
 
 Flutter 版本由 CI 依次从 main 的 `.github/workflows/build.yaml` pin、
 `.fvmrc`（上游自 v1.20.3 起改用 version-file）解析（兜底读 pubspec），
 rebase 上游时自动跟进，无需手动指定。
 
-### jni 依赖摘除（步骤 3.5 + 3.6 + 3.7）
+### Android 依赖摘除（步骤 3.55 → 3.5 → 3.6 → 3.7 → 3.8）
 
-以下 Android 实现包从某版本起依赖 `jni`/`jni_flutter`（jnigen 直连方案），其
-Windows 垫片在构建期链接 `jvm.lib`（仅 JDK 提供），而 Windows 端从不调用：
+fork 只出 Windows 产物。Android 平台实现包（`path_provider_android`、
+`shared_preferences_android`、`image_picker_android`、`url_launcher_android`、
+`android_file_picker`，以及仅被它们使用的 `flutter_plugin_android_lifecycle`、
+`jni`/`jni_flutter`/`jni_util`）在 Windows 构建里不注册、不编译，却把整条 Android
+侧依赖悬在依赖图中，还曾把 jni 拉进来——jni 是 ffiPlugin，Windows 垫片要链
+`jvm.lib`；真炸在运行期：v1.20.4 安装包里 jni 的 FFI 注册带崩 app_links，浏览器
+拉起 `bettbox://` 后弹不出订阅导入框。
 
-| 包 | 首个带 jni 的版本 | 钉住的版本 |
-|---|---|---|
-| `path_provider_android` | 2.3.0 | 2.2.19（父包钉 `path_provider` 2.1.6） |
-| `shared_preferences_android` | 2.5.0 | 2.4.23（父包钉 `shared_preferences` 2.3.5） |
+**3.55 的做法**：pub 的 `dependency_overrides` 只收版本约束，不能把包指向另一个包，
+故在 `windows_only/android_stubs/` 放一组 0.0.1 本地占位包（`publish_to: none`，
+联邦实现包依赖父包的 `*_platform_interface`，并保留 `implements:` 声明让该插件仍算
+有实现方），用 `{path: windows_only/android_stubs/<包>}` 覆盖上去。解析出的包集合
+与 main 一致，但这些条目指向空包：锁文件里没有 jni，也没有 Android 实现代码。
+维护入口是脚本里的 `ANDROID_IMPL_STUBS` / `ANDROID_ONLY_STUBS` 两张表。
 
-两个包都必须钉：**只钉一个不够**，任何一个漏掉都会把整条 jni 链拉回来，链接期
-照样 `LNK1181: cannot open input file '...jvm.lib'`。
+另外在 Windows 上按 `plugin.platforms` 会直接剔掉 Android 命中的插件注册，而运行时
+只注册声明了 `windows` 平台的插件——占位包不声明 platforms，所以任何平台都不会
+注册它们。
 
-**父包也必须钉**：`shared_preferences ^2.5.5` / `path_provider ^2.1.6` 的 SDK 下限
-（flutter ≥3.44 / ≥3.38）已越过目标 android 版本的 release 下限，只钉 android 包时
-解析器照样选 2.5.x（实测 Flutter 3.47.9 下 lock 仍含 jni 1.2.1）；link 阶段还可能
-被掩盖，真正炸在运行期——v1.20.4 安装包的 jni FFI 插件把 app_links 注册带崩，
-浏览器拉起 `bettbox://` 后弹不出订阅导入框。父包钉到“其 android 约束里的旧窗口仍
-对当前 SDK 可见”的版本：`shared_preferences` 2.3.5、`path_provider` 2.1.6。
+**3.5 / 3.6（jni 文本摘除）仍保留兜底**：若占位包被绕过（例如上游把某实现包从
+父包依赖中删掉、改为直接依赖），3.6 仍会按 `JNI_FREE_PINS` 改写 lock 并断言无
+`jni`；3.8 断言 `generated_plugins.cmake` 与 lock 无 jni。
 
-维护入口是脚本顶部的数据表 `JNI_FREE_PINS`，每行 `包=版本=sha256`（父包、
-android 包都在表里）：
-
-```
-path_provider=2.1.6=a7f4874f…
-path_provider_android=2.2.19=3b4c1fc3…
-shared_preferences=2.3.5=a752ce92…
-shared_preferences_android=2.4.23=e8d4762b…
-```
-
-- 发现新的「带 jni 的 Android 实现包」→ 往表里加一行（值从 pub 上该版本的
-  `archive_sha256` 取），3.5 注入 override、3.6 改写 lock 都自动跟进。
-- 表里的包必须仍在父包约束内，且该版本对 CI Flutter 版本可见（environment 下限
-  不能高于 CI 版本），否则 `pub get` 解析失败。
-- 升级父包时要一并复核：父包的 android 约束窗口里是否还有无 jni 的版本，环境下限
-  是否仍可见；不行就继续钉住父包。
-- **脚本侧追加而非补丁文件**：上游 pubspec 变动不会弄断；若上游已含同名 override
-  键，脚本跳过并警告，不产生重复 YAML 键。
-
-**步骤 3.6 必须一起存在**：只改 pubspec 不够，`pubspec.lock` 仍是 main 的解析
-结果（带 jni 与被压版本的上游），提交上去与 override 自相矛盾。CI 的
-`flutter pub get` 会在临时工作区纠正它，但纠正结果不会回到分支，于是每次重建都
-带着旧 lock 重新开始——缓存状态一变就退回链接 `jvm.lib`（LNK1181）。故 3.6 在
-注入 override 后按 `JNI_FREE_PINS` 改写 lock：`dependency` 改
-`"direct overridden"`、`version` 与 `sha256` 换成目标值，整条删掉
-`jni`/`jni_flutter`/`jni_util`，再断言 lock 中无 `jni` 且每个 pin 的版本与
-sha256 都对，不成立则 `exit 2` 保留现场，不让矛盾走到链接阶段才炸。
-
-**为什么用文本替换而不是 `flutter pub get`**：sync job 跑在 `ubuntu-latest` 上，
-不装 Flutter（版本解析只为传给 build job）。三个 jni 包在 lock 里全是
-`transitive`，唯一上游就是被压的包。验证方式：脚本产出 vs 真跑
-`flutter pub get` 后 `diff`，必须逐字节一致。
+**lock 的最终形态**：`sync` 只做文本改写（无 Flutter），改不出 path 源条目，所以
+分支上的 lock 里占位包仍是 main 的 hosted 条目（父包则按 pin 改写为 2.1.6 / 2.3.5）。
+CI 的 `flutter pub get` 会把它纠正为 `source: path`——这一点与 main 的 lock 本来就
+要被纠正一样，不是矛盾，故不在 3.8 断言。
 
 **步骤 3.7** 顺手把 `windows/flutter/generated_plugin*` 里残留的 `  jni` 行删掉：
-这些文件是按 main 的 lock 生成的，被原样带进本分支就与 override 自相矛盾。CI 的
-`flutter pub get` 会重写它们，但不该依赖下游兜底——留着的文件会让「分支上的依赖图」
-说谎，排查时误导人。
+这些文件是按 main 的 lock 生成的，被原样带进本分支就与 override 自相矛盾。
 
-**排障**：CI `Prepare Flutter deps` 日志里出现任何 `jni` 字样（`+ jni`、
-`* xxx_android 2.5.x (was 2.4.28)`）就说明 table 漏了一个来源。
+**新增 Android 专属依赖时**（升级联邦插件常见）：在 `android_stubs/` 建占位包、
+往表里加一行，重跑脚本。若作用域不对（某包已在 Windows 端被真实引用），`pub get`
+会以找不到符号/包报错，而不会静默丢功能。
 
 ### delete_manifest 分层原则
 
@@ -170,7 +147,7 @@ git push origin main                          # 触发 §3 的自动发布
 | main/上游代码引用了被 delete_manifest 删除的文件（如 `scan.dart`） | 优先在 main 内优雅解决（运行时判断、条件导入）；确需摘除 → 新增手工补丁 |
 | 改动了补丁目标文件（`iperf.dart`） | main 保持不改它；上游重构逼改 → 按新代码重做 `strip_iperf_scan.patch` |
 | 删除/重命名了 delete_manifest 里的路径 | fork 永久移除 → 删清单行；只是移动 → 改行内路径 |
-| 上游 pubspec 引入新的「Android 专属且带 jni/Windows 垫片」依赖 | 往脚本顶部 `JNI_FREE_PINS` 加一行 `包=版本=sha256`；3.5 注入 override、3.6 改写 lock 与断言都自动跟进 |
+| 上游 pubspec 引入新的「Android 专属」依赖（含带 jni/Windows 垫片的） | 在 `windows_only/android_stubs/<包>/` 建占位包（照 README），往 `ANDROID_IMPL_STUBS` 或 `ANDROID_ONLY_STUBS` 加一行；3.55 注入 override 自动跟进（3.8 的 jni 断言仍然生效） |
 | 调整裁剪/构建/CI 脚本 | 直接改，改完按 §6 验证 |
 
 ## 6. 验证（改动涉及裁剪时必做）
@@ -187,7 +164,7 @@ grep -c '^  jni' pubspec.lock                            # 必须为 0
 二次确认。Windows 的实际编译只能靠 CI 验证（本机可跑 `flutter build windows` 但
 耗时，通常 CI 兜底即可）。
 
-改动 `JNI_FREE_PINS` 或 3.6 的改写逻辑后，务必用下面的方式校验改写结果与真实解析
+改动 `ANDROID_IMPL_STUBS` / `ANDROID_ONLY_STUBS` / `JNI_FREE_PINS` 或 3.6 的改写逻辑后，务必用下面的方式校验改写结果与真实解析
 逐字节一致（CI 上没 Flutter，只能靠本机守这道门）：
 
 ```bash
@@ -212,6 +189,7 @@ cd .worktrees/windows-only-rebuild && cp pubspec.lock /tmp/textlock.txt \
 | `.worktrees/` 残留 | `git worktree remove --force .worktrees/<名> && git worktree prune`（脚本下次运行也会自动清理） |
 
 ## 8. 硬性规则
+- fork 不要 Android：新插件若带 Android 实现，按 §2「Android 依赖摘除」做占位包，不把 Android 依赖留在依赖图里。
 
 - 功能代码只在 main 上改；windows-only 分支是生成物，本地改动无意义。
 - `windows_only/patches/*.patch` 手工维护：目标文件在 main 必须保持未改；

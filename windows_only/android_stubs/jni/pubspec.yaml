@@ -1,0 +1,10 @@
+name: jni
+description: Windows 专用占位：替代 jni，无任何代码。
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+  flutter: '>=3.3.0'
+
+dependencies: {}

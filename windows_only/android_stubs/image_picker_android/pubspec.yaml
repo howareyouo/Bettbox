@@ -1,0 +1,19 @@
+name: image_picker_android
+description: Windows 专用占位：替代 image_picker_android，不声明任何平台实现。
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  image_picker_platform_interface: ^2.11.0
+
+# 保留 implements 声明，使上级插件仍被视为有实现方的联邦插件；本包不声明
+# platforms，任何平台都不会注册实现（Windows 端本就不调用）。
+flutter:
+  plugin:
+    implements: image_picker

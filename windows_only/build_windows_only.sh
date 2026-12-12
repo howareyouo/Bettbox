@@ -7,8 +7,10 @@
 #   2. 按 windows_only/delete_manifest.txt 删除非 Windows 平台目录/文件
 #   3. 应用 windows_only/patches/*.patch（手工裁剪补丁，如引用摘除）
 #   3.5 pubspec 追加 dependency_overrides 摘除 Android 专属 jni 依赖链
+#   3.55 Android 平台实现包覆盖为本地占位包（android_stubs/），依赖图无 Android 实现
 #   3.6 同步 pubspec.lock（摘除 jni 条目，3.5 必须配套 3.6）
 #   3.7 摘除生成文件（generated_plugin*）里的 jni 插件行
+#   3.8 兜底断言：插件列表/lock 无 jni，Android 实现条目指向占位包
 #   4. 提交并记录源 SHA（.source-sha），供 CI 对比自上次构建以来 main 是否变化
 #   5. 新分支保存在 worktree 仓库中，CI 负责 push 到 windows-only
 #
@@ -104,6 +106,8 @@ done
 #     shared_preferences 2.3.5（android ^2.3.4 → 2.4.x，均无 jni）
 #     path_provider       2.1.6（android ^2.2.5 → 2.2.x，均无 jni）
 #   再钉 android 包到该窗口内的最后一个无 jni 版本（2.4.23 / 2.2.19）。
+# 2026-12 后续：3.55 改为把 *_android 包整体覆盖成本地占位包，android 两行 pin
+# 已移除；父包 pin 保留，缩窄其 android 约束窗口，只是兜底。
 # path_provider 2.1.6 本身就是 main 的版本，这里显式列出只为让 lock 的
 # dependency 标记变成 direct overridden，与真实解析保持一致。
 # 父包版本须与本 fork 直接依赖的 API 兼容（2.3.5 与 2.5.6 的 lib/ 逐字节一致）。
@@ -111,9 +115,7 @@ done
 # 区间约束挡不住（低版本的 android 窗口会被环境下限排除）。
 JNI_FREE_PINS='
 path_provider=2.1.6=a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825
-path_provider_android=2.2.19=3b4c1fc3aa55ddc9cd4aa6759984330d5c8e66aa7702a6223c61540dc6380c37
 shared_preferences=2.3.5=a752ce92ea7540fc35a0d19722816e04d0e72828a4200e83a98cf1a1eb524c9a
-shared_preferences_android=2.4.23=e8d4762b1e2e8578fc4d0fd548cebf24afd24f49719c08974df92834565e2c53
 '
 resolve_override_pins() {
   echo "$JNI_FREE_PINS" | sed '/^$/d'
@@ -133,6 +135,9 @@ override_has() {
 # 变动不会弄断）。已存在的 override 键跳过并警告，避免产生重复 YAML 键。
 # 本函数还就地改写 dev_dependencies 里的 flutter_rust_bridge：上游用 any，
 # 套了 dependency_overrides 后必须收敛成 overrides 里的精确版本。
+#
+# 注：*_android 包自 3.55 起被覆盖成本地占位包，恒不含 jni；这里只钉父包，保持
+# 上游约束窗口宽度不变即可（覆盖值必须在父包约束内才有意义）。
 inject_overrides() {
   local pins yaml_block=""
   pins=$(resolve_override_pins)
@@ -179,6 +184,58 @@ inject_overrides() {
 echo "==> 摘除 jni 依赖链（dependency_overrides）"
 inject_overrides
 
+# --- 3.55 摘除 Android 平台实现包 ---
+# fork 只出 Windows 产物，Android 平台实现包（MethodChannel 垫片、AppCompat 资源、
+# android_file_picker 等）在 Windows 构建里不注册、不参与编译，却把整条 Android
+# 侧依赖（image_picker_android → flutter_plugin_android_lifecycle，以及历史上把
+# jni 拉进依赖图的 path_provider_android / shared_preferences_android）悬在依赖
+# 图里。pub 的 override 只收版本约束，不能改成“包名”，故用 windows_only/
+# android_stubs/ 下的 0.0.1 本地占位包（声明 publish_to: none，只依赖父包的
+# platform_interface）顶替：平台接口不变，实现不再进依赖图。新增联邦插件的 Android
+# 实现 → 照 stubs/README.md 建一个占位包，并在下表加一行。
+ANDROID_IMPL_STUBS='
+path_provider_android
+shared_preferences_android
+image_picker_android
+url_launcher_android
+android_file_picker
+'
+# 仅被 Android 实现包使用的传递依赖：父包约束要求它存在，但 fork 里没有也不需要
+# 真实实现，同上用占位包顶替。
+ANDROID_ONLY_STUBS='
+flutter_plugin_android_lifecycle
+jni
+jni_flutter
+jni_util
+'
+echo "==> 摘除 Android 平台实现包（dependency_overrides -> android_stubs）"
+override_to() { # $1=包名 $2=override 值
+  if override_has "$1"; then
+    echo "    warn pubspec 已在 overrides 中含 $1，跳过" >&2
+    return 0
+  fi
+  export OVR_KEY="$1" OVR_VAL="$2"
+  if grep -q '^dependency_overrides:' pubspec.yaml; then
+    awk '!done && /^dependency_overrides:/ { print; print "  " ENVIRON["OVR_KEY"] ": " ENVIRON["OVR_VAL"]; done=1; next } { print }' \
+      pubspec.yaml > pubspec.yaml.tmp && mv pubspec.yaml.tmp pubspec.yaml
+  else
+    printf '\ndependency_overrides:\n  %s: %s\n' "$1" "$2" >> pubspec.yaml
+  fi
+  echo "    overr $1 -> $2"
+}
+while read -r pkg; do
+  [ -n "$pkg" ] || continue
+  if [ ! -f "windows_only/android_stubs/$pkg/pubspec.yaml" ]; then
+    echo "ERROR: 缺少占位包 windows_only/android_stubs/$pkg" >&2
+    exit 2
+  fi
+  override_to "$pkg" "{path: windows_only/android_stubs/$pkg}"
+done <<< "$ANDROID_IMPL_STUBS"
+while read -r pkg; do
+  [ -n "$pkg" ] || continue
+  override_to "$pkg" "{path: windows_only/android_stubs/$pkg}"
+done <<< "$ANDROID_ONLY_STUBS"
+
 # --- 3.6 同步 pubspec.lock，与 3.5 注入的 override 保持一致 ---
 # 只改 pubspec.yaml 不够：lock 仍是 main 的解析结果（含 jni 与被压版本的上游），
 # 提交上去与本分支的 override 自相矛盾。CI 的 flutter pub get 会在临时工作区里
@@ -187,9 +244,10 @@ inject_overrides
 #
 # 这里用文本替换而非 `flutter pub get`：sync job 跑在 ubuntu-latest 上，没有装
 # Flutter。改写是安全的——每个 pin 的版本与 sha256 都写在 JNI_FREE_PINS 里，只需
-# 替换 version / sha256 与 dependency 标记；jni 三兄弟在 lock 里全是 transitive，
-# 上游就是被压的包，整条删掉即可。父包（path_provider / shared_preferences 本身）
-# 同为 direct main，被 overrides 改写后 dependency 应变为 direct overridden。
+# 替换 version / sha256 与 dependency 标记。3.55 已把 *_android 包覆盖成本地占位
+# 包（source: path），jni 不再有上游；这里只钉父包（direct main → 被 overrides
+# 改写后变为 direct overridden）。万一 lock 仍残留 jni 条目（上游直接依赖 jni），
+# 整条删掉，由 3.8 与真实解析的 `dart pub get` 兜底。
 echo "==> 同步 pubspec.lock（摘除 jni 条目，套用 override 版本）"
 # pins 通过 ENVIRON 传（带换行，awk -v 会转义）；每条 "包=版本=sha256"
 export PIN_LINES="$(resolve_override_pins)"
@@ -203,7 +261,7 @@ awk '
       pin_sha[f[1]] = f[3]
     }
   }
-  # 条目起始行：先判 jni（整条丢弃），否则记录当前包名供下面改写
+  # 条目起始行：先判 jni（整条丢弃，3.55 之后不应出现），否则记录当前包名
   /^  [a-z0-9_]+:$/ {
     pkg = $0
     sub(/^  /, "", pkg); sub(/:$/, "", pkg)
