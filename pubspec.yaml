@@ -70,6 +70,17 @@ dependencies:
   cupertino_ui: ^1.1.4
   phosphoricons_flutter: ^1.1.1
 dependency_overrides:
+  jni_util: {path: windows_only/android_stubs/jni_util}
+  jni_flutter: {path: windows_only/android_stubs/jni_flutter}
+  jni: {path: windows_only/android_stubs/jni}
+  flutter_plugin_android_lifecycle: {path: windows_only/android_stubs/flutter_plugin_android_lifecycle}
+  android_file_picker: {path: windows_only/android_stubs/android_file_picker}
+  url_launcher_android: {path: windows_only/android_stubs/url_launcher_android}
+  image_picker_android: {path: windows_only/android_stubs/image_picker_android}
+  shared_preferences_android: {path: windows_only/android_stubs/shared_preferences_android}
+  path_provider_android: {path: windows_only/android_stubs/path_provider_android}
+  path_provider: 2.1.6
+  shared_preferences: 2.3.5
   flutter_rust_bridge: 2.13.0
   hotkey_manager_linux:
     path: plugins/hotkey_manager_linux
