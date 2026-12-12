@@ -93,23 +93,53 @@ done
 #
 # 新增条目的判据：pub 上某包某个版本起 `dependencies` 出现 jni。列在这里的包必须
 # 仍在父包约束内（否则 pub 解析直接失败，脚本会因 set -e 中止）。
+#
+# 2026-12 修正（导入订阅拉拉起不来）：原先只钉 android 包不够。父包
+# `shared_preferences ^2.5.5` / `path_provider ^2.1.6` 的 SDK 下限（>=3.44 /
+# >=3.38）都已越过目标 android 版本的 release 下限，而 android 新版本自身又要求
+# 更新的 SDK——于是就算把 android 包 override 到 2.4.28，解析器照样会选 2.5.5。
+# 实测（dart pub get，Flutter 3.47.9）：只钉 android 包 → lock 里仍是 jni 1.2.1。
+# 可行组合（同样在 3.47.9 上验证过，jni 条目为 0，改写结果与真实解析逐字节一致）：
+#   父包也钉到“其 android 约束 ∩ 目标 android 版本环境”的版本：
+#     shared_preferences 2.3.5（android ^2.3.4 → 2.4.x，均无 jni）
+#     path_provider       2.1.6（android ^2.2.5 → 2.2.x，均无 jni）
+#   再钉 android 包到该窗口内的最后一个无 jni 版本（2.4.23 / 2.2.19）。
+# path_provider 2.1.6 本身就是 main 的版本，这里显式列出只为让 lock 的
+# dependency 标记变成 direct overridden，与真实解析保持一致。
+# 父包版本须与本 fork 直接依赖的 API 兼容（2.3.5 与 2.5.6 的 lib/ 逐字节一致）。
+# 格式与 JNI_FREE_PINS 相同（“父包=版本=sha256”），3.6 一并改写。父包版本必须钉死：
+# 区间约束挡不住（低版本的 android 窗口会被环境下限排除）。
 JNI_FREE_PINS='
-path_provider_android=2.2.23=149441ca6e4f38193b2e004c0ca6376a3d11f51fa5a77552d8bd4d2b0c0912ba
-shared_preferences_android=2.4.28=1e12aafe408aa50da80edfd679a2a6bf63ba7ab37c7fa98286da459a757b3399
+path_provider=2.1.6=a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825
+path_provider_android=2.2.19=3b4c1fc3aa55ddc9cd4aa6759984330d5c8e66aa7702a6223c61540dc6380c37
+shared_preferences=2.3.5=a752ce92ea7540fc35a0d19722816e04d0e72828a4200e83a98cf1a1eb524c9a
+shared_preferences_android=2.4.23=e8d4762b1e2e8578fc4d0fd548cebf24afd24f49719c08974df92834565e2c53
 '
 resolve_override_pins() {
   echo "$JNI_FREE_PINS" | sed '/^$/d'
 }
 
+# dependency_overrides 段里是否已有 `  <pkg>:` 键。只查段内——`grep "^  $pkg:"`
+# 会命中 dependencies 段的 `^  path_provider: ^2.1.6`，把父包覆盖静默跳过。
+override_has() {
+  awk -v k="  $1:" '
+    /^dependency_overrides:/ { f = 1; next }
+    f && /^[^ #]/           { f = 0 }
+    f && $0 == k            { found = 1 }
+    END { exit !found }' pubspec.yaml
+}
+
 # 往 pubspec.yaml 注入 dependency_overrides（脚本侧追加而非补丁：上游 pubspec
 # 变动不会弄断）。已存在的 override 键跳过并警告，避免产生重复 YAML 键。
+# 本函数还就地改写 dev_dependencies 里的 flutter_rust_bridge：上游用 any，
+# 套了 dependency_overrides 后必须收敛成 overrides 里的精确版本。
 inject_overrides() {
   local pins yaml_block=""
   pins=$(resolve_override_pins)
   while IFS='=' read -r pkg ver _hash; do
     [ -n "$pkg" ] || continue
-    if grep -q "^  $pkg:" pubspec.yaml; then
-      echo "    warn pubspec 已含 $pkg 覆盖，跳过注入" >&2
+    if override_has "$pkg"; then
+      echo "    warn pubspec 已在 overrides 中含 $pkg，跳过注入" >&2
       continue
     fi
     yaml_block="${yaml_block}  ${pkg}: ${ver}
@@ -133,6 +163,17 @@ inject_overrides() {
       printf 'dependency_overrides:\n%s' "$yaml_block"
     } >> pubspec.yaml
   fi
+
+  # dev_dependencies 里声明的包不能用 `any`（会被 overrides 改写成裸版本，而 a
+  # 本身不是合法约束）。上游 pubspec 对此有专门注释，故按行改写而不是追加第二份声明。
+  local ovr_pkg ovr_ver
+  while IFS='=' read -r ovr_pkg ovr_ver; do
+    [ -n "$ovr_pkg" ] || continue
+    if grep -q "^  ${ovr_pkg}: any$" pubspec.yaml; then
+      sed -i "s/^  ${ovr_pkg}: any\$/  ${ovr_pkg}: ${ovr_ver}/" pubspec.yaml
+      echo "    pin  dev_dependencies $ovr_pkg -> $ovr_ver"
+    fi
+  done <<< "$(resolve_override_pins)"
 }
 
 echo "==> 摘除 jni 依赖链（dependency_overrides）"
@@ -147,7 +188,8 @@ inject_overrides
 # 这里用文本替换而非 `flutter pub get`：sync job 跑在 ubuntu-latest 上，没有装
 # Flutter。改写是安全的——每个 pin 的版本与 sha256 都写在 JNI_FREE_PINS 里，只需
 # 替换 version / sha256 与 dependency 标记；jni 三兄弟在 lock 里全是 transitive，
-# 上游就是被压的包，整条删掉即可。
+# 上游就是被压的包，整条删掉即可。父包（path_provider / shared_preferences 本身）
+# 同为 direct main，被 overrides 改写后 dependency 应变为 direct overridden。
 echo "==> 同步 pubspec.lock（摘除 jni 条目，套用 override 版本）"
 # pins 通过 ENVIRON 传（带换行，awk -v 会转义）；每条 "包=版本=sha256"
 export PIN_LINES="$(resolve_override_pins)"
@@ -215,6 +257,24 @@ if [ -n "$GEN_FILES" ]; then
     echo "==> 生成文件摘除 jni 插件: $(echo "$changed" | tr '\n' ' ')"
   fi
 fi
+
+# --- 3.8 兜底：jni 不得再出现在 Windows FFI 插件列表 / lock 中 ---
+# jni 是 ffiPlugin，windows/CMakeLists.txt 用 add_subdirectory 把它编进
+# bettbox.exe（不产出独立 dll）；jni_flutter 的 registerWith 在起 app 时就会
+# 碰到它。链接期过了也可能在运行期炸——v1.20.4 安装包即是如此：exe 里没有
+# dartjni，插件注册被带崩，浏览器拉起 bettbox:// 后进程起来却弹不出订阅导入框。
+# 宁可在此停住，也不要发布"能启动、插件坏掉"的包。
+if grep -qx '  jni' windows/flutter/generated_plugins.cmake 2>/dev/null; then
+  echo "ERROR: generated_plugins.cmake 仍登记 jni FFI 插件" >&2
+  echo "现场保留在 $WT_DIR" >&2
+  exit 2
+fi
+if grep -q '^  jni' pubspec.lock; then
+  echo "ERROR: pubspec.lock 仍含 jni 条目（3.6 之后不应出现）" >&2
+  echo "现场保留在 $WT_DIR" >&2
+  exit 2
+fi
+echo "    Windows 插件列表无 jni"
 
 # --- 4. 记录源 SHA 并提交 ---
 echo "$SOURCE_SHA" > .source-sha

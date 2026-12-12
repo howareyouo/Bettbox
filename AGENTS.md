@@ -63,22 +63,35 @@ Windows 垫片在构建期链接 `jvm.lib`（仅 JDK 提供），而 Windows 端
 
 | 包 | 首个带 jni 的版本 | 钉住的版本 |
 |---|---|---|
-| `path_provider_android` | 2.3.0 | 2.2.23（`path_provider` `^2.1.6` 内） |
-| `shared_preferences_android` | 2.5.0 | 2.4.28（`shared_preferences` `^2.3.4` 内） |
+| `path_provider_android` | 2.3.0 | 2.2.19（父包钉 `path_provider` 2.1.6） |
+| `shared_preferences_android` | 2.5.0 | 2.4.23（父包钉 `shared_preferences` 2.3.5） |
 
 两个包都必须钉：**只钉一个不够**，任何一个漏掉都会把整条 jni 链拉回来，链接期
 照样 `LNK1181: cannot open input file '...jvm.lib'`。
 
-维护入口是脚本顶部的数据表 `JNI_FREE_PINS`，每行 `包=版本=sha256`：
+**父包也必须钉**：`shared_preferences ^2.5.5` / `path_provider ^2.1.6` 的 SDK 下限
+（flutter ≥3.44 / ≥3.38）已越过目标 android 版本的 release 下限，只钉 android 包时
+解析器照样选 2.5.x（实测 Flutter 3.47.9 下 lock 仍含 jni 1.2.1）；link 阶段还可能
+被掩盖，真正炸在运行期——v1.20.4 安装包的 jni FFI 插件把 app_links 注册带崩，
+浏览器拉起 `bettbox://` 后弹不出订阅导入框。父包钉到“其 android 约束里的旧窗口仍
+对当前 SDK 可见”的版本：`shared_preferences` 2.3.5、`path_provider` 2.1.6。
+
+维护入口是脚本顶部的数据表 `JNI_FREE_PINS`，每行 `包=版本=sha256`（父包、
+android 包都在表里）：
 
 ```
-path_provider_android=2.2.23=149441ca…
-shared_preferences_android=2.4.28=1e12aafe…
+path_provider=2.1.6=a7f4874f…
+path_provider_android=2.2.19=3b4c1fc3…
+shared_preferences=2.3.5=a752ce92…
+shared_preferences_android=2.4.23=e8d4762b…
 ```
 
 - 发现新的「带 jni 的 Android 实现包」→ 往表里加一行（值从 pub 上该版本的
   `archive_sha256` 取），3.5 注入 override、3.6 改写 lock 都自动跟进。
-- 表里的包必须仍在父包约束内，否则 `pub get` 解析失败。
+- 表里的包必须仍在父包约束内，且该版本对 CI Flutter 版本可见（environment 下限
+  不能高于 CI 版本），否则 `pub get` 解析失败。
+- 升级父包时要一并复核：父包的 android 约束窗口里是否还有无 jni 的版本，环境下限
+  是否仍可见；不行就继续钉住父包。
 - **脚本侧追加而非补丁文件**：上游 pubspec 变动不会弄断；若上游已含同名 override
   键，脚本跳过并警告，不产生重复 YAML 键。
 
