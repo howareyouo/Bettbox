@@ -115,12 +115,21 @@ done
 # 区间约束挡不住（低版本的 android 窗口会被环境下限排除）。
 # file_picker：android_file_picker 换占位包后，父包不再把 file_picker_platform_interface
 # 卡在 main 的 4.3.0，解析器升到 4.5.0，而 lock 里其余子包仍旧代 → 编译期
-# `FilePickerXxx.saveFile has fewer named arguments than ... saveFile`。把 interface
-# 钉回 main 的 4.3.0（13.4.x 的约束就是 ^4.3.0），子包可整体升到同代。
+# `FilePickerXxx.saveFile has fewer named arguments than ... saveFile`。file_picker
+# 联邦子包一代一个 API 面（Options 字段随 interface 大版本增减），所以父包与全部子包
+# 必须一起钉死：父包 13.4.0（^13.4.0 会解析到 13.6.x，子包被 pulled 到 13.6 代），
+# interface 回 main 的 4.3.0，darwin/linux/windows/web 子包各自钉在其约束 interface
+# ≤4.3 的最后一个发布上——只写 `^2.x.0` 下限会被解析到要求 4.5.0 的 2.7.0/2.2.0，
+# 与钉回的 4.3.0 冲突后按父包约束解析成 13.4 代不兼容的版本。
 JNI_FREE_PINS='
 path_provider=2.1.6=a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825
 shared_preferences=2.3.5=a752ce92ea7540fc35a0d19722816e04d0e72828a4200e83a98cf1a1eb524c9a
+file_picker=13.4.0=c3780977700b8962c3b9b6a9aa4e2c988956893d70d4a4fa2d7adf4ec9b9eaee
 file_picker_platform_interface=4.3.0=a2ef71c4628f92a4471d424576e3bf7042b40a2683c9f9a0e3033a7fc7f7763c
+file_picker_darwin=2.4.2=daeb0219f6279c73eb9c63ae9a566beef04ae13d59b8feba0be2a7f3b258d3d4
+file_picker_linux=2.0.4=9215ee8c672508cdd9a325202669f849e1baac883658626b3abed5d7777e6a4b
+file_picker_web=4.2.1=50749a6da2984fc29609e102ad4d80fd1d07e6895150f8e4922086167d9d45d8
+windows_file_picker=2.0.2=cd1be37ada0abcfaa55bddb7410e8515844e35cd77669c35d9a28a15722299d8
 '
 resolve_override_pins() {
   echo "$JNI_FREE_PINS" | sed '/^$/d'
@@ -243,20 +252,10 @@ done <<< "$ANDROID_ONLY_STUBS"
 # 占位包会放松父包的约束：android_file_picker ^2.4.0 原本把 file_picker 卡在
 # 13.4.x（子包同代发布），换成 0.0.1 占位包后解析器会升到 13.6.x，而其余子包
 # （file_picker_platform_interface 等）仍停在 main 的旧版本 → 编译期
-# `FilePickerXxx.saveFile has fewer named arguments than ... saveFile`。这里把父包
-# 收窄到 main 的大版本，并把子包下限提到与 13.4.x 同代（interface 由 JNI_FREE_PINS
-# 钉回 4.3.0）；上游升 file_picker 时同步改这两张表。
-ANDROID_STUB_PARENT_PINS='
-file_picker=^13.4.0
-file_picker_web=^4.3.0
-file_picker_darwin=^2.6.0
-file_picker_linux=^2.0.6
-windows_file_picker=^2.1.0
-'
-while IFS='=' read -r pkg ver; do
-  [ -n "$pkg" ] || continue
-  override_to "$pkg" "$ver"
-done <<< "$ANDROID_STUB_PARENT_PINS"
+# `FilePickerXxx.saveFile has fewer named arguments than ... saveFile`。
+# file_picker 及其子包不再靠区间约束压代（区间挡不住解析器往上升代，曾解析到
+# 要求 interface 4.5.0 的 2.7.0/2.2.0），已连同 interface 4.3.0 一起整体挪进
+# JNI_FREE_PINS 精确钉死。若以后别的占位包也放松了父包，再按需加回这张表。
 
 # --- 3.6 同步 pubspec.lock，与 3.5 注入的 override 保持一致 ---
 # 只改 pubspec.yaml 不够：lock 仍是 main 的解析结果（含 jni 与被压版本的上游），
