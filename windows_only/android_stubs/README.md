@@ -17,10 +17,15 @@ pub 的 `dependency_overrides` 只接受版本约束，不能把包指向“另�
 | `url_launcher_android` | 同上 | 依赖 `url_launcher_platform_interface` |
 | `android_file_picker` | 同上 | 依赖 `file_picker_platform_interface` |
 | `flutter_plugin_android_lifecycle` | 同上 | 仅 image_picker_android 使用，空包 |
-| `jni` / `jni_flutter` / `jni_util` | 同上 | 空包；其 Windows 垫片要链 `jvm.lib` |
 
 效果：解析出来的包集合不变（父包仍带这些依赖名），但这些条目指向本地空包，
 `pubspec.lock` 里没有 jni，也不再有 Android 实现代码。
+
+**jni / jni_flutter / jni_util 没有占位包**：`path_provider_android` 与
+`shared_preferences_android` 换成上面的占位包后，依赖图里再没有任何包按名字依赖它们，
+直接的空壳也一并删除。若以后某个新插件又拉进 jni，`build_windows_only.sh` 的 3.8
+断言会让 sync 失败——此时再把它登记进 `ANDROID_ONLY_STUBS` 并建空壳，或优先评估能否
+把来源包也换成占位包。
 
 **新增/升级联邦插件时**：
 

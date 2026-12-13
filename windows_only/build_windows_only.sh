@@ -215,12 +215,12 @@ url_launcher_android
 android_file_picker
 '
 # 仅被 Android 实现包使用的传递依赖：父包约束要求它存在，但 fork 里没有也不需要
-# 真实实现，同上用占位包顶替。
+# 真实实现，同上用占位包顶替。jni / jni_flutter / jni_util 不在此列——path_provider
+# 与 shared_preferences 的 Android 实现占位包都不依赖它们，依赖图里已没有任何包
+# 需要它们，故连同 windows_only/android_stubs/jni* 一并删除（勿再登记进来：这里
+# 只收“仍被某个包按名字依赖”的包，否则就是无意义的空壳）。
 ANDROID_ONLY_STUBS='
 flutter_plugin_android_lifecycle
-jni
-jni_flutter
-jni_util
 '
 echo "==> 摘除 Android 平台实现包（dependency_overrides -> android_stubs）"
 override_to() { # $1=包名 $2=override 值
