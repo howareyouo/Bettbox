@@ -393,23 +393,23 @@ packages:
     source: hosted
     version: "7.0.1"
   file_picker:
-    dependency: "direct main"
+    dependency: "direct overridden"
     description:
       name: file_picker
-      sha256: c3780977700b8962c3b9b6a9aa4e2c988956893d70d4a4fa2d7adf4ec9b9eaee
+      sha256: "c3780977700b8962c3b9b6a9aa4e2c988956893d70d4a4fa2d7adf4ec9b9eaee"
       url: "https://pub.dev"
     source: hosted
     version: "13.4.0"
   file_picker_darwin:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: file_picker_darwin
-      sha256: b7d3a6bd26a18c503d29070fc2d7b26fbfe918d08a6bcd984b6e806ff5ad923f
+      sha256: "daeb0219f6279c73eb9c63ae9a566beef04ae13d59b8feba0be2a7f3b258d3d4"
       url: "https://pub.dev"
     source: hosted
-    version: "2.5.1"
+    version: "2.4.2"
   file_picker_linux:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: file_picker_linux
       sha256: "9215ee8c672508cdd9a325202669f849e1baac883658626b3abed5d7777e6a4b"
@@ -417,15 +417,15 @@ packages:
     source: hosted
     version: "2.0.4"
   file_picker_platform_interface:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: file_picker_platform_interface
-      sha256: a2ef71c4628f92a4471d424576e3bf7042b40a2683c9f9a0e3033a7fc7f7763c
+      sha256: "a2ef71c4628f92a4471d424576e3bf7042b40a2683c9f9a0e3033a7fc7f7763c"
       url: "https://pub.dev"
     source: hosted
     version: "4.3.0"
   file_picker_web:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: file_picker_web
       sha256: "50749a6da2984fc29609e102ad4d80fd1d07e6895150f8e4922086167d9d45d8"
@@ -739,30 +739,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
-  jni:
-    dependency: transitive
-    description:
-      name: jni
-      sha256: "19764f78f6b9e0d40f6395b04649d1046eb57f5ccf05afce50cc63e5a82777b0"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.2.1"
-  jni_flutter:
-    dependency: transitive
-    description:
-      name: jni_flutter
-      sha256: "586594ad345b403bda8a794b0b8a9e34298238b86c2a7d7f15160b092fe9ef3d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.1.0"
-  jni_util:
-    dependency: transitive
-    description:
-      name: jni_util
-      sha256: "1ba86da04a5f2bf18fde2edb235587e70c5b0fc5bd4ba955f46b00942c3fc35f"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0"
   json_annotation:
     dependency: "direct main"
     description:
@@ -963,10 +939,10 @@ packages:
     source: hosted
     version: "1.1.0"
   path_provider:
-    dependency: "direct main"
+    dependency: "direct overridden"
     description:
       name: path_provider
-      sha256: a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825
+      sha256: "a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825"
       url: "https://pub.dev"
     source: hosted
     version: "2.1.6"
@@ -1186,13 +1162,13 @@ packages:
     source: hosted
     version: "0.2.2"
   shared_preferences:
-    dependency: "direct main"
+    dependency: "direct overridden"
     description:
       name: shared_preferences
-      sha256: "1e85e0dccf5b4a016077fea7dfbb4a7cb39c759ac1596fcf60c06deadb7da91f"
+      sha256: "a752ce92ea7540fc35a0d19722816e04d0e72828a4200e83a98cf1a1eb524c9a"
       url: "https://pub.dev"
     source: hosted
-    version: "2.5.6"
+    version: "2.3.5"
   shared_preferences_android:
     dependency: transitive
     description:
@@ -1581,10 +1557,10 @@ packages:
     source: hosted
     version: "0.5.2"
   windows_file_picker:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: windows_file_picker
-      sha256: cd1be37ada0abcfaa55bddb7410e8515844e35cd77669c35d9a28a15722299d8
+      sha256: "cd1be37ada0abcfaa55bddb7410e8515844e35cd77669c35d9a28a15722299d8"
       url: "https://pub.dev"
     source: hosted
     version: "2.0.2"
