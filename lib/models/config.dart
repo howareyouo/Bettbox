@@ -520,9 +520,14 @@ abstract class ThemeProps with _$ThemeProps {
   }
 }
 
+const scriptDisabledId = '.none';
+
 @freezed
 abstract class ScriptProps with _$ScriptProps {
-  const factory ScriptProps({@Default([]) List<Script> scripts}) = _ScriptProps;
+  const factory ScriptProps({
+    String? globalId,
+    @Default([]) List<Script> scripts,
+  }) = _ScriptProps;
 
   factory ScriptProps.fromJson(Map<String, Object?> json) =>
       _$ScriptPropsFromJson(json);
@@ -532,10 +537,21 @@ extension ScriptPropsExt on ScriptProps {
   Script? findScript(String? id) =>
       scripts.where((script) => script.id == id).firstOrNull;
 
-  Script? scriptOf(Profile profile) =>
-      profile.isManaged || profile.bundle?.scriptKey != null
-      ? null
-      : findScript(profile.scriptId);
+  Script? get globalScript => findScript(globalId);
+
+  Script? scriptOf(Profile profile) {
+    if (profile.isManaged || profile.bundle?.scriptKey != null) return null;
+    final id = profile.scriptId;
+    if (id == scriptDisabledId) return null;
+    if (id != null) return findScript(id);
+    if (profile.bundle != null) return null;
+    return globalScript;
+  }
+
+  bool hasScript(Profile profile) =>
+      scriptOf(profile) != null ||
+      (profile.bundle?.scriptKey != null &&
+          findScript(profile.scriptId) != null);
 
   Future<ScriptProps> externalize() async {
     if (scripts.every((script) => script.content.isEmpty)) return this;

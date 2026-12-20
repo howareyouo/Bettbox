@@ -716,6 +716,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "オフにして記録を削除しますか？",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage("グローバルで無効化"),
     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC無効化"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("直通をバイパス"),
     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
@@ -859,6 +860,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "必要に応じてクラッシュログを送信",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("グローバルで有効化"),
     "enableOverride": MessageLookupByLibrary.simpleMessage("オーバーライド有効化"),
     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("速度表示"),
     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(

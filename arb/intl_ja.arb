@@ -778,6 +778,8 @@
   "restartCoreTitle": "カーネル再起動",
   "restartCoreDesc": "カーネルを手動で再起動しますか？",
   "useGlobalScriptOverride": "プロファイルごとのスクリプト",
+  "enableGlobal": "グローバルで有効化",
+  "disableGlobal": "グローバルで無効化",
   "profileImportFailed": "プロファイルのインポートに失敗しました。通信状態を確認するかURLをリセットしてください ( HTTPエラーコード: {statusCode} )",
   "authorized": "認証済み",
   "unauthorized": "未認証",

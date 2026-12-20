@@ -846,6 +846,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "Turn off and delete records?",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage("Disable Globally"),
     "disableQuic": MessageLookupByLibrary.simpleMessage("Disable QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
       "Bypass Direct",
@@ -1017,6 +1018,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "Upload crash logs when needed",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("Enable Globally"),
     "enableOverride": MessageLookupByLibrary.simpleMessage("Enable Override"),
     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("Tray Speed"),
     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(

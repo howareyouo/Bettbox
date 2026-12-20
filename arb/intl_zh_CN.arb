@@ -778,6 +778,8 @@
   "restartCoreTitle": "重启内核",
   "restartCoreDesc": "是否手动重启内核？",
   "useGlobalScriptOverride": "按配置指定脚本",
+  "enableGlobal": "全局启用",
+  "disableGlobal": "取消全局启用",
   "profileImportFailed": "配置导入失败，请检查网络状况或尝试重置订阅链接( HTTP错误代码: {statusCode} )",
   "authorized": "已授权",
   "unauthorized": "未授权",

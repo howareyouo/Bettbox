@@ -53,8 +53,7 @@ extension GlobalStateParams on GlobalState {
       profile.runsManagedScript || config.scriptProps.scriptOf(profile) != null;
 
   bool _groupSwitchesIgnored(Profile profile) =>
-      profile.isManaged ||
-      config.scriptProps.findScript(profile.scriptId) != null;
+      profile.isManaged || config.scriptProps.hasScript(profile);
 
   Future<SetupParams?> buildValidateParams(Profile profile) async {
     final currentProfileId = config.currentProfileId;
@@ -191,7 +190,7 @@ extension GlobalStateParams on GlobalState {
       'override-dns':
           config.overrideDns &&
           !profile.isManaged &&
-          config.scriptProps.findScript(profile.scriptId) == null,
+          !config.scriptProps.hasScript(profile),
       'node-dns': config.nodeDns,
       'dns': {
         ...dns.toJson(),

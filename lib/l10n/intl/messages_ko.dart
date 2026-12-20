@@ -714,6 +714,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "끄고 기록을 삭제할까요?",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage("전역으로 비활성화"),
     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC 비활성화"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("직접 연결 우회"),
     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
@@ -861,6 +862,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "필요 시 앱 크래시 로그 전송",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("전역으로 활성화"),
     "enableOverride": MessageLookupByLibrary.simpleMessage("오버라이드 활성화"),
     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("속도 표시"),
     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(

@@ -870,6 +870,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "Отключить и удалить записи?",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage(
+      "Отключить глобально",
+    ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("Отключить QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
       "Обходить напрямую",
@@ -1043,6 +1046,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "Отправка отчётов о сбоях при необходимости",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("Включить глобально"),
     "enableOverride": MessageLookupByLibrary.simpleMessage(
       "Включить переопределение",
     ),

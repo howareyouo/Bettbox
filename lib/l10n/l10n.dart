@@ -6500,6 +6500,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Enable Globally`
+  String get enableGlobal {
+    return Intl.message(
+      'Enable Globally',
+      name: 'enableGlobal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disable Globally`
+  String get disableGlobal {
+    return Intl.message(
+      'Disable Globally',
+      name: 'disableGlobal',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Failed to import profile. Please check your network status or try resetting the subscription link ( HTTP error code: {statusCode} )`
   String profileImportFailed(Object statusCode) {
     return Intl.message(

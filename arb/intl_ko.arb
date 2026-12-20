@@ -778,6 +778,8 @@
   "restartCoreTitle": "코어 재시작",
   "restartCoreDesc": "코어를 수동으로 재시작하시겠습니까?",
   "useGlobalScriptOverride": "프로필별 스크립트",
+  "enableGlobal": "전역으로 활성화",
+  "disableGlobal": "전역으로 비활성화",
   "profileImportFailed": "프로필 가져오기에 실패했습니다. 네트워크 상태를 확인하거나 구독 링크를 재설정해 보세요 ( HTTP 오류 코드: {statusCode} )",
   "authorized": "인증됨",
   "unauthorized": "인증 안 됨",

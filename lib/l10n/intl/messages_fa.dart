@@ -841,6 +841,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "خاموش شود و سوابق حذف شوند؟",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage(
+      "غیرفعال‌سازی سراسری",
+    ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("غیرفعال‌سازی QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
       "عبور ترافیک مستقیم",
@@ -1010,6 +1013,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "ارسال گزارش خرابی در صورت لزوم",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("فعال‌سازی سراسری"),
     "enableOverride": MessageLookupByLibrary.simpleMessage("فعالسازی اورراید"),
     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("نمایش سرعت شبکه"),
     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(

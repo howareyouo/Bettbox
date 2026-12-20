@@ -778,6 +778,8 @@
   "restartCoreTitle": "راه‌اندازی مجدد هسته",
   "restartCoreDesc": "آیا هسته به صورت دستی راه‌اندازی مجدد شود؟",
   "useGlobalScriptOverride": "اسکریپت هر پروفایل",
+  "enableGlobal": "فعال‌سازی سراسری",
+  "disableGlobal": "غیرفعال‌سازی سراسری",
   "profileImportFailed": "خطا در دریافت پروفایل. لطفاً شبکه خود را بررسی کرده یا لینک را ریست کنید ( کد خطا: {statusCode} )",
   "authorized": "احراز هویت شده",
   "unauthorized": "احراز هویت نشده",

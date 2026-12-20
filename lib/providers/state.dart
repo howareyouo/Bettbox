@@ -1139,14 +1139,12 @@ ColorScheme genColorScheme(
 
 @riverpod
 Script? currentProfileScript(Ref ref) {
-  final id = ref.watch(
-    currentProfileProvider.select(
-      (profile) =>
-          profile == null || profile.isManaged ? null : profile.scriptId,
-    ),
-  );
-  if (id == null) return null;
-  return ref.watch(scriptStateProvider.select((state) => state.findScript(id)));
+  final profile = ref.watch(currentProfileProvider);
+  if (profile == null || profile.isManaged) return null;
+  final props = ref.watch(scriptStateProvider);
+  return profile.bundle != null
+      ? props.findScript(profile.scriptId)
+      : props.scriptOf(profile);
 }
 
 @riverpod
