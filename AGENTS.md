@@ -47,19 +47,26 @@
 
 ## 构建与发布（Windows）
 
-本机没有构建环境，一律通过 GitHub Actions CI 构建；构建完成后下载产物，覆盖到本机安装目录 `F:\Program Files\Bettbox`：
+本机没有构建环境，一律通过 GitHub Actions CI 构建；构建完成后下载产物，覆盖到本机安装目录 `F:\Program Files\Bettbox`（覆盖时保留 `portable/` 数据目录，即应用配置/订阅等用户数据所在处，切勿删除或整体替换它）：
 
 1. 将同步后的 `main` 推送到 `origin`：`git push origin main`（重写历史后使用 `git push origin main --force-with-lease`）。
 2. 触发 workflow：`gh workflow run build-windows.yaml --ref main`。
 3. 等待：`gh run watch <run-id> --exit-status`。
-4. 下载产物并覆盖到本机安装目录（覆盖前先退出正在运行的 Bettbox，避免文件占用）：
+4. 停掉运行中的 Bettbox/HelperService 释放文件占用；停掉后立即重启旧版 `Bettbox.exe` 恢复网络（下载期间网络不断线）：
 
    ```bash
    gh run download <run-id> -n Bettbox-windows-amd64 -D /f/_bettbox_artifacts
+   ```
+
+5. 再停一次应用，解压覆盖（`tar -xf` 只覆盖包内文件，`portable/` 及其中数据目录自动保留）：
+
+   ```bash
    tar -xf /f/_bettbox_artifacts/Bettbox-*-windows-amd64-portable.zip -C "F:/Program Files/Bettbox"
    ```
 
-**完成标准**：workflow 结论为 `success`，portable 产物已解压覆盖到 `F:\Program Files\Bettbox`。
+6. 启动新版：`'/f/Program Files/Bettbox/Bettbox.exe'`。
+
+**完成标准**：workflow 结论为 `success`，产物已覆盖到 `F:\Program Files\Bettbox`，`portable/` 完好，新版可正常启动。
 
 ## 参考
 
