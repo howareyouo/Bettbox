@@ -777,6 +777,8 @@
   "restartCoreTitle": "Restart Core",
   "restartCoreDesc": "Manually restart the core?",
   "useGlobalScriptOverride": "Script per Profile",
+  "enableGlobal": "Enable Globally",
+  "disableGlobal": "Disable Globally",
   "profileImportFailed": "Failed to import profile. Please check your network status or try resetting the subscription link ( HTTP error code: {statusCode} )",
   "authorized": "Authorized",
   "unauthorized": "Unauthorized",

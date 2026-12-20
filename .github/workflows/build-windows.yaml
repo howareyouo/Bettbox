@@ -1,0 +1,103 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-windows.yaml'
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  SENTRY_BACKEND: none
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Enable Git long paths
+        run: git config --global core.longpaths true
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-download-base-url: 'https://github.com/MetaCubeX/go/releases/download/build'
+          go-version: '1.26'
+          cache-dependency-path: core/go.sum
+
+      - name: Ensure unzip
+        shell: bash
+        run: command -v unzip || choco install unzip -y --no-progress
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+          cache-key: flutter-windows-amd64-${{ hashFiles('**/pubspec.lock') }}
+          flutter-version-file: '.fvmrc'
+
+      - name: Clear Pub Cache Credentials
+        shell: bash
+        run: rm -f ~/.pub-cache/credentials.json 2>/dev/null || true
+
+      - name: Build Core
+        shell: bash
+        run: |
+          flutter pub get
+          dart run build_runner build
+          dart setup.dart windows --arch amd64 --out core-only
+
+      - name: Build HelperService
+        shell: pwsh
+        run: |
+          $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "Core SHA256: $coreHash"
+          dart setup.dart windows --arch amd64 --out helper --core-hash $coreHash
+
+      - name: Build Bettbox
+        shell: pwsh
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "Core SHA256: $coreHash"
+          $flutterArgs = @(
+            "build", "windows", "--release", "--verbose",
+            "--dart-define=CORE_SHA256=$coreHash",
+            "--dart-define=APP_ENV=pre",
+            "--dart-define=APP_ASSET_SUFFIX=windows-amd64-setup.exe"
+          )
+          if ($env:SENTRY_DSN) {
+            $flutterArgs += "--dart-define=SENTRY_DSN=$env:SENTRY_DSN"
+          }
+          flutter @flutterArgs
+
+      - name: Package Windows Application
+        shell: bash
+        run: dart windows/packaging/exe/package_windows.dart --arch amd64 --env pre
+
+      - name: Upload Windows Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Bettbox-windows-amd64
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+          overwrite: true

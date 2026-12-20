@@ -924,7 +924,7 @@ final class ScriptStateProvider
   }
 }
 
-String _$scriptStateHash() => r'1dc0e5a19ef48746421fe4a349bdc586012fa2a3';
+String _$scriptStateHash() => r'e44c7adb17fe8f70f57df21a416af5828bd58ee9';
 
 abstract class _$ScriptState extends $Notifier<ScriptProps> {
   ScriptProps build();

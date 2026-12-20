@@ -780,6 +780,8 @@
   "dashboardPanelHttpsDesc": "Открывать зашифрованную онлайн-панель по умолчанию",
   "tolerance": "Допуск",
   "useGlobalScriptOverride": "Скрипт для профилей",
+  "enableGlobal": "Включить глобально",
+  "disableGlobal": "Отключить глобально",
   "profileImportFailed": "Не удалось импортировать профиль. Проверьте состояние сети или попробуйте сбросить ссылку подписки ( код ошибки HTTP: {statusCode} )",
   "authorized": "Авторизован",
   "unauthorized": "Не авторизован",

@@ -3052,7 +3052,7 @@ $WallpaperPropsCopyWith<$Res> get wallpaper {
 /// @nodoc
 mixin _$ScriptProps {
 
- List<Script> get scripts;
+ String? get globalId; List<Script> get scripts;
 /// Create a copy of ScriptProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3066,20 +3066,20 @@ $ScriptPropsCopyWith<ScriptProps> get copyWith => _$ScriptPropsCopyWithImpl<Scri
 @override
 bool operator ==(Object other) {
   final _this = this as ScriptProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScriptProps&&const DeepCollectionEquality().equals(other.scripts, _this.scripts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScriptProps&&(identical(other.globalId, _this.globalId) || other.globalId == _this.globalId)&&const DeepCollectionEquality().equals(other.scripts, _this.scripts));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ScriptProps;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.scripts));
+  return Object.hash(runtimeType,_this.globalId,const DeepCollectionEquality().hash(_this.scripts));
 }
 
 @override
 String toString() {
   final _this = this as ScriptProps;
-  return 'ScriptProps(scripts: ${_this.scripts})';
+  return 'ScriptProps(globalId: ${_this.globalId}, scripts: ${_this.scripts})';
 }
 
 
@@ -3090,7 +3090,7 @@ abstract mixin class $ScriptPropsCopyWith<$Res>  {
   factory $ScriptPropsCopyWith(ScriptProps value, $Res Function(ScriptProps) _then) = _$ScriptPropsCopyWithImpl;
 @useResult
 $Res call({
- List<Script> scripts
+ String? globalId, List<Script> scripts
 });
 
 
@@ -3107,9 +3107,10 @@ class _$ScriptPropsCopyWithImpl<$Res>
 
 /// Create a copy of ScriptProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? scripts = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? globalId = freezed,Object? scripts = null,}) {
   return _then(ScriptProps(
-scripts: null == scripts ? _self.scripts : scripts // ignore: cast_nullable_to_non_nullable
+globalId: freezed == globalId ? _self.globalId : globalId // ignore: cast_nullable_to_non_nullable
+as String?,scripts: null == scripts ? _self.scripts : scripts // ignore: cast_nullable_to_non_nullable
 as List<Script>,
   ));
 }
@@ -3195,10 +3196,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Script> scripts)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? globalId,  List<Script> scripts)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScriptProps() when $default != null:
-return $default(_that.scripts);case _:
+return $default(_that.globalId,_that.scripts);case _:
   return orElse();
 
 }
@@ -3216,10 +3217,10 @@ return $default(_that.scripts);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Script> scripts)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? globalId,  List<Script> scripts)  $default,) {final _that = this;
 switch (_that) {
 case _ScriptProps():
-return $default(_that.scripts);case _:
+return $default(_that.globalId,_that.scripts);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3236,10 +3237,10 @@ return $default(_that.scripts);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Script> scripts)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? globalId,  List<Script> scripts)?  $default,) {final _that = this;
 switch (_that) {
 case _ScriptProps() when $default != null:
-return $default(_that.scripts);case _:
+return $default(_that.globalId,_that.scripts);case _:
   return null;
 
 }
@@ -3251,9 +3252,10 @@ return $default(_that.scripts);case _:
 @JsonSerializable()
 
 class _ScriptProps implements ScriptProps {
-  const _ScriptProps({ List<Script> scripts = const []}): _scripts = scripts;
+  const _ScriptProps({this.globalId,  List<Script> scripts = const []}): _scripts = scripts;
   factory _ScriptProps.fromJson(Map<String, dynamic> json) => _$ScriptPropsFromJson(json);
 
+@override final  String? globalId;
  final  List<Script> _scripts;
 @override@JsonKey() List<Script> get scripts {
   if (_scripts is EqualUnmodifiableListView) return _scripts;
@@ -3275,18 +3277,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScriptProps&&const DeepCollectionEquality().equals(other.scripts, _scripts));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScriptProps&&(identical(other.globalId, globalId) || other.globalId == globalId)&&const DeepCollectionEquality().equals(other.scripts, _scripts));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_scripts));
+    return Object.hash(runtimeType,globalId,const DeepCollectionEquality().hash(_scripts));
 }
 
 @override
 String toString() {
-    return 'ScriptProps(scripts: $scripts)';
+    return 'ScriptProps(globalId: $globalId, scripts: $scripts)';
 }
 
 
@@ -3297,7 +3299,7 @@ abstract mixin class _$ScriptPropsCopyWith<$Res> implements $ScriptPropsCopyWith
   factory _$ScriptPropsCopyWith(_ScriptProps value, $Res Function(_ScriptProps) _then) = __$ScriptPropsCopyWithImpl;
 @override @useResult
 $Res call({
- List<Script> scripts
+ String? globalId, List<Script> scripts
 });
 
 
@@ -3314,9 +3316,10 @@ class __$ScriptPropsCopyWithImpl<$Res>
 
 /// Create a copy of ScriptProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? scripts = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? globalId = freezed,Object? scripts = null,}) {
   return _then(_ScriptProps(
-scripts: null == scripts ? _self._scripts : scripts // ignore: cast_nullable_to_non_nullable
+globalId: freezed == globalId ? _self.globalId : globalId // ignore: cast_nullable_to_non_nullable
+as String?,scripts: null == scripts ? _self._scripts : scripts // ignore: cast_nullable_to_non_nullable
 as List<Script>,
   ));
 }

@@ -833,6 +833,7 @@ const _$ActionStyleEnumMap = {
 };
 
 _ScriptProps _$ScriptPropsFromJson(Map<String, dynamic> json) => _ScriptProps(
+  globalId: json['globalId'] as String?,
   scripts:
       (json['scripts'] as List<dynamic>?)
           ?.map((e) => Script.fromJson(e as Map<String, dynamic>))
@@ -841,7 +842,10 @@ _ScriptProps _$ScriptPropsFromJson(Map<String, dynamic> json) => _ScriptProps(
 );
 
 Map<String, dynamic> _$ScriptPropsToJson(_ScriptProps instance) =>
-    <String, dynamic>{'scripts': instance.scripts};
+    <String, dynamic>{
+      'globalId': instance.globalId,
+      'scripts': instance.scripts,
+    };
 
 _CustomRoute _$CustomRouteFromJson(Map<String, dynamic> json) => _CustomRoute(
   id: json['id'] as String,
