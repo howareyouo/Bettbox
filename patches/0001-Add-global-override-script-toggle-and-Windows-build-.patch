@@ -1,0 +1,889 @@
+From c203c9e72f7e86b1b6578b8bf627fa311d05f71e Mon Sep 17 00:00:00 2001
+From: backflow <hunan_me@163.com>
+Date: Sun, 20 Dec 2026 13:19:39 +0800
+Subject: [PATCH 1/2] Add global override script toggle and Windows build
+ workflow
+
+---
+ .github/workflows/build-windows.yaml     | 103 +++++++++++++++++++++++
+ arb/intl_en.arb                          |   2 +
+ arb/intl_fa.arb                          |   2 +
+ arb/intl_ja.arb                          |   2 +
+ arb/intl_ko.arb                          |   2 +
+ arb/intl_ru.arb                          |   2 +
+ arb/intl_zh_CN.arb                       |   2 +
+ arb/intl_zh_TC.arb                       |   2 +
+ lib/l10n/intl/messages_en.dart           |   2 +
+ lib/l10n/intl/messages_fa.dart           |   4 +
+ lib/l10n/intl/messages_ja.dart           |   2 +
+ lib/l10n/intl/messages_ko.dart           |   2 +
+ lib/l10n/intl/messages_ru.dart           |   4 +
+ lib/l10n/intl/messages_zh_CN.dart        |   2 +
+ lib/l10n/intl/messages_zh_TC.dart        |   2 +
+ lib/l10n/l10n.dart                       |  20 +++++
+ lib/models/config.dart                   |  26 ++++--
+ lib/models/generated/config.freezed.dart |  43 +++++-----
+ lib/models/generated/config.g.dart       |   6 +-
+ lib/providers/config.dart                |  16 +++-
+ lib/providers/generated/config.g.dart    |   2 +-
+ lib/providers/generated/state.g.dart     |   2 +-
+ lib/providers/state.dart                 |  14 ++-
+ lib/state/global_params.dart             |   5 +-
+ lib/views/profiles/scripts.dart          |  69 ++++++++++++---
+ 25 files changed, 285 insertions(+), 53 deletions(-)
+ create mode 100644 .github/workflows/build-windows.yaml
+
+diff --git a/.github/workflows/build-windows.yaml b/.github/workflows/build-windows.yaml
+new file mode 100644
+index 00000000..e9e6a046
+--- /dev/null
++++ b/.github/workflows/build-windows.yaml
+@@ -0,0 +1,103 @@
++name: build-windows
++
++on:
++  workflow_dispatch:
++  push:
++    branches:
++      - main
++    paths:
++      - '.github/workflows/build-windows.yaml'
++
++permissions:
++  contents: read
++
++env:
++  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
++  SENTRY_BACKEND: none
++
++jobs:
++  build-windows:
++    runs-on: windows-2022
++    steps:
++      - name: Checkout
++        uses: actions/checkout@v6
++        with:
++          submodules: recursive
++          fetch-depth: 1
++
++      - name: Setup Rust
++        uses: dtolnay/rust-toolchain@stable
++        with:
++          targets: x86_64-pc-windows-msvc
++
++      - name: Enable Git long paths
++        run: git config --global core.longpaths true
++
++      - name: Setup Go
++        uses: actions/setup-go@v6
++        with:
++          go-download-base-url: 'https://github.com/MetaCubeX/go/releases/download/build'
++          go-version: '1.26'
++          cache-dependency-path: core/go.sum
++
++      - name: Ensure unzip
++        shell: bash
++        run: command -v unzip || choco install unzip -y --no-progress
++
++      - name: Setup Flutter
++        uses: subosito/flutter-action@v2
++        with:
++          channel: 'stable'
++          cache: true
++          cache-key: flutter-windows-amd64-${{ hashFiles('**/pubspec.lock') }}
++          flutter-version-file: '.fvmrc'
++
++      - name: Clear Pub Cache Credentials
++        shell: bash
++        run: rm -f ~/.pub-cache/credentials.json 2>/dev/null || true
++
++      - name: Build Core
++        shell: bash
++        run: |
++          flutter pub get
++          dart run build_runner build
++          dart setup.dart windows --arch amd64 --out core-only
++
++      - name: Build HelperService
++        shell: pwsh
++        run: |
++          $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
++          Write-Host "Core SHA256: $coreHash"
++          dart setup.dart windows --arch amd64 --out helper --core-hash $coreHash
++
++      - name: Build Bettbox
++        shell: pwsh
++        env:
++          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
++        run: |
++          $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
++          Write-Host "Core SHA256: $coreHash"
++          $flutterArgs = @(
++            "build", "windows", "--release", "--verbose",
++            "--dart-define=CORE_SHA256=$coreHash",
++            "--dart-define=APP_ENV=pre",
++            "--dart-define=APP_ASSET_SUFFIX=windows-amd64-setup.exe"
++          )
++          if ($env:SENTRY_DSN) {
++            $flutterArgs += "--dart-define=SENTRY_DSN=$env:SENTRY_DSN"
++          }
++          flutter @flutterArgs
++
++      - name: Package Windows Application
++        shell: bash
++        run: dart windows/packaging/exe/package_windows.dart --arch amd64 --env pre
++
++      - name: Upload Windows Artifacts
++        uses: actions/upload-artifact@v7
++        with:
++          name: Bettbox-windows-amd64
++          path: |
++            dist/*.exe
++            dist/*.zip
++          if-no-files-found: error
++          overwrite: true
+diff --git a/arb/intl_en.arb b/arb/intl_en.arb
+index 3c2c789f..6d3bb48e 100644
+--- a/arb/intl_en.arb
++++ b/arb/intl_en.arb
+@@ -780,6 +780,8 @@
+   "restartCoreTitle": "Restart Core",
+   "restartCoreDesc": "Manually restart the core?",
+   "useGlobalScriptOverride": "Script per Profile",
++  "enableGlobal": "Enable Globally",
++  "disableGlobal": "Disable Globally",
+   "profileImportFailed": "Failed to import profile. Please check your network status or try resetting the subscription link ( HTTP error code: {statusCode} )",
+   "authorized": "Authorized",
+   "unauthorized": "Unauthorized",
+diff --git a/arb/intl_fa.arb b/arb/intl_fa.arb
+index 6239981d..71f64cb4 100644
+--- a/arb/intl_fa.arb
++++ b/arb/intl_fa.arb
+@@ -781,6 +781,8 @@
+   "restartCoreTitle": "راه‌اندازی مجدد هسته",
+   "restartCoreDesc": "آیا هسته به صورت دستی راه‌اندازی مجدد شود؟",
+   "useGlobalScriptOverride": "اسکریپت هر پروفایل",
++  "enableGlobal": "فعال‌سازی سراسری",
++  "disableGlobal": "غیرفعال‌سازی سراسری",
+   "profileImportFailed": "خطا در دریافت پروفایل. لطفاً شبکه خود را بررسی کرده یا لینک را ریست کنید ( کد خطا: {statusCode} )",
+   "authorized": "احراز هویت شده",
+   "unauthorized": "احراز هویت نشده",
+diff --git a/arb/intl_ja.arb b/arb/intl_ja.arb
+index 47ae9e8a..c5f03b44 100644
+--- a/arb/intl_ja.arb
++++ b/arb/intl_ja.arb
+@@ -781,6 +781,8 @@
+   "restartCoreTitle": "カーネル再起動",
+   "restartCoreDesc": "カーネルを手動で再起動しますか？",
+   "useGlobalScriptOverride": "プロファイルごとのスクリプト",
++  "enableGlobal": "グローバルで有効化",
++  "disableGlobal": "グローバルで無効化",
+   "profileImportFailed": "プロファイルのインポートに失敗しました。通信状態を確認するかURLをリセットしてください ( HTTPエラーコード: {statusCode} )",
+   "authorized": "認証済み",
+   "unauthorized": "未認証",
+diff --git a/arb/intl_ko.arb b/arb/intl_ko.arb
+index 5d5775f5..ae176504 100644
+--- a/arb/intl_ko.arb
++++ b/arb/intl_ko.arb
+@@ -781,6 +781,8 @@
+   "restartCoreTitle": "코어 재시작",
+   "restartCoreDesc": "코어를 수동으로 재시작하시겠습니까?",
+   "useGlobalScriptOverride": "프로필별 스크립트",
++  "enableGlobal": "전역으로 활성화",
++  "disableGlobal": "전역으로 비활성화",
+   "profileImportFailed": "프로필 가져오기에 실패했습니다. 네트워크 상태를 확인하거나 구독 링크를 재설정해 보세요 ( HTTP 오류 코드: {statusCode} )",
+   "authorized": "인증됨",
+   "unauthorized": "인증 안 됨",
+diff --git a/arb/intl_ru.arb b/arb/intl_ru.arb
+index 85ec4bc1..31c1e468 100644
+--- a/arb/intl_ru.arb
++++ b/arb/intl_ru.arb
+@@ -783,6 +783,8 @@
+   "dashboardPanelHttpsDesc": "Открывать зашифрованную онлайн-панель по умолчанию",
+   "tolerance": "Допуск",
+   "useGlobalScriptOverride": "Скрипт для профилей",
++  "enableGlobal": "Включить глобально",
++  "disableGlobal": "Отключить глобально",
+   "profileImportFailed": "Не удалось импортировать профиль. Проверьте состояние сети или попробуйте сбросить ссылку подписки ( код ошибки HTTP: {statusCode} )",
+   "authorized": "Авторизован",
+   "unauthorized": "Не авторизован",
+diff --git a/arb/intl_zh_CN.arb b/arb/intl_zh_CN.arb
+index 94d88e9d..4200e3a0 100644
+--- a/arb/intl_zh_CN.arb
++++ b/arb/intl_zh_CN.arb
+@@ -781,6 +781,8 @@
+   "restartCoreTitle": "重启内核",
+   "restartCoreDesc": "是否手动重启内核？",
+   "useGlobalScriptOverride": "按配置指定脚本",
++  "enableGlobal": "全局启用",
++  "disableGlobal": "取消全局启用",
+   "profileImportFailed": "配置导入失败，请检查网络状况或尝试重置订阅链接( HTTP错误代码: {statusCode} )",
+   "authorized": "已授权",
+   "unauthorized": "未授权",
+diff --git a/arb/intl_zh_TC.arb b/arb/intl_zh_TC.arb
+index 76c53221..10e6de25 100644
+--- a/arb/intl_zh_TC.arb
++++ b/arb/intl_zh_TC.arb
+@@ -781,6 +781,8 @@
+   "restartCoreTitle": "重啟內核",
+   "restartCoreDesc": "是否手動重啟內核？",
+   "useGlobalScriptOverride": "按配置指定腳本",
++  "enableGlobal": "全域啟用",
++  "disableGlobal": "取消全域啟用",
+   "profileImportFailed": "配置導入失敗，請檢查網路狀況或嘗試重置訂閱連結( HTTP錯誤代碼: {statusCode} )",
+   "authorized": "已授權",
+   "unauthorized": "未授權",
+diff --git a/lib/l10n/intl/messages_en.dart b/lib/l10n/intl/messages_en.dart
+index 3cb759b5..2716e63a 100644
+--- a/lib/l10n/intl/messages_en.dart
++++ b/lib/l10n/intl/messages_en.dart
+@@ -836,6 +836,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
+       "Turn off and delete records?",
+     ),
++    "disableGlobal": MessageLookupByLibrary.simpleMessage("Disable Globally"),
+     "disableQuic": MessageLookupByLibrary.simpleMessage("Disable QUIC"),
+     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
+       "Bypass Direct",
+@@ -1006,6 +1007,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
+       "Upload crash logs when needed",
+     ),
++    "enableGlobal": MessageLookupByLibrary.simpleMessage("Enable Globally"),
+     "enableOverride": MessageLookupByLibrary.simpleMessage("Enable Override"),
+     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("Tray Speed"),
+     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
+diff --git a/lib/l10n/intl/messages_fa.dart b/lib/l10n/intl/messages_fa.dart
+index a7d33cd6..2dd67fbd 100644
+--- a/lib/l10n/intl/messages_fa.dart
++++ b/lib/l10n/intl/messages_fa.dart
+@@ -834,6 +834,9 @@ class MessageLookup extends MessageLookupByLibrary {
+     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
+       "خاموش شود و سوابق حذف شوند؟",
+     ),
++    "disableGlobal": MessageLookupByLibrary.simpleMessage(
++      "غیرفعال‌سازی سراسری",
++    ),
+     "disableQuic": MessageLookupByLibrary.simpleMessage("غیرفعال‌سازی QUIC"),
+     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
+       "عبور ترافیک مستقیم",
+@@ -1002,6 +1005,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
+       "ارسال گزارش خرابی در صورت لزوم",
+     ),
++    "enableGlobal": MessageLookupByLibrary.simpleMessage("فعال‌سازی سراسری"),
+     "enableOverride": MessageLookupByLibrary.simpleMessage("فعالسازی اورراید"),
+     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("نمایش سرعت شبکه"),
+     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
+diff --git a/lib/l10n/intl/messages_ja.dart b/lib/l10n/intl/messages_ja.dart
+index 9827519c..9cfe788e 100644
+--- a/lib/l10n/intl/messages_ja.dart
++++ b/lib/l10n/intl/messages_ja.dart
+@@ -707,6 +707,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
+       "オフにして記録を削除しますか？",
+     ),
++    "disableGlobal": MessageLookupByLibrary.simpleMessage("グローバルで無効化"),
+     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC無効化"),
+     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("直通をバイパス"),
+     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+@@ -849,6 +850,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
+       "必要に応じてクラッシュログを送信",
+     ),
++    "enableGlobal": MessageLookupByLibrary.simpleMessage("グローバルで有効化"),
+     "enableOverride": MessageLookupByLibrary.simpleMessage("オーバーライド有効化"),
+     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("速度表示"),
+     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
+diff --git a/lib/l10n/intl/messages_ko.dart b/lib/l10n/intl/messages_ko.dart
+index 071ce5a6..7c4c9d26 100644
+--- a/lib/l10n/intl/messages_ko.dart
++++ b/lib/l10n/intl/messages_ko.dart
+@@ -707,6 +707,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
+       "끄고 기록을 삭제할까요?",
+     ),
++    "disableGlobal": MessageLookupByLibrary.simpleMessage("전역으로 비활성화"),
+     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC 비활성화"),
+     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("직접 연결 우회"),
+     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+@@ -853,6 +854,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
+       "필요 시 앱 크래시 로그 전송",
+     ),
++    "enableGlobal": MessageLookupByLibrary.simpleMessage("전역으로 활성화"),
+     "enableOverride": MessageLookupByLibrary.simpleMessage("오버라이드 활성화"),
+     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("속도 표시"),
+     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
+diff --git a/lib/l10n/intl/messages_ru.dart b/lib/l10n/intl/messages_ru.dart
+index 8a0a050f..1404dfa5 100644
+--- a/lib/l10n/intl/messages_ru.dart
++++ b/lib/l10n/intl/messages_ru.dart
+@@ -862,6 +862,9 @@ class MessageLookup extends MessageLookupByLibrary {
+     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
+       "Отключить и удалить записи?",
+     ),
++    "disableGlobal": MessageLookupByLibrary.simpleMessage(
++      "Отключить глобально",
++    ),
+     "disableQuic": MessageLookupByLibrary.simpleMessage("Отключить QUIC"),
+     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
+       "Обходить напрямую",
+@@ -1034,6 +1037,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
+       "Отправка отчётов о сбоях при необходимости",
+     ),
++    "enableGlobal": MessageLookupByLibrary.simpleMessage("Включить глобально"),
+     "enableOverride": MessageLookupByLibrary.simpleMessage(
+       "Включить переопределение",
+     ),
+diff --git a/lib/l10n/intl/messages_zh_CN.dart b/lib/l10n/intl/messages_zh_CN.dart
+index 6d1735f8..a14f6c62 100644
+--- a/lib/l10n/intl/messages_zh_CN.dart
++++ b/lib/l10n/intl/messages_zh_CN.dart
+@@ -647,6 +647,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
+       "关闭并删除记录？",
+     ),
++    "disableGlobal": MessageLookupByLibrary.simpleMessage("取消全局启用"),
+     "disableQuic": MessageLookupByLibrary.simpleMessage("禁用QUIC"),
+     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("绕过直连"),
+     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+@@ -775,6 +776,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
+       "必要时上传应用崩溃日志",
+     ),
++    "enableGlobal": MessageLookupByLibrary.simpleMessage("全局启用"),
+     "enableOverride": MessageLookupByLibrary.simpleMessage("启用覆写"),
+     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("网速显示"),
+     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
+diff --git a/lib/l10n/intl/messages_zh_TC.dart b/lib/l10n/intl/messages_zh_TC.dart
+index 735f1251..b9f50b8f 100644
+--- a/lib/l10n/intl/messages_zh_TC.dart
++++ b/lib/l10n/intl/messages_zh_TC.dart
+@@ -649,6 +649,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
+       "關閉並刪除記錄？",
+     ),
++    "disableGlobal": MessageLookupByLibrary.simpleMessage("取消全域啟用"),
+     "disableQuic": MessageLookupByLibrary.simpleMessage("禁用QUIC"),
+     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("繞過直連"),
+     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
+@@ -777,6 +778,7 @@ class MessageLookup extends MessageLookupByLibrary {
+     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
+       "必要時上傳應用崩潰日誌",
+     ),
++    "enableGlobal": MessageLookupByLibrary.simpleMessage("全域啟用"),
+     "enableOverride": MessageLookupByLibrary.simpleMessage("啟用覆寫"),
+     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("網速顯示"),
+     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
+diff --git a/lib/l10n/l10n.dart b/lib/l10n/l10n.dart
+index 349a2539..2d72fa70 100644
+--- a/lib/l10n/l10n.dart
++++ b/lib/l10n/l10n.dart
+@@ -6530,6 +6530,26 @@ class AppLocalizations {
+     );
+   }
+ 
++  /// `Enable Globally`
++  String get enableGlobal {
++    return Intl.message(
++      'Enable Globally',
++      name: 'enableGlobal',
++      desc: '',
++      args: [],
++    );
++  }
++
++  /// `Disable Globally`
++  String get disableGlobal {
++    return Intl.message(
++      'Disable Globally',
++      name: 'disableGlobal',
++      desc: '',
++      args: [],
++    );
++  }
++
+   /// `Failed to import profile. Please check your network status or try resetting the subscription link ( HTTP error code: {statusCode} )`
+   String profileImportFailed(Object statusCode) {
+     return Intl.message(
+diff --git a/lib/models/config.dart b/lib/models/config.dart
+index 3d8fa570..30021354 100644
+--- a/lib/models/config.dart
++++ b/lib/models/config.dart
+@@ -521,9 +521,14 @@ abstract class ThemeProps with _$ThemeProps {
+   }
+ }
+ 
++const scriptDisabledId = '.none';
++
+ @freezed
+ abstract class ScriptProps with _$ScriptProps {
+-  const factory ScriptProps({@Default([]) List<Script> scripts}) = _ScriptProps;
++  const factory ScriptProps({
++    String? globalId,
++    @Default([]) List<Script> scripts,
++  }) = _ScriptProps;
+ 
+   factory ScriptProps.fromJson(Map<String, Object?> json) =>
+       _$ScriptPropsFromJson(json);
+@@ -533,10 +538,21 @@ extension ScriptPropsExt on ScriptProps {
+   Script? findScript(String? id) =>
+       scripts.where((script) => script.id == id).firstOrNull;
+ 
+-  Script? scriptOf(Profile profile) =>
+-      profile.isManaged || profile.bundle?.scriptKey != null
+-      ? null
+-      : findScript(profile.scriptId);
++  Script? get globalScript => findScript(globalId);
++
++  Script? scriptOf(Profile profile) {
++    if (profile.isManaged || profile.bundle?.scriptKey != null) return null;
++    final id = profile.scriptId;
++    if (id == scriptDisabledId) return null;
++    if (id != null) return findScript(id);
++    if (profile.bundle != null) return null;
++    return globalScript;
++  }
++
++  bool hasScript(Profile profile) =>
++      scriptOf(profile) != null ||
++      (profile.bundle?.scriptKey != null &&
++          findScript(profile.scriptId) != null);
+ 
+   Future<ScriptProps> externalize() async {
+     if (scripts.every((script) => script.content.isEmpty)) return this;
+diff --git a/lib/models/generated/config.freezed.dart b/lib/models/generated/config.freezed.dart
+index bddbae84..f61f8eef 100644
+--- a/lib/models/generated/config.freezed.dart
++++ b/lib/models/generated/config.freezed.dart
+@@ -3055,7 +3055,7 @@ $WallpaperPropsCopyWith<$Res> get wallpaper {
+ /// @nodoc
+ mixin _$ScriptProps {
+ 
+- List<Script> get scripts;
++ String? get globalId; List<Script> get scripts;
+ /// Create a copy of ScriptProps
+ /// with the given fields replaced by the non-null parameter values.
+ @JsonKey(includeFromJson: false, includeToJson: false)
+@@ -3069,20 +3069,20 @@ $ScriptPropsCopyWith<ScriptProps> get copyWith => _$ScriptPropsCopyWithImpl<Scri
+ @override
+ bool operator ==(Object other) {
+   final _this = this as ScriptProps;
+-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScriptProps&&const DeepCollectionEquality().equals(other.scripts, _this.scripts));
++  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScriptProps&&(identical(other.globalId, _this.globalId) || other.globalId == _this.globalId)&&const DeepCollectionEquality().equals(other.scripts, _this.scripts));
+ }
+ 
+ @JsonKey(includeFromJson: false, includeToJson: false)
+ @override
+ int get hashCode {
+   final _this = this as ScriptProps;
+-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.scripts));
++  return Object.hash(runtimeType,_this.globalId,const DeepCollectionEquality().hash(_this.scripts));
+ }
+ 
+ @override
+ String toString() {
+   final _this = this as ScriptProps;
+-  return 'ScriptProps(scripts: ${_this.scripts})';
++  return 'ScriptProps(globalId: ${_this.globalId}, scripts: ${_this.scripts})';
+ }
+ 
+ 
+@@ -3093,7 +3093,7 @@ abstract mixin class $ScriptPropsCopyWith<$Res>  {
+   factory $ScriptPropsCopyWith(ScriptProps value, $Res Function(ScriptProps) _then) = _$ScriptPropsCopyWithImpl;
+ @useResult
+ $Res call({
+- List<Script> scripts
++ String? globalId, List<Script> scripts
+ });
+ 
+ 
+@@ -3110,9 +3110,10 @@ class _$ScriptPropsCopyWithImpl<$Res>
+ 
+ /// Create a copy of ScriptProps
+ /// with the given fields replaced by the non-null parameter values.
+-@pragma('vm:prefer-inline') @override $Res call({Object? scripts = null,}) {
++@pragma('vm:prefer-inline') @override $Res call({Object? globalId = freezed,Object? scripts = null,}) {
+   return _then(ScriptProps(
+-scripts: null == scripts ? _self.scripts : scripts // ignore: cast_nullable_to_non_nullable
++globalId: freezed == globalId ? _self.globalId : globalId // ignore: cast_nullable_to_non_nullable
++as String?,scripts: null == scripts ? _self.scripts : scripts // ignore: cast_nullable_to_non_nullable
+ as List<Script>,
+   ));
+ }
+@@ -3198,10 +3199,10 @@ return $default(_that);case _:
+ /// }
+ /// ```
+ 
+-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Script> scripts)?  $default,{required TResult orElse(),}) {final _that = this;
++@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? globalId,  List<Script> scripts)?  $default,{required TResult orElse(),}) {final _that = this;
+ switch (_that) {
+ case _ScriptProps() when $default != null:
+-return $default(_that.scripts);case _:
++return $default(_that.globalId,_that.scripts);case _:
+   return orElse();
+ 
+ }
+@@ -3219,10 +3220,10 @@ return $default(_that.scripts);case _:
+ /// }
+ /// ```
+ 
+-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Script> scripts)  $default,) {final _that = this;
++@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? globalId,  List<Script> scripts)  $default,) {final _that = this;
+ switch (_that) {
+ case _ScriptProps():
+-return $default(_that.scripts);case _:
++return $default(_that.globalId,_that.scripts);case _:
+   throw StateError('Unexpected subclass');
+ 
+ }
+@@ -3239,10 +3240,10 @@ return $default(_that.scripts);case _:
+ /// }
+ /// ```
+ 
+-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Script> scripts)?  $default,) {final _that = this;
++@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? globalId,  List<Script> scripts)?  $default,) {final _that = this;
+ switch (_that) {
+ case _ScriptProps() when $default != null:
+-return $default(_that.scripts);case _:
++return $default(_that.globalId,_that.scripts);case _:
+   return null;
+ 
+ }
+@@ -3254,9 +3255,10 @@ return $default(_that.scripts);case _:
+ @JsonSerializable()
+ 
+ class _ScriptProps implements ScriptProps {
+-  const _ScriptProps({ List<Script> scripts = const []}): _scripts = scripts;
++  const _ScriptProps({this.globalId,  List<Script> scripts = const []}): _scripts = scripts;
+   factory _ScriptProps.fromJson(Map<String, dynamic> json) => _$ScriptPropsFromJson(json);
+ 
++@override final  String? globalId;
+  final  List<Script> _scripts;
+ @override@JsonKey() List<Script> get scripts {
+   if (_scripts is EqualUnmodifiableListView) return _scripts;
+@@ -3278,18 +3280,18 @@ Map<String, dynamic> toJson() {
+ 
+ @override
+ bool operator ==(Object other) {
+-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScriptProps&&const DeepCollectionEquality().equals(other.scripts, _scripts));
++    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScriptProps&&(identical(other.globalId, globalId) || other.globalId == globalId)&&const DeepCollectionEquality().equals(other.scripts, _scripts));
+ }
+ 
+ @JsonKey(includeFromJson: false, includeToJson: false)
+ @override
+ int get hashCode {
+-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_scripts));
++    return Object.hash(runtimeType,globalId,const DeepCollectionEquality().hash(_scripts));
+ }
+ 
+ @override
+ String toString() {
+-    return 'ScriptProps(scripts: $scripts)';
++    return 'ScriptProps(globalId: $globalId, scripts: $scripts)';
+ }
+ 
+ 
+@@ -3300,7 +3302,7 @@ abstract mixin class _$ScriptPropsCopyWith<$Res> implements $ScriptPropsCopyWith
+   factory _$ScriptPropsCopyWith(_ScriptProps value, $Res Function(_ScriptProps) _then) = __$ScriptPropsCopyWithImpl;
+ @override @useResult
+ $Res call({
+- List<Script> scripts
++ String? globalId, List<Script> scripts
+ });
+ 
+ 
+@@ -3317,9 +3319,10 @@ class __$ScriptPropsCopyWithImpl<$Res>
+ 
+ /// Create a copy of ScriptProps
+ /// with the given fields replaced by the non-null parameter values.
+-@override @pragma('vm:prefer-inline') $Res call({Object? scripts = null,}) {
++@override @pragma('vm:prefer-inline') $Res call({Object? globalId = freezed,Object? scripts = null,}) {
+   return _then(_ScriptProps(
+-scripts: null == scripts ? _self._scripts : scripts // ignore: cast_nullable_to_non_nullable
++globalId: freezed == globalId ? _self.globalId : globalId // ignore: cast_nullable_to_non_nullable
++as String?,scripts: null == scripts ? _self._scripts : scripts // ignore: cast_nullable_to_non_nullable
+ as List<Script>,
+   ));
+ }
+diff --git a/lib/models/generated/config.g.dart b/lib/models/generated/config.g.dart
+index 086eab6d..5d3a088c 100644
+--- a/lib/models/generated/config.g.dart
++++ b/lib/models/generated/config.g.dart
+@@ -835,6 +835,7 @@ const _$ActionStyleEnumMap = {
+ };
+ 
+ _ScriptProps _$ScriptPropsFromJson(Map<String, dynamic> json) => _ScriptProps(
++  globalId: json['globalId'] as String?,
+   scripts:
+       (json['scripts'] as List<dynamic>?)
+           ?.map((e) => Script.fromJson(e as Map<String, dynamic>))
+@@ -843,7 +844,10 @@ _ScriptProps _$ScriptPropsFromJson(Map<String, dynamic> json) => _ScriptProps(
+ );
+ 
+ Map<String, dynamic> _$ScriptPropsToJson(_ScriptProps instance) =>
+-    <String, dynamic>{'scripts': instance.scripts};
++    <String, dynamic>{
++      'globalId': instance.globalId,
++      'scripts': instance.scripts,
++    };
+ 
+ _CustomRoute _$CustomRouteFromJson(Map<String, dynamic> json) => _CustomRoute(
+   id: json['id'] as String,
+diff --git a/lib/providers/config.dart b/lib/providers/config.dart
+index 02d05fee..61d34732 100644
+--- a/lib/providers/config.dart
++++ b/lib/providers/config.dart
+@@ -337,13 +337,25 @@ class ScriptState extends _$ScriptState with AutoDisposeNotifierMixin {
+     state = state.copyWith(scripts: list);
+   }
+ 
++  void setGlobal(String? id) {
++    state = state.copyWith(globalId: id);
++  }
++
+   void del(String id) {
+     final list = List<Script>.from(state.scripts);
+     final index = list.indexWhere((item) => item.label == id);
++    String? removedId;
+     if (index != -1) {
+-      unawaited(list.removeAt(index).deleteContent());
++      final script = list.removeAt(index);
++      removedId = script.id;
++      unawaited(script.deleteContent());
+     }
+-    state = state.copyWith(scripts: list);
++    state = state.copyWith(
++      scripts: list,
++      globalId: removedId != null && state.globalId == removedId
++          ? null
++          : state.globalId,
++    );
+   }
+ 
+   bool isExits(String label) {
+diff --git a/lib/providers/generated/config.g.dart b/lib/providers/generated/config.g.dart
+index a22cae69..c6103251 100644
+--- a/lib/providers/generated/config.g.dart
++++ b/lib/providers/generated/config.g.dart
+@@ -924,7 +924,7 @@ final class ScriptStateProvider
+   }
+ }
+ 
+-String _$scriptStateHash() => r'1dc0e5a19ef48746421fe4a349bdc586012fa2a3';
++String _$scriptStateHash() => r'e44c7adb17fe8f70f57df21a416af5828bd58ee9';
+ 
+ abstract class _$ScriptState extends $Notifier<ScriptProps> {
+   ScriptProps build();
+diff --git a/lib/providers/generated/state.g.dart b/lib/providers/generated/state.g.dart
+index aab1e23a..3289719b 100644
+--- a/lib/providers/generated/state.g.dart
++++ b/lib/providers/generated/state.g.dart
+@@ -2463,7 +2463,7 @@ final class CurrentProfileScriptProvider
+ }
+ 
+ String _$currentProfileScriptHash() =>
+-    r'2dee96513396788b81b67296af450440e1433859';
++    r'0b788fce31a4c39dd1d997afcefe92eda8af88c6';
+ 
+ @ProviderFor(currentProfileScriptActive)
+ final currentProfileScriptActiveProvider =
+diff --git a/lib/providers/state.dart b/lib/providers/state.dart
+index 4b5fc350..0faa31a5 100644
+--- a/lib/providers/state.dart
++++ b/lib/providers/state.dart
+@@ -1132,14 +1132,12 @@ ColorScheme genColorScheme(
+ 
+ @riverpod
+ Script? currentProfileScript(Ref ref) {
+-  final id = ref.watch(
+-    currentProfileProvider.select(
+-      (profile) =>
+-          profile == null || profile.isManaged ? null : profile.scriptId,
+-    ),
+-  );
+-  if (id == null) return null;
+-  return ref.watch(scriptStateProvider.select((state) => state.findScript(id)));
++  final profile = ref.watch(currentProfileProvider);
++  if (profile == null || profile.isManaged) return null;
++  final props = ref.watch(scriptStateProvider);
++  return profile.bundle != null
++      ? props.findScript(profile.scriptId)
++      : props.scriptOf(profile);
+ }
+ 
+ @riverpod
+diff --git a/lib/state/global_params.dart b/lib/state/global_params.dart
+index 34cc5f0f..2c490a19 100644
+--- a/lib/state/global_params.dart
++++ b/lib/state/global_params.dart
+@@ -53,8 +53,7 @@ extension GlobalStateParams on GlobalState {
+       profile.runsManagedScript || config.scriptProps.scriptOf(profile) != null;
+ 
+   bool _groupSwitchesIgnored(Profile profile) =>
+-      profile.isManaged ||
+-      config.scriptProps.findScript(profile.scriptId) != null;
++      profile.isManaged || config.scriptProps.hasScript(profile);
+ 
+   Future<SetupParams?> buildValidateParams(Profile profile) async {
+     final currentProfileId = config.currentProfileId;
+@@ -192,7 +191,7 @@ extension GlobalStateParams on GlobalState {
+       'override-dns':
+           config.overrideDns &&
+           !profile.isManaged &&
+-          config.scriptProps.findScript(profile.scriptId) == null,
++          !config.scriptProps.hasScript(profile),
+       'node-dns': config.nodeDns,
+       'dns': {
+         ...dns.toJson(),
+diff --git a/lib/views/profiles/scripts.dart b/lib/views/profiles/scripts.dart
+index 306afa93..08b2778a 100644
+--- a/lib/views/profiles/scripts.dart
++++ b/lib/views/profiles/scripts.dart
+@@ -80,6 +80,12 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
+     }
+   }
+ 
++  void _handleToggleGlobal(Script script) {
++    final notifier = ref.read(scriptStateProvider.notifier);
++    final current = ref.read(scriptStateProvider).globalId;
++    notifier.setGlobal(current == script.id ? null : script.id);
++  }
++
+   void _handleShowScriptSettings() {
+     showSheet(
+       context: context,
+@@ -297,6 +303,9 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
+         final inUseId = ref.watch(
+           currentProfileScriptProvider.select((script) => script?.id),
+         );
++        final globalId = ref.watch(
++          scriptStateProvider.select((state) => state.globalId),
++        );
+         return ScrollEdgeRise(
+           builder: (_, rise) => CommonScrollBar(
+             controller: null,
+@@ -311,9 +320,10 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
+                 }
+                 final script = scripts[index - 1];
+                 final inUse = script.id == inUseId;
++                final isGlobal = script.id == globalId;
+                 final hasRemote = script.url?.isNotEmpty ?? false;
+                 final hasCustom = script.compatible;
+-                final hasTags = inUse || hasRemote || hasCustom;
++                final hasTags = inUse || isGlobal || hasRemote || hasCustom;
+                 return CommonCard(
+                   key: ValueKey(script.id),
+                   elevated: false,
+@@ -360,6 +370,11 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
+                                           icon: Icons.check_circle_outline,
+                                           label: appLocalizations.inUse,
+                                         ),
++                                      if (isGlobal)
++                                        _buildScriptTag(
++                                          icon: Icons.public,
++                                          label: appLocalizations.global,
++                                        ),
+                                       if (hasRemote)
+                                         _buildScriptTag(
+                                           icon: Icons.sync,
+@@ -376,6 +391,17 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
+                             ],
+                           ),
+                         ),
++                        Tooltip(
++                          message: isGlobal
++                              ? appLocalizations.disableGlobal
++                              : appLocalizations.enableGlobal,
++                          child: Switch(
++                            value: isGlobal,
++                            materialTapTargetSize:
++                                MaterialTapTargetSize.shrinkWrap,
++                            onChanged: (_) => _handleToggleGlobal(script),
++                          ),
++                        ),
+                         CommonPopupBox(
+                           targetBuilder: (open) {
+                             return IconButton(
+@@ -673,7 +699,8 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
+   }
+ }
+ 
+-const _noScript = '.none';
++const _noScript = scriptDisabledId;
++const _followGlobal = '.global';
+ 
+ class _ScriptSettingsSheet extends ConsumerWidget {
+   final SheetType type;
+@@ -682,14 +709,25 @@ class _ScriptSettingsSheet extends ConsumerWidget {
+ 
+   String _valueOf(Profile profile, ScriptProps props) {
+     if (profile.isManaged) return managedScriptId;
+-    return props.findScript(profile.scriptId)?.id ?? _noScript;
++    final id = profile.scriptId;
++    if (id == _noScript) return _noScript;
++    final script = props.findScript(id);
++    if (script != null) return script.id;
++    if (id == null && props.globalScript != null) return _followGlobal;
++    return _noScript;
+   }
+ 
+-  String _labelOf(String value, ScriptProps props) => switch (value) {
+-    _noScript => appLocalizations.none,
+-    managedScriptId => appLocalizations.managedMode,
+-    _ => props.findScript(value)?.label ?? value,
+-  };
++  String _labelOf(String value, ScriptProps props) {
++    if (value == _noScript) return appLocalizations.none;
++    if (value == _followGlobal) {
++      final script = props.globalScript;
++      return script == null
++          ? appLocalizations.none
++          : '${appLocalizations.global} · ${script.label}';
++    }
++    if (value == managedScriptId) return appLocalizations.managedMode;
++    return props.findScript(value)?.label ?? value;
++  }
+ 
+   void _handleChanged(WidgetRef ref, Profile profile, String? value) {
+     if (value == null) return;
+@@ -706,15 +744,18 @@ class _ScriptSettingsSheet extends ConsumerWidget {
+       );
+       return;
+     }
++    final scriptId = switch (value) {
++      managedScriptId || _followGlobal => null,
++      _noScript => scriptDisabledId,
++      _ => value,
++    };
+     ref
+         .read(profilesProvider.notifier)
+         .updateProfile(
+           profile.id,
+           (p) => p.copyWith(
+             managed: value == managedScriptId,
+-            scriptId: value == managedScriptId || value == _noScript
+-                ? null
+-                : value,
++            scriptId: scriptId,
+           ),
+         );
+   }
+@@ -727,7 +768,11 @@ class _ScriptSettingsSheet extends ConsumerWidget {
+       managedScriptId,
+       for (final script in props.scripts) script.id,
+     ];
+-    final options = [...bundleOptions, _noScript];
++    final options = [
++      ...bundleOptions,
++      if (props.globalScript != null) _followGlobal,
++      _noScript,
++    ];
+     return AdaptiveSheetScaffold(
+       type: type,
+       body: profiles.isEmpty
+-- 
+2.56.0.windows.4
+

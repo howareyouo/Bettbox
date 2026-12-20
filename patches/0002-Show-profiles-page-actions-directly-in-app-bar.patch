@@ -1,0 +1,89 @@
+From 70cea8599b4c28cee162618c7218a07118d84bcc Mon Sep 17 00:00:00 2001
+From: backflow <hunan_me@163.com>
+Date: Sun, 20 Dec 2026 14:57:27 +0800
+Subject: [PATCH 2/2] Show profiles page actions directly in app bar
+
+---
+ lib/views/profiles/profiles.dart | 65 +++++++++++---------------------
+ 1 file changed, 22 insertions(+), 43 deletions(-)
+
+diff --git a/lib/views/profiles/profiles.dart b/lib/views/profiles/profiles.dart
+index cab2466c..86223b53 100644
+--- a/lib/views/profiles/profiles.dart
++++ b/lib/views/profiles/profiles.dart
+@@ -421,50 +421,29 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
+         ),
+       ),
+       _buildSwitchAction(),
+-      if (_showNodes)
+-        CommonPopupBox(
+-          popup: CommonPopupMenu(
+-            items: [
+-              PopupMenuItemData(
+-                icon: Icons.sort,
+-                label: appLocalizations.sort,
+-                onPressed: _handleSortNodes,
+-              ),
+-              PopupMenuItemData(
+-                icon: Icons.edit_outlined,
+-                label: appLocalizations.edit,
+-                onPressed: _handleStartSelect,
+-              ),
+-            ],
+-          ),
+-          targetBuilder: (open) => IconButton(
+-            onPressed: open,
+-            tooltip: appLocalizations.more,
+-            icon: const AppIcon(Icons.more_vert),
+-          ),
+-        )
+-      else
+-        CommonPopupBox(
+-          popup: CommonPopupMenu(
+-            items: [
+-              PopupMenuItemData(
+-                icon: Icons.sync,
+-                label: appLocalizations.syncAll,
+-                onPressed: _updateProfiles,
+-              ),
+-              PopupMenuItemData(
+-                icon: Icons.sort,
+-                label: appLocalizations.sort,
+-                onPressed: _handleSort,
+-              ),
+-            ],
+-          ),
+-          targetBuilder: (open) => IconButton(
+-            onPressed: open,
+-            tooltip: appLocalizations.more,
+-            icon: const AppIcon(Icons.more_vert),
+-          ),
++      if (_showNodes) ...[
++        IconButton(
++          onPressed: _handleSortNodes,
++          tooltip: appLocalizations.sort,
++          icon: const AppIcon(Icons.sort),
+         ),
++        IconButton(
++          onPressed: _handleStartSelect,
++          tooltip: appLocalizations.edit,
++          icon: const AppIcon(Icons.edit_outlined),
++        ),
++      ] else ...[
++        IconButton(
++          onPressed: _updateProfiles,
++          tooltip: appLocalizations.syncAll,
++          icon: const AppIcon(Icons.sync),
++        ),
++        IconButton(
++          onPressed: _handleSort,
++          tooltip: appLocalizations.sort,
++          icon: const AppIcon(Icons.sort),
++        ),
++      ],
+     ];
+   }
+ 
+-- 
+2.56.0.windows.4
+
