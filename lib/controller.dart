@@ -678,9 +678,11 @@ class AppController {
             });
           }
         }
-        await clashCore.closeConnections();
-        await clashCore.flushFakeIP();
-        await clashCore.flushDnsCache();
+        if (system.isAndroid) {
+          await clashCore.closeConnections();
+          await clashCore.flushFakeIP();
+          await clashCore.flushDnsCache();
+        }
       }
       _ref.read(logsProvider.notifier).clearCoreLogs();
       _ref.read(requestsProvider.notifier).value = FixedList(maxLength);
