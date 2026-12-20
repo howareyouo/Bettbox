@@ -383,12 +383,21 @@ extension GlobalStateScripts on GlobalState {
     if (!await profileFile.exists()) {
       return null;
     }
+    var providersModified = 0;
+    var providersSize = 0;
     if (managed) {
       final providers = Directory(
         '${await appPath.getProvidersDirPath(profile.id)}${Platform.pathSeparator}proxies',
       );
-      if (await providers.exists() && !await providers.list().isEmpty) {
-        return null;
+      if (await providers.exists()) {
+        await for (final entity in providers.list()) {
+          if (entity is! File) continue;
+          final stat = await entity.stat();
+          providersSize += stat.size;
+          if (stat.modified.microsecondsSinceEpoch > providersModified) {
+            providersModified = stat.modified.microsecondsSinceEpoch;
+          }
+        }
       }
     }
     final stat = await profileFile.stat();
@@ -396,6 +405,8 @@ extension GlobalStateScripts on GlobalState {
       scriptCacheVersion,
       stat.modified.microsecondsSinceEpoch,
       stat.size,
+      providersModified,
+      providersSize,
       profile.ageSecretKey ?? '',
       digest,
       json.encode(script.customOptions ?? const <String, bool>{}),

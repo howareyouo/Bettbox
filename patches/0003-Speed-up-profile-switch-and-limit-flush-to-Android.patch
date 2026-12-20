@@ -1,0 +1,56 @@
+diff --git a/lib/controller.dart b/lib/controller.dart
+index 7d5a88e0..a9790f62 100644
+--- a/lib/controller.dart
++++ b/lib/controller.dart
+@@ -664,9 +664,11 @@ class AppController {
+             });
+           }
+         }
+-        await clashCore.closeConnections();
+-        await clashCore.flushFakeIP();
+-        await clashCore.flushDnsCache();
++        if (system.isAndroid) {
++          await clashCore.closeConnections();
++          await clashCore.flushFakeIP();
++          await clashCore.flushDnsCache();
++        }
+       }
+       _ref.read(logsProvider.notifier).clearCoreLogs();
+       _ref.read(requestsProvider.notifier).value = FixedList(maxLength);
+diff --git a/lib/state/global_scripts.dart b/lib/state/global_scripts.dart
+index dab8d8d3..5a40c570 100644
+--- a/lib/state/global_scripts.dart
++++ b/lib/state/global_scripts.dart
+@@ -377,12 +377,21 @@ extension GlobalStateScripts on GlobalState {
+     if (!await profileFile.exists()) {
+       return null;
+     }
++    var providersModified = 0;
++    var providersSize = 0;
+     if (managed) {
+       final providers = Directory(
+         '${await appPath.getProvidersDirPath(profile.id)}${Platform.pathSeparator}proxies',
+       );
+-      if (await providers.exists() && !await providers.list().isEmpty) {
+-        return null;
++      if (await providers.exists()) {
++        await for (final entity in providers.list()) {
++          if (entity is! File) continue;
++          final stat = await entity.stat();
++          providersSize += stat.size;
++          if (stat.modified.microsecondsSinceEpoch > providersModified) {
++            providersModified = stat.modified.microsecondsSinceEpoch;
++          }
++        }
+       }
+     }
+     final stat = await profileFile.stat();
+@@ -390,6 +399,8 @@ extension GlobalStateScripts on GlobalState {
+       scriptCacheVersion,
+       stat.modified.microsecondsSinceEpoch,
+       stat.size,
++      providersModified,
++      providersSize,
+       profile.ageSecretKey ?? '',
+       digest,
+       json.encode(script.customOptions ?? const <String, bool>{}),
