@@ -47,18 +47,19 @@
 
 ## 构建与发布（Windows）
 
-本机不安装编译工具，Windows 构建通过 GitHub Actions 完成：
+本机没有构建环境，一律通过 GitHub Actions CI 构建；构建完成后下载产物，覆盖到本机安装目录 `F:\Program Files\Bettbox`：
 
 1. 将同步后的 `main` 推送到 `origin`：`git push origin main`（重写历史后使用 `git push origin main --force-with-lease`）。
 2. 触发 workflow：`gh workflow run build-windows.yaml --ref main`。
 3. 等待：`gh run watch <run-id> --exit-status`。
-4. 下载产物到 `C:\Users\Admin\Downloads`：
+4. 下载产物并覆盖到本机安装目录（覆盖前先退出正在运行的 Bettbox，避免文件占用）：
 
    ```bash
-   gh run download <run-id> -n Bettbox-windows-amd64 -D /c/Users/Admin/Downloads
+   gh run download <run-id> -n Bettbox-windows-amd64 -D /f/_bettbox_artifacts
+   tar -xf /f/_bettbox_artifacts/Bettbox-*-windows-amd64-portable.zip -C "F:/Program Files/Bettbox"
    ```
 
-**完成标准**：workflow 结论为 `success`，`Bettbox-*-windows-amd64-setup.exe` 和 `Bettbox-*-windows-amd64-portable.zip` 已下载到 `C:\Users\Admin\Downloads`。
+**完成标准**：workflow 结论为 `success`，portable 产物已解压覆盖到 `F:\Program Files\Bettbox`。
 
 ## 参考
 
