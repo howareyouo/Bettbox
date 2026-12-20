@@ -418,50 +418,29 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
         ),
       ),
       _buildSwitchAction(),
-      if (_showNodes)
-        CommonPopupBox(
-          popup: CommonPopupMenu(
-            items: [
-              PopupMenuItemData(
-                icon: Icons.sort,
-                label: appLocalizations.sort,
-                onPressed: _handleSortNodes,
-              ),
-              PopupMenuItemData(
-                icon: Icons.edit_outlined,
-                label: appLocalizations.edit,
-                onPressed: _handleStartSelect,
-              ),
-            ],
-          ),
-          targetBuilder: (open) => IconButton(
-            onPressed: open,
-            tooltip: appLocalizations.more,
-            icon: const AppIcon(Icons.more_vert),
-          ),
-        )
-      else
-        CommonPopupBox(
-          popup: CommonPopupMenu(
-            items: [
-              PopupMenuItemData(
-                icon: Icons.sync,
-                label: appLocalizations.syncAll,
-                onPressed: _updateProfiles,
-              ),
-              PopupMenuItemData(
-                icon: Icons.sort,
-                label: appLocalizations.sort,
-                onPressed: _handleSort,
-              ),
-            ],
-          ),
-          targetBuilder: (open) => IconButton(
-            onPressed: open,
-            tooltip: appLocalizations.more,
-            icon: const AppIcon(Icons.more_vert),
-          ),
+      if (_showNodes) ...[
+        IconButton(
+          onPressed: _handleSortNodes,
+          tooltip: appLocalizations.sort,
+          icon: const AppIcon(Icons.sort),
         ),
+        IconButton(
+          onPressed: _handleStartSelect,
+          tooltip: appLocalizations.edit,
+          icon: const AppIcon(Icons.edit_outlined),
+        ),
+      ] else ...[
+        IconButton(
+          onPressed: _updateProfiles,
+          tooltip: appLocalizations.syncAll,
+          icon: const AppIcon(Icons.sync),
+        ),
+        IconButton(
+          onPressed: _handleSort,
+          tooltip: appLocalizations.sort,
+          icon: const AppIcon(Icons.sort),
+        ),
+      ],
     ];
   }
 
