@@ -842,7 +842,7 @@ class ProfileItem extends StatelessWidget {
                   return IconButton(
                     padding: EdgeInsets.zero,
                     onPressed: () {
-                      open();
+                      open(offset: const Offset(-12, 44));
                     },
                     tooltip: appLocalizations.more,
                     icon: Icon(context.resolveIcon(Icons.more_vert), size: 20),
