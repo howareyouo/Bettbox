@@ -14,7 +14,6 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   SENTRY_BACKEND: none
-  PUB_CACHE: ${{ runner.temp }}/pub-cache
 
 jobs:
   build-windows:
@@ -25,13 +24,6 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 1
-
-      - name: Cache Pub packages
-        uses: actions/cache@v6
-        with:
-          path: ${{ runner.temp }}/pub-cache
-          key: pub-windows-${{ hashFiles('**/pubspec.lock') }}
-          restore-keys: pub-windows-
 
       - name: Cache Helper Cargo
         uses: actions/cache@v6
@@ -69,6 +61,17 @@ jobs:
           cache: true
           cache-key: flutter-windows-amd64-${{ hashFiles('.fvmrc') }}
           flutter-version-file: '.fvmrc'
+
+      - name: Configure Pub cache
+        shell: bash
+        run: echo "PUB_CACHE=$(cygpath -w "$RUNNER_TEMP/pub-cache")" >> "$GITHUB_ENV"
+
+      - name: Cache Pub packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/pub-cache
+          key: pub-windows-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-windows-
 
       - name: Clear Pub Cache Credentials
         shell: bash
