@@ -36,8 +36,9 @@ jobs:
           key: cargo-windows-${{ hashFiles('services/helper/Cargo.lock', 'plugins/code_forge/rust/Cargo.lock') }}
           restore-keys: cargo-windows-
 
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Check preinstalled Rust
+        shell: bash
+        run: rustc --version && cargo --version
 
       - name: Enable Git long paths
         run: git config --global core.longpaths true
@@ -47,7 +48,7 @@ jobs:
         with:
           go-download-base-url: 'https://github.com/MetaCubeX/go/releases/download/build'
           go-version: '1.26'
-          cache: false
+          cache-dependency-path: core/go.sum
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -57,6 +58,17 @@ jobs:
           cache-key: flutter-windows-amd64-${{ hashFiles('.fvmrc') }}
           flutter-version-file: '.fvmrc'
           pub-cache: false
+
+      - name: Configure Pub cache
+        shell: bash
+        run: echo "PUB_CACHE=$(cygpath -w "$RUNNER_TEMP/pub-cache")" >> "$GITHUB_ENV"
+
+      - name: Cache Pub packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/pub-cache
+          key: pub-windows-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-windows-
 
       - name: Cache build_runner incremental state
         uses: actions/cache@v6
