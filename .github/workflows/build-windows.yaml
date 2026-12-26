@@ -14,6 +14,7 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   SENTRY_BACKEND: none
+  PUB_CACHE: ${{ runner.temp }}/pub-cache
 
 jobs:
   build-windows:
@@ -24,6 +25,23 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 1
+
+      - name: Cache Pub packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/pub-cache
+          key: pub-windows-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-windows-
+
+      - name: Cache Helper Cargo
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            services/helper/target
+          key: cargo-windows-${{ hashFiles('services/helper/Cargo.lock') }}
+          restore-keys: cargo-windows-
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -49,12 +67,12 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-          cache-key: flutter-windows-amd64-${{ hashFiles('**/pubspec.lock') }}
+          cache-key: flutter-windows-amd64-${{ hashFiles('.fvmrc') }}
           flutter-version-file: '.fvmrc'
 
       - name: Clear Pub Cache Credentials
         shell: bash
-        run: rm -f ~/.pub-cache/credentials.json 2>/dev/null || true
+        run: rm -f "$PUB_CACHE/credentials.json" 2>/dev/null || true
 
       - name: Build Core
         shell: bash
