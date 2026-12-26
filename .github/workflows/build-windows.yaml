@@ -25,20 +25,19 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
-      - name: Cache Helper Cargo
+      - name: Cache Cargo and code_forge target
         uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             services/helper/target
-          key: cargo-windows-${{ hashFiles('services/helper/Cargo.lock') }}
+            build/windows/x64/plugins/code_forge/cargokit_build
+          key: cargo-windows-${{ hashFiles('services/helper/Cargo.lock', 'plugins/code_forge/rust/Cargo.lock') }}
           restore-keys: cargo-windows-
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
 
       - name: Enable Git long paths
         run: git config --global core.longpaths true
@@ -48,11 +47,7 @@ jobs:
         with:
           go-download-base-url: 'https://github.com/MetaCubeX/go/releases/download/build'
           go-version: '1.26'
-          cache-dependency-path: core/go.sum
-
-      - name: Ensure unzip
-        shell: bash
-        run: command -v unzip || choco install unzip -y --no-progress
+          cache: false
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -61,21 +56,14 @@ jobs:
           cache: true
           cache-key: flutter-windows-amd64-${{ hashFiles('.fvmrc') }}
           flutter-version-file: '.fvmrc'
+          pub-cache: false
 
-      - name: Configure Pub cache
-        shell: bash
-        run: echo "PUB_CACHE=$(cygpath -w "$RUNNER_TEMP/pub-cache")" >> "$GITHUB_ENV"
-
-      - name: Cache Pub packages
+      - name: Cache build_runner incremental state
         uses: actions/cache@v6
         with:
-          path: ${{ runner.temp }}/pub-cache
-          key: pub-windows-${{ hashFiles('**/pubspec.lock') }}
-          restore-keys: pub-windows-
-
-      - name: Clear Pub Cache Credentials
-        shell: bash
-        run: rm -f "$PUB_CACHE/credentials.json" 2>/dev/null || true
+          path: .dart_tool/build
+          key: build-runner-windows-${{ hashFiles('pubspec.lock') }}-${{ github.sha }}
+          restore-keys: build-runner-windows-${{ hashFiles('pubspec.lock') }}-
 
       - name: Build Core
         shell: bash
@@ -99,7 +87,7 @@ jobs:
           $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
           Write-Host "Core SHA256: $coreHash"
           $flutterArgs = @(
-            "build", "windows", "--release", "--verbose",
+            "build", "windows", "--release",
             "--dart-define=CORE_SHA256=$coreHash",
             "--dart-define=APP_ENV=pre",
             "--dart-define=APP_ASSET_SUFFIX=windows-amd64-setup.exe"
