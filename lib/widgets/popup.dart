@@ -46,11 +46,15 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
       child: ValueListenableBuilder(
         valueListenable: offsetNotifier,
         builder: (_, value, child) {
+          final overlayObject = Overlay.of(context).context.findRenderObject();
+          final localOffset = overlayObject is RenderBox
+              ? overlayObject.globalToLocal(value)
+              : value;
           return Align(
             alignment: Alignment.topRight,
             child: CustomSingleChildLayout(
               delegate: OverflowAwareLayoutDelegate(
-                offset: value.translate(48, -8),
+                offset: localOffset.translate(48, -8),
               ),
               child: child,
             ),
@@ -635,11 +639,8 @@ class _CommonPopupBoxState extends State<CommonPopupBox> {
     if (renderBox == null) {
       return;
     }
-    final viewPadding = MediaQuery.viewPaddingOf(context);
     _targetOffsetValueNotifier.value = renderBox
-        .localToGlobal(
-          Offset.zero.translate(viewPadding.right, viewPadding.top),
-        )
+        .localToGlobal(Offset.zero)
         .translate(_offset.dx, _offset.dy);
   }
 

@@ -110,6 +110,76 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('嵌套 Navigator 下菜单右边缘与锚点右边缘对齐', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Row(
+            children: [
+              Container(width: 156, color: const Color(0xFFCCCCCC)),
+              Expanded(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 40),
+                    Expanded(
+                      child: Navigator(
+                        pages: [
+                          MaterialPage(
+                            child: Align(
+                              alignment: Alignment.topLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 140,
+                                  top: 20,
+                                ),
+                                child: SizedBox(
+                                  width: 36,
+                                  height: 36,
+                                  child: CommonPopupBox(
+                                    popup: CommonPopupMenu(
+                                      items: [
+                                        PopupMenuItemData(
+                                          label: 'action',
+                                          onPressed: () {},
+                                        ),
+                                      ],
+                                    ),
+                                    targetBuilder: (open) => IconButton(
+                                      padding: EdgeInsets.zero,
+                                      onPressed: () => open(
+                                        offset: const Offset(-12, 44),
+                                      ),
+                                      icon: const Icon(Icons.more_vert),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        onDidRemovePage: (_) {},
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final btn = tester.getRect(find.byType(IconButton));
+    await tester.tap(find.byType(IconButton));
+    await tester.pumpAndSettle();
+    final menu = tester.getRect(find.byType(CommonPopupMenu));
+    expect(menu.right, closeTo(btn.right, 0.01));
+    expect(menu.top, closeTo(btn.bottom, 0.01));
+
+    await tester.tapAt(const Offset(10, 590));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('菜单打开期间锚点被移除，菜单仍可正常关闭', (tester) async {
     final visible = await _pumpRemovableMenu(tester);
     await tester.tap(find.byIcon(Icons.more_vert));
