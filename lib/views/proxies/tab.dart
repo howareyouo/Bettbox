@@ -643,11 +643,18 @@ class SpeedTestButton extends ConsumerWidget {
                     : isTesting
                     ? speedTestCoordinator.cancel
                     : () => onClick(),
-                icon: Icon(
-                  context.resolveIcon(
-                    isTesting ? Icons.stop_rounded : Icons.speed,
-                  ),
-                ),
+                icon: isTesting
+                    ? SizedBox(
+                        width: 24,
+                        height: 20,
+                        child: Center(
+                          child: SpinKitThreeBounce(
+                            color: foregroundColor,
+                            size: 11,
+                          ),
+                        ),
+                      )
+                    : Icon(context.resolveIcon(Icons.speed)),
                 label: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 150),
                   child: Text(label, key: ValueKey(label)),
