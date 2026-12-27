@@ -212,7 +212,11 @@ class ProxyCard extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter(BuildContext context, Widget delayText) {
+  Widget _buildFooter(
+    BuildContext context,
+    Widget delayText,
+    Widget speedText,
+  ) {
     if (type == ProxyCardType.expand) {
       final labelSmallHeight = measure.labelSmallHeight;
       return SizedBox(
@@ -238,7 +242,11 @@ class ProxyCard extends StatelessWidget {
                       child: _ProxyMetaTag(proxy.type),
                     ),
                   ),
-                  delayText,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [speedText, delayText],
+                  ),
                 ],
               ),
             ),
@@ -265,7 +273,11 @@ class ProxyCard extends StatelessWidget {
               ),
             ),
           ),
-          delayText,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [speedText, delayText],
+          ),
         ],
       ),
     );
@@ -324,8 +336,9 @@ class ProxyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final delayText = ProxyDelayText(proxy: proxy, testUrl: testUrl);
+    final speedText = ProxySpeedText(proxy: proxy);
     final nameTextWidget = _buildProxyNameText(context);
-    final footerWidget = _buildFooter(context, delayText);
+    final footerWidget = _buildFooter(context, delayText, speedText);
     return Consumer(
       builder: (context, ref, _) {
         final isSelected = _isSelectedProxy(ref);
@@ -386,6 +399,83 @@ class ProxyCard extends StatelessWidget {
           onSecondaryTapUp: (details) =>
               _openActions(context, ref, position: details.globalPosition),
           child: card,
+        );
+      },
+    );
+  }
+}
+
+class ProxySpeedText extends StatelessWidget {
+  final Proxy proxy;
+
+  const ProxySpeedText({super.key, required this.proxy});
+
+  bool get _isNonTestableProxy {
+    return switch (proxy.name.toUpperCase()) {
+      'REJECT' || 'REJECT-DROP' || 'PASS' => true,
+      _ => proxy.type.toUpperCase() == 'REMATCH',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isNonTestableProxy) return const SizedBox.shrink();
+    final labelSmallHeight = globalState.measure.labelSmallHeight;
+    return Consumer(
+      builder: (context, ref, _) {
+        final targetName = ref.watch(
+          getProxyCardStateProvider(proxy.name).select((s) => s.proxyName),
+        );
+        return _buildEntry(context, targetName, labelSmallHeight);
+      },
+    );
+  }
+
+  Widget _buildEntry(
+    BuildContext context,
+    String targetName,
+    double labelSmallHeight,
+  ) {
+    return AnimatedBuilder(
+      animation: speedTestCoordinator,
+      builder: (context, _) {
+        final entry = speedTestCoordinator.entryOf(targetName);
+        if (entry == null) return const SizedBox.shrink();
+        final height = labelSmallHeight;
+        if (entry.speed == null) {
+          if (entry.failed) {
+            return SizedBox(
+              height: height,
+              child: GestureDetector(
+                onTap: () => proxySpeedTest(proxy),
+                child: Text(
+                  '×',
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: context.colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            );
+          }
+          return SizedBox.square(
+            dimension: height,
+            child: const CircularProgressIndicator(strokeWidth: 2),
+          );
+        }
+        return GestureDetector(
+          onTap: speedTestCoordinator.isTesting
+              ? null
+              : () => proxySpeedTest(proxy),
+          child: Text(
+            '${TrafficValue(value: entry.speed!.round()).shortShow}/s',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.labelSmall?.copyWith(
+              color: context.colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         );
       },
     );

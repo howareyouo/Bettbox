@@ -109,6 +109,22 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
     );
   }
 
+  Future<void> speedTestCurrentGroup() async {
+    if (speedTestCoordinator.isTesting) {
+      speedTestCoordinator.cancel();
+      return;
+    }
+    if (delayTestCoordinator.isTesting) return;
+    final currentGroupName = globalState.appController.getCurrentGroupName();
+    final currentState = _keyMap[currentGroupName]?.currentState;
+    final currentGroups = globalState.appController.getCurrentGroups();
+    final group = currentGroups.getGroup(currentGroupName ?? '');
+    await speedTest(
+      group?.all ?? currentState?.proxies ?? [],
+      groupName: currentGroupName ?? '',
+    );
+  }
+
   Widget _buildMoreButton() {
     return Consumer(
       builder: (_, ref, _) {
@@ -192,13 +208,31 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
 
   Widget _buildDelayTestButton() {
     return AnimatedBuilder(
-      animation: delayTestCoordinator,
+      animation: Listenable.merge([delayTestCoordinator, speedTestCoordinator]),
       builder: (_, _) {
         final isTesting = delayTestCoordinator.isTesting;
+        final busy = isTesting || speedTestCoordinator.isTesting;
         return IconButton(
-          onPressed: isTesting ? null : delayTestCurrentGroup,
+          onPressed: busy ? null : delayTestCurrentGroup,
           icon: Icon(context.resolveIcon(Icons.network_ping)),
           tooltip: appLocalizations.startTest,
+        );
+      },
+    );
+  }
+
+  Widget _buildSpeedTestButton() {
+    return AnimatedBuilder(
+      animation: Listenable.merge([delayTestCoordinator, speedTestCoordinator]),
+      builder: (_, _) {
+        final isTesting = speedTestCoordinator.isTesting;
+        final busy = isTesting || delayTestCoordinator.isTesting;
+        return IconButton(
+          onPressed: busy && !isTesting ? null : speedTestCurrentGroup,
+          icon: Icon(context.resolveIcon(isTesting ? Icons.stop : Icons.speed)),
+          tooltip: isTesting
+              ? appLocalizations.stop
+              : appLocalizations.speedTest,
         );
       },
     );
@@ -292,7 +326,11 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                 right: 0,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: [_buildDelayTestButton(), if (value) child!],
+                  children: [
+                    _buildSpeedTestButton(),
+                    _buildDelayTestButton(),
+                    if (value) child!,
+                  ],
                 ),
               ),
             ],
@@ -561,6 +599,134 @@ class _ProxyGroupViewState extends ConsumerState<ProxyGroupView> {
   }
 }
 
+class SpeedTestButton extends ConsumerStatefulWidget {
+  final String groupName;
+  final Future<void> Function() onClick;
+
+  const SpeedTestButton({
+    super.key,
+    required this.groupName,
+    required this.onClick,
+  });
+
+  @override
+  ConsumerState<SpeedTestButton> createState() => _SpeedTestButtonState();
+}
+
+class _SpeedTestButtonState extends ConsumerState<SpeedTestButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scale;
+
+  bool get _isTesting =>
+      widget.groupName.isNotEmpty &&
+      speedTestCoordinator.isTestingGroup(widget.groupName);
+
+  void _handleClick() {
+    if (speedTestCoordinator.isTesting) {
+      if (_isTesting) speedTestCoordinator.cancel();
+      return;
+    }
+    if (delayTestCoordinator.isTesting) return;
+    widget.onClick();
+  }
+
+  void _handleTestingChanged() {
+    if (!mounted) return;
+    if (speedTestCoordinator.isTesting) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
+    _scale = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0, 1)),
+    );
+    speedTestCoordinator.addListener(_handleTestingChanged);
+    _handleTestingChanged();
+  }
+
+  @override
+  void dispose() {
+    speedTestCoordinator.removeListener(_handleTestingChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(appSettingProvider.select((state) => state.locale));
+    return ListenableBuilder(
+      listenable: delayTestCoordinator,
+      builder: (context, _) {
+        return AnimatedBuilder(
+          animation: _controller.view,
+          builder: (_, child) {
+            final busy =
+                delayTestCoordinator.isTesting ||
+                speedTestCoordinator.isTesting;
+            final showLoading =
+                speedTestCoordinator.isTesting &&
+                !_isTesting &&
+                _controller.isCompleted;
+            final contentScale = showLoading ? 0.0 : _scale.value;
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                WallpaperFab(
+                  child: FloatingActionButton.extended(
+                    heroTag: null,
+                    onPressed: (busy && !_isTesting) || widget.groupName.isEmpty
+                        ? null
+                        : _handleClick,
+                    icon: _isTesting
+                        ? const Icon(Icons.stop_rounded)
+                        : Transform.scale(
+                            scale: contentScale,
+                            child: Icon(context.resolveIcon(Icons.speed)),
+                          ),
+                    label: Transform.scale(
+                      scale: contentScale,
+                      child: Text(appLocalizations.speedTest),
+                    ),
+                  ),
+                ),
+                if (showLoading)
+                  IgnorePointer(
+                    child: SizedBox(
+                      width: 30,
+                      height: 16,
+                      child: OverflowBox(
+                        maxWidth: 30,
+                        maxHeight: 16,
+                        child: SpinKitThreeBounce(
+                          color:
+                              FloatingActionButtonTheme.of(context)
+                                  .foregroundColor ??
+                              context.colorScheme.onPrimaryContainer,
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
 class DelayTestButton extends ConsumerStatefulWidget {
   final String groupName;
   final Future<void> Function() onClick;
@@ -624,6 +790,7 @@ class _DelayTestButtonState extends ConsumerState<DelayTestButton>
   @override
   void dispose() {
     delayTestCoordinator.removeListener(_handleTestingChanged);
+    speedTestCoordinator.removeListener(_handleTestingChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -643,7 +810,9 @@ class _DelayTestButtonState extends ConsumerState<DelayTestButton>
               child: FloatingActionButton.extended(
                 heroTag: null,
                 onPressed:
-                    delayTestCoordinator.isTesting || widget.groupName.isEmpty
+                    delayTestCoordinator.isTesting ||
+                        speedTestCoordinator.isTesting ||
+                        widget.groupName.isEmpty
                     ? null
                     : _healthcheck,
                 icon: Transform.scale(

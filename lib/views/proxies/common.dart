@@ -6,7 +6,8 @@ import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/state.dart';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show ChangeNotifier, immutable;
+import 'package:flutter/painting.dart' show TextSpan;
 
 class DelayTestCoordinator extends ChangeNotifier {
   String? _testingGroupName;
@@ -21,7 +22,7 @@ class DelayTestCoordinator extends ChangeNotifier {
   bool isTestingGroup(String groupName) => _testingGroupName == groupName;
 
   Future<bool> run(String groupName, Future<void> Function() action) async {
-    if (isTesting) {
+    if (isTesting || speedTestCoordinator.isTesting) {
       return false;
     }
 
@@ -48,6 +49,113 @@ class DelayTestCoordinator extends ChangeNotifier {
 }
 
 final delayTestCoordinator = DelayTestCoordinator();
+
+typedef ProxySpeedEntry = ({double? speed, bool running, bool failed});
+
+class SpeedTestCoordinator extends ChangeNotifier {
+  static const concurrency = 4;
+
+  String? _testingGroupName;
+  int _epoch = 0;
+  final Map<String, ProxySpeedEntry> _entries = {};
+  SpeedTestCancelToken? _cancelToken;
+  bool _proxyHeld = false;
+
+  String? get testingGroupName => _testingGroupName;
+
+  bool get isTesting => _testingGroupName != null;
+
+  bool isTestingGroup(String groupName) => _testingGroupName == groupName;
+
+  int get epoch => _epoch;
+
+  ProxySpeedEntry? entryOf(String proxyName) => _entries[proxyName];
+
+  Future<bool> run(
+    String groupName,
+    List<String> proxyNames,
+    Future<void> Function(SpeedTestCancelToken token, int epoch, int port)
+    action,
+  ) async {
+    if (isTesting || delayTestCoordinator.isTesting) {
+      return false;
+    }
+    final epoch = ++_epoch;
+    _testingGroupName = groupName;
+    final token = SpeedTestCancelToken();
+    _cancelToken = token;
+    for (final name in proxyNames) {
+      _entries[name] = (speed: null, running: true, failed: false);
+    }
+    notifyListeners();
+    try {
+      _proxyHeld = true;
+      final port = await clashCore.startToolProxy();
+      if (token.isCancelled || epoch != _epoch) {
+        return true;
+      }
+      if (port <= 0) {
+        _markAllFailed(proxyNames);
+        return false;
+      }
+      await action(token, epoch, port);
+      return true;
+    } finally {
+      if (epoch == _epoch) {
+        _testingGroupName = null;
+        _cancelToken = null;
+        for (final name in proxyNames) {
+          final entry = _entries[name];
+          if (entry != null && entry.running) {
+            _entries[name] = (
+              speed: entry.speed,
+              running: false,
+              failed: entry.failed || entry.speed == null,
+            );
+          }
+        }
+        notifyListeners();
+      }
+      if (_proxyHeld) {
+        _proxyHeld = false;
+        unawaited(clashCore.stopToolProxy());
+      }
+    }
+  }
+
+  void setSpeed(
+    String name,
+    double? speed, {
+    bool running = false,
+    bool failed = false,
+  }) {
+    _entries[name] = (speed: speed, running: running, failed: failed);
+    notifyListeners();
+  }
+
+  void clearEntry(String name) {
+    if (_entries.remove(name) != null) notifyListeners();
+  }
+
+  void _markAllFailed(List<String> names) {
+    for (final name in names) {
+      _entries[name] = (speed: null, running: false, failed: true);
+    }
+    notifyListeners();
+  }
+
+  void cancel() {
+    _epoch++;
+    final hadState = _testingGroupName != null || _entries.isNotEmpty;
+    _cancelToken?.cancel();
+    _cancelToken = null;
+    _testingGroupName = null;
+    _entries.clear();
+    if (hadState) notifyListeners();
+  }
+}
+
+final speedTestCoordinator = SpeedTestCoordinator();
 
 @immutable
 class DelayTestTarget {
@@ -95,6 +203,7 @@ final _delayTestRequestPool = DelayTestRequestPool();
 
 void cancelDelayTests() {
   delayTestCoordinator.cancel();
+  speedTestCoordinator.cancel();
   _delayTestRequestPool.clear();
 }
 
@@ -268,6 +377,101 @@ Future<void> delayTest(
     return;
   }
   await delayTestCoordinator.run(groupName, runTest);
+}
+
+bool _isNonTestableProxyCard(Proxy proxy, List<Group> currentGroups) {
+  if (_isNonTestableProxy(proxy)) return true;
+  final appController = globalState.appController;
+  final state = appController.getProxyCardState(proxy.name);
+  final name = state.proxyName;
+  return name.isEmpty ||
+      _isNonTestableProxyName(name) ||
+      (currentGroups.getGroup(name) == null &&
+          currentGroups.getRematchProxy(name) != null);
+}
+
+String? _resolvedSpeedTestProxyName(Proxy proxy) {
+  final state = globalState.appController.getProxyCardState(proxy.name);
+  final name = state.proxyName;
+  if (name.isEmpty || _isNonTestableProxyName(name)) return null;
+  return name;
+}
+
+Future<void> proxySpeedTest(Proxy proxy) async {
+  if (delayTestCoordinator.isTesting || speedTestCoordinator.isTesting) return;
+  if (_isNonTestableProxy(proxy)) return;
+  final name = _resolvedSpeedTestProxyName(proxy);
+  if (name == null) return;
+  await _runSpeedTestBatch('__proxy_speed_single__$name', [name]);
+}
+
+Future<void> speedTest(
+  List<Proxy> proxies, {
+  String? groupName,
+  bool confirmMobileData = true,
+}) async {
+  if (delayTestCoordinator.isTesting || speedTestCoordinator.isTesting) return;
+  if (confirmMobileData && await utils.isCellularNetwork()) {
+    final confirmed = await globalState.showMessage(
+      message: TextSpan(text: appLocalizations.speedTestMobileDataTip),
+      confirmText: appLocalizations.speedTestStart,
+    );
+    if (confirmed != true) return;
+  }
+  final currentGroups = globalState.appController.getCurrentGroups();
+  final testProxies = (groupName != null && groupName.isNotEmpty)
+      ? currentGroups.getGroup(groupName)?.all ?? proxies
+      : proxies;
+  final names = <String>{};
+  for (final proxy in testProxies) {
+    if (_isNonTestableProxyCard(proxy, currentGroups)) continue;
+    final name = _resolvedSpeedTestProxyName(proxy);
+    if (name != null) names.add(name);
+  }
+  final resolved = names.toList();
+  if (resolved.isEmpty) return;
+  await _runSpeedTestBatch(
+    groupName != null && groupName.isNotEmpty
+        ? groupName
+        : '__proxy_speed_single__',
+    resolved,
+  );
+}
+
+Future<void> _runSpeedTestBatch(String groupName, List<String> names) async {
+  await speedTestCoordinator.run(groupName, names, (token, epoch, port) async {
+    final queue = List<String>.of(names);
+    Future<void> worker() async {
+      while (queue.isNotEmpty &&
+          !token.isCancelled &&
+          epoch == speedTestCoordinator.epoch) {
+        final name = queue.removeAt(0);
+        try {
+          final speed = await measureDownloadSpeed(
+            url: defaultProxySpeedTestUrl,
+            proxy: clashCore.toolProxyRoute(name, port),
+            cancelToken: token,
+          );
+          if (epoch == speedTestCoordinator.epoch && !token.isCancelled) {
+            speedTestCoordinator.setSpeed(name, speed);
+          }
+        } catch (_) {
+          if (epoch == speedTestCoordinator.epoch && !token.isCancelled) {
+            speedTestCoordinator.setSpeed(name, null, failed: true);
+          }
+        }
+      }
+    }
+
+    await Future.wait([
+      for (
+        var i = 0;
+        i < SpeedTestCoordinator.concurrency && i < names.length;
+        i++
+      )
+        worker(),
+    ]);
+  });
 }
 
 double getScrollToSelectedOffset({
