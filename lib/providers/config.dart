@@ -337,13 +337,25 @@ class ScriptState extends _$ScriptState with AutoDisposeNotifierMixin {
     state = state.copyWith(scripts: list);
   }
 
+  void setGlobal(String? id) {
+    state = state.copyWith(globalId: id);
+  }
+
   void del(String id) {
     final list = List<Script>.from(state.scripts);
     final index = list.indexWhere((item) => item.label == id);
+    String? removedId;
     if (index != -1) {
-      unawaited(list.removeAt(index).deleteContent());
+      final script = list.removeAt(index);
+      removedId = script.id;
+      unawaited(script.deleteContent());
     }
-    state = state.copyWith(scripts: list);
+    state = state.copyWith(
+      scripts: list,
+      globalId: removedId != null && state.globalId == removedId
+          ? null
+          : state.globalId,
+    );
   }
 
   bool isExits(String label) {

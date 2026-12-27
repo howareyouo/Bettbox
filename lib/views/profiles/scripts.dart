@@ -81,6 +81,12 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
     }
   }
 
+  void _handleToggleGlobal(Script script) {
+    final notifier = ref.read(scriptStateProvider.notifier);
+    final current = ref.read(scriptStateProvider).globalId;
+    notifier.setGlobal(current == script.id ? null : script.id);
+  }
+
   void _handleShowScriptSettings() {
     showSheet(
       context: context,
@@ -298,6 +304,9 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
         final inUseId = ref.watch(
           currentProfileScriptProvider.select((script) => script?.id),
         );
+        final globalId = ref.watch(
+          scriptStateProvider.select((state) => state.globalId),
+        );
         return ScrollEdgeRise(
           builder: (_, rise) => CommonScrollBar(
             controller: null,
@@ -312,9 +321,10 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
                 }
                 final script = scripts[index - 1];
                 final inUse = script.id == inUseId;
+                final isGlobal = script.id == globalId;
                 final hasRemote = script.url?.isNotEmpty ?? false;
                 final hasCustom = script.compatible;
-                final hasTags = inUse || hasRemote || hasCustom;
+                final hasTags = inUse || isGlobal || hasRemote || hasCustom;
                 return CommonCard(
                   key: ValueKey(script.id),
                   elevated: false,
@@ -361,6 +371,11 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
                                           icon: Icons.check_circle_outline,
                                           label: appLocalizations.inUse,
                                         ),
+                                      if (isGlobal)
+                                        _buildScriptTag(
+                                          icon: Icons.public,
+                                          label: appLocalizations.global,
+                                        ),
                                       if (hasRemote)
                                         _buildScriptTag(
                                           icon: Icons.sync,
@@ -375,6 +390,17 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
                                   ),
                                 ),
                             ],
+                          ),
+                        ),
+                        Tooltip(
+                          message: isGlobal
+                              ? appLocalizations.disableGlobal
+                              : appLocalizations.enableGlobal,
+                          child: Switch(
+                            value: isGlobal,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            onChanged: (_) => _handleToggleGlobal(script),
                           ),
                         ),
                         CommonPopupBox(
@@ -674,7 +700,8 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
   }
 }
 
-const _noScript = '.none';
+const _noScript = scriptDisabledId;
+const _followGlobal = '.global';
 
 class _ScriptSettingsSheet extends ConsumerWidget {
   final SheetType type;
@@ -683,14 +710,25 @@ class _ScriptSettingsSheet extends ConsumerWidget {
 
   String _valueOf(Profile profile, ScriptProps props) {
     if (profile.isManaged) return managedScriptId;
-    return props.findScript(profile.scriptId)?.id ?? _noScript;
+    final id = profile.scriptId;
+    if (id == _noScript) return _noScript;
+    final script = props.findScript(id);
+    if (script != null) return script.id;
+    if (id == null && props.globalScript != null) return _followGlobal;
+    return _noScript;
   }
 
-  String _labelOf(String value, ScriptProps props) => switch (value) {
-    _noScript => appLocalizations.none,
-    managedScriptId => appLocalizations.managedMode,
-    _ => props.findScript(value)?.label ?? value,
-  };
+  String _labelOf(String value, ScriptProps props) {
+    if (value == _noScript) return appLocalizations.none;
+    if (value == _followGlobal) {
+      final script = props.globalScript;
+      return script == null
+          ? appLocalizations.none
+          : '${appLocalizations.global} · ${script.label}';
+    }
+    if (value == managedScriptId) return appLocalizations.managedMode;
+    return props.findScript(value)?.label ?? value;
+  }
 
   void _handleChanged(WidgetRef ref, Profile profile, String? value) {
     if (value == null) return;
@@ -707,15 +745,18 @@ class _ScriptSettingsSheet extends ConsumerWidget {
       );
       return;
     }
+    final scriptId = switch (value) {
+      managedScriptId || _followGlobal => null,
+      _noScript => scriptDisabledId,
+      _ => value,
+    };
     ref
         .read(profilesProvider.notifier)
         .updateProfile(
           profile.id,
           (p) => p.copyWith(
             managed: value == managedScriptId,
-            scriptId: value == managedScriptId || value == _noScript
-                ? null
-                : value,
+            scriptId: scriptId,
           ),
         );
   }
@@ -728,7 +769,11 @@ class _ScriptSettingsSheet extends ConsumerWidget {
       managedScriptId,
       for (final script in props.scripts) script.id,
     ];
-    final options = [...bundleOptions, _noScript];
+    final options = [
+      ...bundleOptions,
+      if (props.globalScript != null) _followGlobal,
+      _noScript,
+    ];
     return AdaptiveSheetScaffold(
       type: type,
       body: profiles.isEmpty
