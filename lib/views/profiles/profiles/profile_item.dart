@@ -881,35 +881,59 @@ class ProfileItem extends StatelessWidget {
     );
   }
 
+  void _showButtonContextMenu(BuildContext anchorContext) {
+    final box = anchorContext.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    showContextMenu(
+      anchorContext,
+      anchor: box.localToGlobal(Offset.zero) & box.size,
+      alignRight: true,
+      items: _buildMenuItems(anchorContext),
+    );
+  }
+
   Widget _buildNormalLayout(BuildContext context) {
+    Widget? trailing;
+    if (!profile.isUpdating) {
+      trailing = Builder(
+        builder: (anchorContext) {
+          return CommonPopupBox(
+            popup: CommonPopupMenu(items: _buildMenuItems(context)),
+            targetBuilder: (open) {
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onSecondaryTapUp: (_) =>
+                    _showButtonContextMenu(anchorContext),
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () {
+                    open(offset: const Offset(-12, 44));
+                  },
+                  tooltip: appLocalizations.more,
+                  icon: Icon(context.resolveIcon(Icons.more_vert), size: 20),
+                ),
+              );
+            },
+          );
+        },
+      );
+    }
     final trailingWidget = SizedBox(
       height: 36,
       width: 36,
       child: FadeThroughBox(
-        child: profile.isUpdating
-            ? Padding(
-                padding: const EdgeInsets.all(6),
-                child: SyncedLoading(
+        child:
+            trailing ??
+            Padding(
+              padding: const EdgeInsets.all(6),
+              child: SyncedLoading(
+                size: 24,
+                child: SpinKitFadingCircle(
+                  color: context.colorScheme.primary,
                   size: 24,
-                  child: SpinKitFadingCircle(
-                    color: context.colorScheme.primary,
-                    size: 24,
-                  ),
                 ),
-              )
-            : CommonPopupBox(
-                popup: CommonPopupMenu(items: _buildMenuItems(context)),
-                targetBuilder: (open) {
-                  return IconButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () {
-                      open();
-                    },
-                    tooltip: appLocalizations.more,
-                    icon: Icon(context.resolveIcon(Icons.more_vert), size: 20),
-                  );
-                },
               ),
+            ),
       ),
     );
     return Stack(

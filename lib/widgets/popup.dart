@@ -46,11 +46,15 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
       child: ValueListenableBuilder(
         valueListenable: offsetNotifier,
         builder: (_, value, child) {
+          final overlayObject = Overlay.of(context).context.findRenderObject();
+          final localOffset = overlayObject is RenderBox
+              ? overlayObject.globalToLocal(value)
+              : value;
           return Align(
             alignment: Alignment.topRight,
             child: CustomSingleChildLayout(
               delegate: OverflowAwareLayoutDelegate(
-                offset: value.translate(48, -8),
+                offset: localOffset.translate(48, -8),
               ),
               child: child,
             ),
@@ -146,6 +150,7 @@ Future<void> showContextMenu(
   BuildContext context, {
   Offset? position,
   Rect? anchor,
+  bool alignRight = false,
   required List<PopupMenuItemData> items,
   Widget? header,
   double maxWidth = 300,
@@ -156,6 +161,7 @@ Future<void> showContextMenu(
       barrierLabel: utils.id,
       wrap: WallpaperScope.capture(context),
       anchor: rect,
+      alignRight: alignRight,
       items: items,
       header: header,
       maxWidth: maxWidth,
@@ -166,6 +172,7 @@ Future<void> showContextMenu(
 class _ContextMenuRoute<T> extends PopupRoute<T> {
   final Widget Function(Widget child) wrap;
   final Rect anchor;
+  final bool alignRight;
   final List<PopupMenuItemData> items;
   final Widget? header;
   final double maxWidth;
@@ -174,6 +181,7 @@ class _ContextMenuRoute<T> extends PopupRoute<T> {
     required this.barrierLabel,
     required this.wrap,
     required this.anchor,
+    required this.alignRight,
     required this.items,
     required this.header,
     required this.maxWidth,
@@ -202,6 +210,7 @@ class _ContextMenuRoute<T> extends PopupRoute<T> {
         animation: animation,
         duration: transitionDuration,
         anchor: anchor,
+        alignRight: alignRight,
         items: items,
         header: header,
         maxWidth: maxWidth,
@@ -214,6 +223,7 @@ class _CascadeMenu extends StatefulWidget {
   final Animation<double> animation;
   final Duration duration;
   final Rect anchor;
+  final bool alignRight;
   final List<PopupMenuItemData> items;
   final Widget? header;
   final double maxWidth;
@@ -222,6 +232,7 @@ class _CascadeMenu extends StatefulWidget {
     required this.animation,
     required this.duration,
     required this.anchor,
+    required this.alignRight,
     required this.items,
     required this.header,
     required this.maxWidth,
@@ -348,6 +359,7 @@ class _CascadeMenuState extends State<_CascadeMenu> {
           child: CustomSingleChildLayout(
             delegate: _ContextMenuLayoutDelegate(
               anchor: widget.anchor,
+              alignRight: widget.alignRight,
               padding: padding,
               maxWidth: widget.maxWidth,
               placement: _placement,
@@ -439,12 +451,14 @@ const _menuMinHeight = 160.0;
 
 class _ContextMenuLayoutDelegate extends SingleChildLayoutDelegate {
   final Rect anchor;
+  final bool alignRight;
   final EdgeInsets padding;
   final double maxWidth;
   final _MenuPlacement placement;
 
   _ContextMenuLayoutDelegate({
     required this.anchor,
+    required this.alignRight,
     required this.padding,
     required this.maxWidth,
     required this.placement,
@@ -482,7 +496,8 @@ class _ContextMenuLayoutDelegate extends SingleChildLayoutDelegate {
     final atBottom =
         childSize.height > below &&
         (childSize.height <= above || above > below);
-    final atRight = anchor.left + childSize.width > area.right;
+    final atRight =
+        alignRight || anchor.left + childSize.width > area.right;
     final x = atRight ? anchor.right - childSize.width : anchor.left;
     final y = atBottom
         ? anchor.top - _gap - childSize.height
@@ -502,6 +517,7 @@ class _ContextMenuLayoutDelegate extends SingleChildLayoutDelegate {
   @override
   bool shouldRelayout(_ContextMenuLayoutDelegate oldDelegate) {
     return oldDelegate.anchor != anchor ||
+        oldDelegate.alignRight != alignRight ||
         oldDelegate.padding != padding ||
         oldDelegate.maxWidth != maxWidth;
   }
@@ -624,11 +640,8 @@ class _CommonPopupBoxState extends State<CommonPopupBox> {
     if (renderBox == null) {
       return;
     }
-    final viewPadding = MediaQuery.viewPaddingOf(context);
     _targetOffsetValueNotifier.value = renderBox
-        .localToGlobal(
-          Offset.zero.translate(viewPadding.right, viewPadding.top),
-        )
+        .localToGlobal(Offset.zero)
         .translate(_offset.dx, _offset.dy);
   }
 
