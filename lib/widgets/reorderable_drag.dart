@@ -1,3 +1,4 @@
+import 'package:defer_pointer/defer_pointer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -228,9 +229,11 @@ class _ReorderDraggableState<T extends Object>
     final overlayWrapper = widget.overlayWrapper;
     if (overlayWrapper != null) lifted = overlayWrapper(lifted);
     lifted = WallpaperScope.capture(sourceContext)(lifted);
-    return Material(
-      type: MaterialType.transparency,
-      child: Transform.scale(scale: 1.04, child: lifted),
+    return DeferredPointerHandler(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Transform.scale(scale: 1.04, child: lifted),
+      ),
     );
   }
 

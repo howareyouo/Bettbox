@@ -1,5 +1,6 @@
 import 'package:bett_box/widgets/editable_grid.dart';
 import 'package:bett_box/widgets/reorderable_drag.dart';
+import 'package:defer_pointer/defer_pointer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -259,6 +260,86 @@ void main() {
       await gesture.up();
       await tester.pump();
       expect(tester.takeException(), isNull);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  testWidgets('EditableGrid 含 DeferPointer 角标的磁贴首次拖动浮层不报错且尺寸一致', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      final items = List.generate(6, (i) => 'tile$i');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: EditableGrid<String>(
+                items: items,
+                editing: true,
+                crossAxisCount: 8,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                keyOf: (e) => e,
+                crossAxisCellCountOf: (_) => 4,
+                itemBuilder: (context, item) => SizedBox(
+                  height: 96,
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    child: Stack(
+                      children: [
+                        Center(child: Text(item)),
+                        const Positioned(
+                          top: -8,
+                          left: -8,
+                          child: DeferPointer(
+                            child: Icon(Icons.cancel, size: 22),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                canDelete: (_) => true,
+                onDelete: (_) {},
+                onMove: (_, _) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final cardFinder = find.byType(Card).first;
+      final cardSize = tester.getSize(cardFinder);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('tile0')),
+      );
+      await gesture.moveBy(const Offset(20, 40));
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(tester.takeException(), isNull);
+      final feedback = find.byWidgetPredicate(
+        (w) =>
+            w is material_ui.Material &&
+            w.type == material_ui.MaterialType.transparency,
+      );
+      expect(feedback, findsOneWidget);
+      expect(tester.getSize(feedback), cardSize);
+      expect(
+        find.descendant(
+          of: feedback,
+          matching: find.byType(DeferPointer),
+        ),
+        findsNWidgets(2),
+      );
+
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
