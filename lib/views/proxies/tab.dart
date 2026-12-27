@@ -615,6 +615,9 @@ class SpeedTestButton extends ConsumerWidget {
     final foregroundColor =
         FloatingActionButtonTheme.of(context).foregroundColor ??
         context.colorScheme.onPrimaryContainer;
+    final delayAnimation = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.delayAnimation),
+    );
     return ListenableBuilder(
       listenable: Listenable.merge([
         delayTestCoordinator,
@@ -645,12 +648,13 @@ class SpeedTestButton extends ConsumerWidget {
                     : () => onClick(),
                 icon: isTesting
                     ? SizedBox(
-                        width: 24,
+                        width: 22,
                         height: 20,
                         child: Center(
-                          child: SpinKitThreeBounce(
+                          child: DelayAnimation(
+                            type: delayAnimation,
+                            size: 18,
                             color: foregroundColor,
-                            size: 11,
                           ),
                         ),
                       )
