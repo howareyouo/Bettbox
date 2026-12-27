@@ -210,7 +210,7 @@ class ReorderDraggable<T extends Object> extends StatelessWidget {
   }
 
   Widget _buildPlaceholder(BuildContext context) {
-    final scheme = context.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     return AbsorbPointer(
       child: Stack(
         fit: StackFit.passthrough,
