@@ -1,0 +1,213 @@
+import 'package:bett_box/widgets/reorderable_drag.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('isReorderThresholdReached', () {
+    const size = Size(200, 100);
+
+    test('单列向下拖动超过阈值才触发', () {
+      for (final dy in [0.5, 0.6, 0.67]) {
+        expect(
+          isReorderThresholdReached(
+            localCenter: Offset(100, size.height * dy),
+            targetSize: size,
+            direction: ReorderDirection.down,
+            thresholdRatio: 0.68,
+          ),
+          isFalse,
+          reason: 'ratio=$dy should not pass',
+        );
+      }
+      expect(
+        isReorderThresholdReached(
+          localCenter: Offset(100, size.height * 0.68),
+          targetSize: size,
+          direction: ReorderDirection.down,
+          thresholdRatio: 0.68,
+        ),
+        isTrue,
+      );
+    });
+
+    test('单列向上拖动超过阈值才触发', () {
+      expect(
+        isReorderThresholdReached(
+          localCenter: const Offset(100, 34),
+          targetSize: size,
+          direction: ReorderDirection.up,
+          thresholdRatio: 0.68,
+        ),
+        isFalse,
+      );
+      expect(
+        isReorderThresholdReached(
+          localCenter: const Offset(100, 32),
+          targetSize: size,
+          direction: ReorderDirection.up,
+          thresholdRatio: 0.68,
+        ),
+        isTrue,
+      );
+    });
+
+    test('多列左右拖动阈值判定', () {
+      expect(
+        isReorderThresholdReached(
+          localCenter: const Offset(135, 50),
+          targetSize: size,
+          direction: ReorderDirection.right,
+          thresholdRatio: 0.68,
+        ),
+        isFalse,
+      );
+      expect(
+        isReorderThresholdReached(
+          localCenter: const Offset(136, 50),
+          targetSize: size,
+          direction: ReorderDirection.right,
+          thresholdRatio: 0.68,
+        ),
+        isTrue,
+      );
+      expect(
+        isReorderThresholdReached(
+          localCenter: const Offset(65, 50),
+          targetSize: size,
+          direction: ReorderDirection.left,
+          thresholdRatio: 0.68,
+        ),
+        isFalse,
+      );
+      expect(
+        isReorderThresholdReached(
+          localCenter: const Offset(64, 50),
+          targetSize: size,
+          direction: ReorderDirection.left,
+          thresholdRatio: 0.68,
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  group('ReorderMoveThrottle', () {
+    test('去抖间隔内的移动被忽略', () {
+      final throttle = ReorderMoveThrottle(
+        interval: const Duration(milliseconds: 240),
+      );
+      final base = DateTime(2026, 1, 1, 12);
+      expect(throttle.allow(base), isTrue);
+      expect(
+        throttle.allow(base.add(const Duration(milliseconds: 100))),
+        isFalse,
+      );
+      expect(
+        throttle.allow(base.add(const Duration(milliseconds: 239))),
+        isFalse,
+      );
+      expect(
+        throttle.allow(base.add(const Duration(milliseconds: 240))),
+        isTrue,
+      );
+      throttle.reset();
+      expect(throttle.allow(base), isTrue);
+    });
+  });
+
+  group('applyVisibleOrder / reorderVisibleIds', () {
+    test('可见顺序重排后写回完整列表且保留隐藏项位置', () {
+      final all = ['a', 'hidden1', 'b', 'c', 'hidden2', 'd'];
+      final visible = ['a', 'b', 'c', 'd'];
+      final reordered = reorderVisibleIds(visible, fromId: 'd', toId: 'a')!;
+      expect(reordered, ['d', 'a', 'b', 'c']);
+      final next = applyVisibleOrder(all, reordered, (e) => e);
+      expect(next, ['d', 'hidden1', 'a', 'b', 'hidden2', 'c']);
+    });
+
+    test('源与目标相同时返回 null', () {
+      expect(reorderVisibleIds(['a', 'b'], fromId: 'a', toId: 'a'), isNull);
+    });
+  });
+
+  testWidgets('ReorderDragTarget 拖动卡片中心越过 68% 阈值才触发移动且带回滞去抖', (tester) async {
+    final moves = <String>[];
+    var now = DateTime(2026);
+    final throttle = ReorderMoveThrottle(
+      interval: const Duration(milliseconds: 240),
+      clock: () => now,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              for (final item in ['A', 'B', 'C'])
+                ReorderDragTarget<String>(
+                  target: item,
+                  throttle: throttle,
+                  onMove: (from, to) => moves.add('$from>$to'),
+                  child: ReorderDraggable<String>(
+                    data: item,
+                    child: Container(
+                      width: 300,
+                      height: 100,
+                      alignment: Alignment.center,
+                      color: Colors.blueGrey,
+                      child: Text(item),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(tester.getCenter(find.text('A')));
+    now = now.add(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    await gesture.moveBy(const Offset(0, 10));
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final bTopLeft = tester.getTopLeft(
+      find.byType(ReorderDragTarget<String>).at(1),
+    );
+    await gesture.moveTo(bTopLeft + const Offset(150, 40));
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(moves, isEmpty);
+
+    await gesture.moveTo(bTopLeft + const Offset(150, 67));
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(moves, isEmpty);
+
+    await gesture.moveTo(bTopLeft + const Offset(150, 70));
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(moves, ['A>B']);
+
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.moveTo(bTopLeft + const Offset(150, 80));
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(moves, ['A>B']);
+
+    await gesture.moveTo(bTopLeft + const Offset(150, 50));
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.moveTo(bTopLeft + const Offset(150, 75));
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(moves, ['A>B', 'A>B']);
+
+    await gesture.up();
+    now = now.add(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+}

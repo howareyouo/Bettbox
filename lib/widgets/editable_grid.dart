@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'builder.dart';
 import 'grid.dart';
 import 'popup.dart';
+import 'reorderable_drag.dart';
 
 typedef EditableGridWrapper = Widget Function(Widget child);
 
@@ -65,7 +66,7 @@ class _EditableGridState<T extends Object> extends State<EditableGrid<T>>
     duration: const Duration(milliseconds: 260),
     value: 0.5,
   );
-  DateTime _lastMove = DateTime.fromMillisecondsSinceEpoch(0);
+  final _throttle = ReorderMoveThrottle();
 
   @override
   void initState() {
@@ -92,9 +93,6 @@ class _EditableGridState<T extends Object> extends State<EditableGrid<T>>
   }
 
   void _move(T from, T to) {
-    final now = DateTime.now();
-    if (now.difference(_lastMove) < const Duration(milliseconds: 220)) return;
-    _lastMove = now;
     widget.onMove?.call(from, to);
   }
 
@@ -129,6 +127,8 @@ class _EditableGridState<T extends Object> extends State<EditableGrid<T>>
           : null,
       onDelete: canDelete && onDelete != null ? () => onDelete(item) : null,
       onMove: widget.onMove == null ? null : _move,
+      crossAxisCount: widget.crossAxisCount,
+      throttle: _throttle,
       overlayWrapper: widget.overlayWrapper,
       child: child,
     );
@@ -153,88 +153,14 @@ class _EditableGridState<T extends Object> extends State<EditableGrid<T>>
               ),
               mainAxisCellCount: widget.mainAxisCellCountOf?.call(item),
               child: widget.editing
-                  ? _FlipTile(
-                      gridKey: _gridKey,
+                  ? FlipTile(
+                      scopeKey: _gridKey,
                       child: _buildTile(context, item, index),
                     )
                   : _buildTile(context, item, index),
             ),
         ],
       ),
-    );
-  }
-}
-
-class _FlipTile extends StatefulWidget {
-  final GlobalKey gridKey;
-  final Widget child;
-
-  const _FlipTile({required this.gridKey, required this.child});
-
-  @override
-  State<_FlipTile> createState() => _FlipTileState();
-}
-
-class _FlipTileState extends State<_FlipTile>
-    with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 360),
-    value: 1,
-  );
-  late final _curve = CurvedAnimation(
-    parent: _controller,
-    curve: Curves.easeOutCubic,
-  );
-  Offset? _last;
-  Offset _from = Offset.zero;
-  double? _lastGridWidth;
-
-  Offset get _offset =>
-      Offset.lerp(_from, Offset.zero, _curve.value) ?? Offset.zero;
-
-  @override
-  void dispose() {
-    _curve.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _check(Duration _) {
-    if (!mounted) return;
-    final box = context.findRenderObject();
-    final grid = widget.gridKey.currentContext?.findRenderObject();
-    if (box is! RenderBox ||
-        !box.hasSize ||
-        grid is! RenderBox ||
-        !grid.hasSize) {
-      return;
-    }
-    final gridWidth = grid.size.width;
-    final lastGridWidth = _lastGridWidth;
-    _lastGridWidth = gridWidth;
-    final position = box.localToGlobal(Offset.zero, ancestor: grid);
-    if (lastGridWidth != null && (lastGridWidth - gridWidth).abs() > 0.5) {
-      _last = position;
-      _from = Offset.zero;
-      _controller.stop();
-      _controller.value = 1;
-      return;
-    }
-    final last = _last;
-    _last = position;
-    if (last == null || (last - position).distance < 0.5) return;
-    _from = _offset + last - position;
-    _controller.forward(from: 0);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback(_check);
-    return AnimatedBuilder(
-      animation: _curve,
-      builder: (_, child) => Transform.translate(offset: _offset, child: child),
-      child: widget.child,
     );
   }
 }
@@ -248,6 +174,8 @@ class _EditTile<T extends Object> extends StatelessWidget {
   final VoidCallback? onResize;
   final VoidCallback? onDelete;
   final void Function(T from, T to)? onMove;
+  final int crossAxisCount;
+  final ReorderMoveThrottle throttle;
   final EditableGridWrapper? overlayWrapper;
   final Widget child;
 
@@ -260,6 +188,8 @@ class _EditTile<T extends Object> extends StatelessWidget {
     required this.onResize,
     required this.onDelete,
     required this.onMove,
+    required this.crossAxisCount,
+    required this.throttle,
     required this.overlayWrapper,
     required this.child,
   });
@@ -374,43 +304,17 @@ class _EditTile<T extends Object> extends StatelessWidget {
     );
     final onMove = this.onMove;
     if (onMove == null || isTv) return jiggle;
-    final target = DragTarget<T>(
-      onWillAcceptWithDetails: (details) {
-        if (keyOf(details.data) != keyOf(item)) onMove(details.data, item);
-        return false;
-      },
-      builder: (_, _, _) => jiggle,
+    return ReorderDragTarget<T>(
+      target: item,
+      crossAxisCount: crossAxisCount,
+      throttle: throttle,
+      onMove: onMove,
+      child: ReorderDraggable<T>(
+        data: item,
+        immediateOnDesktop: true,
+        overlayWrapper: overlayWrapper,
+        child: jiggle,
+      ),
     );
-    final feedback = Builder(
-      builder: (_) {
-        final box = context.findRenderObject();
-        final size = box is RenderBox && box.hasSize ? box.size : null;
-        Widget lifted = Transform.scale(
-          scale: 1.04,
-          child: SizedBox(
-            width: size?.width,
-            height: size?.height,
-            child: AbsorbPointer(child: child),
-          ),
-        );
-        lifted = overlayWrapper?.call(lifted) ?? lifted;
-        return Material(type: MaterialType.transparency, child: lifted);
-      },
-    );
-    final placeholder = Opacity(opacity: 0.3, child: content);
-    return system.isDesktop
-        ? Draggable<T>(
-            data: item,
-            feedback: feedback,
-            childWhenDragging: placeholder,
-            child: target,
-          )
-        : LongPressDraggable<T>(
-            data: item,
-            delay: const Duration(milliseconds: 200),
-            feedback: feedback,
-            childWhenDragging: placeholder,
-            child: target,
-          );
   }
 }
