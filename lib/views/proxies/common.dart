@@ -79,6 +79,8 @@ class SpeedTestCoordinator extends ChangeNotifier {
 
   ProxySpeedEntry? entryOf(String proxyName) => _entries[proxyName];
 
+  Iterable<String> get snapshotNames => List<String>.of(_entries.keys);
+
   Future<bool> run(
     String groupName,
     List<String> proxyNames,

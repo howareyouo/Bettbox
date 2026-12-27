@@ -260,6 +260,21 @@ extension AppControllerProxies on AppController {
         return proxies;
       }
     }
+    if (sortType == ProxiesSortType.speed) {
+      return sortProxies(
+        proxies,
+        sortType,
+        speedOf: (name) {
+          final resolved = _ref
+              .read(getProxyCardStateProvider(name))
+              .proxyName;
+          final entry = speedTestCoordinator.entryOf(resolved);
+          if (entry == null || entry.running || entry.failed) return null;
+          final speed = entry.speed;
+          return speed != null && speed > 0 ? speed : null;
+        },
+      );
+    }
     if (sortType != ProxiesSortType.delay) {
       return sortProxies(proxies, sortType);
     }

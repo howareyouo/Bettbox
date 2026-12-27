@@ -45,7 +45,7 @@ import 'models/models.dart';
 import 'views/config/network.dart' show showVpnRestartTip;
 import 'views/profiles/add_rule_dialog.dart';
 import 'views/profiles/override_profile.dart' show OverrideProfileView;
-import 'views/proxies/common.dart' show cancelDelayTests;
+import 'views/proxies/common.dart' show cancelDelayTests, speedTestCoordinator;
 
 part 'controller/runtime.dart';
 part 'controller/profiles.dart';

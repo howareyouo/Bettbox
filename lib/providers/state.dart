@@ -12,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../views/proxies/common.dart'
+    show ProxySpeedEntry, speedTestCoordinator;
 import 'app.dart';
 import 'config.dart';
 
@@ -420,10 +422,29 @@ List<int> _delaySortValues(
   ];
 }
 
+List<int> sortOrderBySpeed(List<double?> speeds) {
+  return _sortOrder(speeds.length, (a, b) {
+    final sa = speeds[a];
+    final sb = speeds[b];
+    if (sa != null && sb != null) return sb.compareTo(sa);
+    if (sa != null) return -1;
+    if (sb != null) return 1;
+    return 0;
+  });
+}
+
+List<double?> _speedSortValues(
+  List<Proxy> proxies,
+  double? Function(String proxyName)? speedOf,
+) {
+  return [for (final proxy in proxies) speedOf?.call(proxy.name)];
+}
+
 List<Proxy> sortProxies(
   List<Proxy> proxies,
   ProxiesSortType sortType, {
   int? Function(String proxyName)? delayOf,
+  double? Function(String proxyName)? speedOf,
 }) {
   final order = switch (sortType) {
     ProxiesSortType.none || ProxiesSortType.stability => null,
@@ -431,6 +452,7 @@ List<Proxy> sortProxies(
     ProxiesSortType.delay => sortOrderByDelay(
       _delaySortValues(proxies, delayOf),
     ),
+    ProxiesSortType.speed => sortOrderBySpeed(_speedSortValues(proxies, speedOf)),
   };
   if (order == null) return proxies;
   return [for (final index in order) proxies[index]];
@@ -699,6 +721,19 @@ class SortedGroupProxies extends _$SortedGroupProxies {
     if (sortType == ProxiesSortType.stability) {
       return _sortByStability(groupName, proxies);
     }
+    if (sortType == ProxiesSortType.speed) {
+      final speedMap = ref.watch(proxySpeedSortSnapshotProvider);
+      double? speedOf(String name) {
+        final resolved = ref.read(getProxyCardStateProvider(name)).proxyName;
+        final entry = speedMap[resolved];
+        if (entry == null || entry.running || entry.failed) return null;
+        final speed = entry.speed;
+        return speed != null && speed > 0 ? speed : null;
+      }
+      return _remember(
+        sortProxies(proxies, sortType, speedOf: speedOf),
+      );
+    }
 
     int? Function(String proxyName)? delayOf;
     if (sortType == ProxiesSortType.delay) {
@@ -757,6 +792,36 @@ class SortedGroupProxies extends _$SortedGroupProxies {
     return _remember(sortProxiesByRanking(proxies, ranking));
   }
 }
+
+final proxySpeedSortSnapshotProvider =
+    Provider<Map<String, ProxySpeedEntry>>((ref) {
+      Timer? debounce;
+      var wasTesting = speedTestCoordinator.isTesting;
+      void listener() {
+        final isTesting = speedTestCoordinator.isTesting;
+        if (isTesting != wasTesting) {
+          wasTesting = isTesting;
+          debounce?.cancel();
+          debounce = null;
+          ref.invalidateSelf();
+          return;
+        }
+        debounce ??= Timer(const Duration(milliseconds: 400), () {
+          debounce = null;
+          if (ref.mounted) ref.invalidateSelf();
+        });
+      }
+
+      speedTestCoordinator.addListener(listener);
+      ref.onDispose(() {
+        speedTestCoordinator.removeListener(listener);
+        debounce?.cancel();
+      });
+      return {
+        for (final name in speedTestCoordinator.snapshotNames)
+          name: speedTestCoordinator.entryOf(name)!,
+      };
+    });
 
 @riverpod
 GroupsState sortedGroupsState(Ref ref, String query) {

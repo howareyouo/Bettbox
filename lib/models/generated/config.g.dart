@@ -588,6 +588,7 @@ const _$ProxiesSortTypeEnumMap = {
   ProxiesSortType.delay: 'delay',
   ProxiesSortType.stability: 'stability',
   ProxiesSortType.name: 'name',
+  ProxiesSortType.speed: 'speed',
 };
 
 const _$ProxiesLayoutEnumMap = {
