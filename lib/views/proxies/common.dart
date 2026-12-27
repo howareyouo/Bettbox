@@ -57,6 +57,8 @@ class SpeedTestCoordinator extends ChangeNotifier {
 
   String? _testingGroupName;
   int _epoch = 0;
+  int _completedCount = 0;
+  int _totalCount = 0;
   final Map<String, ProxySpeedEntry> _entries = {};
   SpeedTestCancelToken? _cancelToken;
   bool _proxyHeld = false;
@@ -68,6 +70,12 @@ class SpeedTestCoordinator extends ChangeNotifier {
   bool isTestingGroup(String groupName) => _testingGroupName == groupName;
 
   int get epoch => _epoch;
+
+  int get completedCount => _completedCount;
+
+  int get totalCount => _totalCount;
+
+  double? get progress => _totalCount > 0 ? _completedCount / _totalCount : null;
 
   ProxySpeedEntry? entryOf(String proxyName) => _entries[proxyName];
 
@@ -82,6 +90,8 @@ class SpeedTestCoordinator extends ChangeNotifier {
     }
     final epoch = ++_epoch;
     _testingGroupName = groupName;
+    _completedCount = 0;
+    _totalCount = proxyNames.length;
     final token = SpeedTestCancelToken();
     _cancelToken = token;
     for (final name in proxyNames) {
@@ -103,6 +113,7 @@ class SpeedTestCoordinator extends ChangeNotifier {
     } finally {
       if (epoch == _epoch) {
         _testingGroupName = null;
+        _totalCount = 0;
         _cancelToken = null;
         for (final name in proxyNames) {
           final entry = _entries[name];
@@ -129,7 +140,11 @@ class SpeedTestCoordinator extends ChangeNotifier {
     bool running = false,
     bool failed = false,
   }) {
+    final previous = _entries[name];
     _entries[name] = (speed: speed, running: running, failed: failed);
+    if (previous?.running == true && !running) {
+      _completedCount++;
+    }
     notifyListeners();
   }
 
@@ -139,9 +154,8 @@ class SpeedTestCoordinator extends ChangeNotifier {
 
   void _markAllFailed(List<String> names) {
     for (final name in names) {
-      _entries[name] = (speed: null, running: false, failed: true);
+      setSpeed(name, null, failed: true);
     }
-    notifyListeners();
   }
 
   void cancel() {
@@ -150,6 +164,8 @@ class SpeedTestCoordinator extends ChangeNotifier {
     _cancelToken?.cancel();
     _cancelToken = null;
     _testingGroupName = null;
+    _completedCount = 0;
+    _totalCount = 0;
     _entries.clear();
     if (hadState) notifyListeners();
   }

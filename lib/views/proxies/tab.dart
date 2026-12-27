@@ -599,7 +599,7 @@ class _ProxyGroupViewState extends ConsumerState<ProxyGroupView> {
   }
 }
 
-class SpeedTestButton extends ConsumerStatefulWidget {
+class SpeedTestButton extends ConsumerWidget {
   final String groupName;
   final Future<void> Function() onClick;
 
@@ -610,117 +610,66 @@ class SpeedTestButton extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<SpeedTestButton> createState() => _SpeedTestButtonState();
-}
-
-class _SpeedTestButtonState extends ConsumerState<SpeedTestButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scale;
-
-  bool get _isTesting =>
-      widget.groupName.isNotEmpty &&
-      speedTestCoordinator.isTestingGroup(widget.groupName);
-
-  void _handleClick() {
-    if (speedTestCoordinator.isTesting) {
-      if (_isTesting) speedTestCoordinator.cancel();
-      return;
-    }
-    if (delayTestCoordinator.isTesting) return;
-    widget.onClick();
-  }
-
-  void _handleTestingChanged() {
-    if (!mounted) return;
-    if (speedTestCoordinator.isTesting) {
-      _controller.forward();
-    } else {
-      _controller.reverse();
-    }
-    setState(() {});
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    );
-    _scale = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0, 1)),
-    );
-    speedTestCoordinator.addListener(_handleTestingChanged);
-    _handleTestingChanged();
-  }
-
-  @override
-  void dispose() {
-    speedTestCoordinator.removeListener(_handleTestingChanged);
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(appSettingProvider.select((state) => state.locale));
+    final foregroundColor =
+        FloatingActionButtonTheme.of(context).foregroundColor ??
+        context.colorScheme.onPrimaryContainer;
     return ListenableBuilder(
-      listenable: delayTestCoordinator,
+      listenable: Listenable.merge([
+        delayTestCoordinator,
+        speedTestCoordinator,
+      ]),
       builder: (context, _) {
-        return AnimatedBuilder(
-          animation: _controller.view,
-          builder: (_, child) {
-            final busy =
-                delayTestCoordinator.isTesting ||
-                speedTestCoordinator.isTesting;
-            final showLoading =
-                speedTestCoordinator.isTesting &&
-                !_isTesting &&
-                _controller.isCompleted;
-            final contentScale = showLoading ? 0.0 : _scale.value;
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                WallpaperFab(
-                  child: FloatingActionButton.extended(
-                    heroTag: null,
-                    onPressed: (busy && !_isTesting) || widget.groupName.isEmpty
-                        ? null
-                        : _handleClick,
-                    icon: _isTesting
-                        ? const Icon(Icons.stop_rounded)
-                        : Transform.scale(
-                            scale: contentScale,
-                            child: Icon(context.resolveIcon(Icons.speed)),
-                          ),
-                    label: Transform.scale(
-                      scale: contentScale,
-                      child: Text(appLocalizations.speedTest),
+        final isTesting =
+            groupName.isNotEmpty &&
+            speedTestCoordinator.isTestingGroup(groupName);
+        final busy =
+            delayTestCoordinator.isTesting || speedTestCoordinator.isTesting;
+        final total = speedTestCoordinator.totalCount;
+        final label = isTesting && total > 0
+            ? '${speedTestCoordinator.completedCount}/$total'
+            : appLocalizations.speedTest;
+        return Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            WallpaperFab(
+              child: FloatingActionButton.extended(
+                heroTag: null,
+                onPressed: groupName.isEmpty || (busy && !isTesting)
+                    ? null
+                    : isTesting
+                    ? speedTestCoordinator.cancel
+                    : () => onClick(),
+                icon: Icon(
+                  context.resolveIcon(
+                    isTesting ? Icons.stop_rounded : Icons.speed,
+                  ),
+                ),
+                label: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 150),
+                  child: Text(label, key: ValueKey(label)),
+                ),
+              ),
+            ),
+            if (isTesting)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 5,
+                child: IgnorePointer(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(2),
+                    child: LinearProgressIndicator(
+                      value: speedTestCoordinator.progress ?? 0,
+                      minHeight: 2.5,
+                      backgroundColor: foregroundColor.withValues(alpha: 0.2),
+                      color: foregroundColor,
                     ),
                   ),
                 ),
-                if (showLoading)
-                  IgnorePointer(
-                    child: SizedBox(
-                      width: 30,
-                      height: 16,
-                      child: OverflowBox(
-                        maxWidth: 30,
-                        maxHeight: 16,
-                        child: SpinKitThreeBounce(
-                          color:
-                              FloatingActionButtonTheme.of(context)
-                                  .foregroundColor ??
-                              context.colorScheme.onPrimaryContainer,
-                          size: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
+              ),
+          ],
         );
       },
     );
