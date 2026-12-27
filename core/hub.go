@@ -207,6 +207,7 @@ func handleDecryptAgeConfig(params *DecryptAgeConfigParams) string {
 type proxiesPayload struct {
 	Names  []string       `json:"names"`
 	Types  []string       `json:"types"`
+	Ids    []string       `json:"ids,omitempty"`
 	Groups []groupPayload `json:"groups"`
 }
 
@@ -308,6 +309,7 @@ func marshalProxiesAt(proxies map[string]constant.Proxy, seq uint64) ([]byte, er
 	payload := proxiesPayload{
 		Names:  make([]string, 0, len(proxies)),
 		Types:  make([]string, 0, len(proxies)),
+		Ids:    make([]string, 0, len(proxies)),
 		Groups: make([]groupPayload, 0, len(groupNames)),
 	}
 	indexes := make(map[string]int, len(proxies))
@@ -323,6 +325,11 @@ func marshalProxiesAt(proxies map[string]constant.Proxy, seq uint64) ([]byte, er
 		indexes[name] = index
 		payload.Names = append(payload.Names, name)
 		payload.Types = append(payload.Types, member.Type().String())
+		identity := ""
+		if identified, ok := member.(interface{ Identity() string }); ok {
+			identity = identified.Identity()
+		}
+		payload.Ids = append(payload.Ids, identity)
 		return index
 	}
 	nows := make(map[string]string, len(groupNames))

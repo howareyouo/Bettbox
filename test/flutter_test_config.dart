@@ -12,7 +12,12 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   LeakTesting.enable();
   LeakTesting.settings = LeakTesting.settings.withIgnored(
     createdByTestHelpers: true,
-    classes: ['DeferredPointerHandlerLink', 'DelayTestCoordinator'],
+    classes: [
+      'DeferredPointerHandlerLink',
+      'DelayTestCoordinator',
+      'SpeedTestCoordinator',
+      'ProxyIdentityRegistry',
+    ],
   );
   await testMain();
 }

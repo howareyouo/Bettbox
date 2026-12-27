@@ -201,11 +201,23 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
                 ? getFloatingBottomBarFABReserveHeight(context)
                 : 0,
           ),
-          child: DelayTestButton(
-            groupName: currentGroupName ?? '',
-            onClick: () async {
-              await _proxiesTabKey.currentState?.delayTestCurrentGroup();
-            },
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              SpeedTestButton(
+                groupName: currentGroupName ?? '',
+                onClick: () async {
+                  await _proxiesTabKey.currentState?.speedTestCurrentGroup();
+                },
+              ),
+              DelayTestButton(
+                groupName: currentGroupName ?? '',
+                onClick: () async {
+                  await _proxiesTabKey.currentState?.delayTestCurrentGroup();
+                },
+              ),
+            ],
           ),
         );
       },

@@ -105,7 +105,7 @@ enum NavigationItemMode { mobile, desktop, more }
 
 enum Network { tcp, udp }
 
-enum ProxiesSortType { none, delay, stability, name }
+enum ProxiesSortType { none, delay, stability, name, speed }
 
 enum DelayChartMode { bars, scatter }
 

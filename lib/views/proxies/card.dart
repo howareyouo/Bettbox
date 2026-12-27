@@ -11,6 +11,55 @@ import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+Color _testHoverColor(BuildContext context) {
+  final isDark = context.colorScheme.brightness == Brightness.dark;
+  return Colors.black.withValues(alpha: isDark ? 0.3 : 0.09);
+}
+
+TextStyle? _metricLabelStyle(BuildContext context, Color? color) {
+  return context.textTheme.labelSmall?.copyWith(
+    height: 1,
+    color: color,
+    fontWeight: FontWeight.w600,
+  );
+}
+
+class _HoverMetricLabel extends StatelessWidget {
+  final String label;
+  final TextStyle? style;
+  final VoidCallback? onTap;
+
+  const _HoverMetricLabel({
+    required this.label,
+    required this.style,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      widthFactor: 1,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          hoverColor: _testHoverColor(context),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(4),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 final _proxyIconMatchersProvider = Provider.autoDispose<List<(RegExp, String)>>(
   (ref) {
     final iconMap = ref.watch(
@@ -59,21 +108,14 @@ class ProxyDelayText extends StatelessWidget {
     this.enableTest = true,
   });
 
-  bool get _isNonTestableProxy {
-    return switch (proxy.name.toUpperCase()) {
-      'REJECT' || 'REJECT-DROP' || 'PASS' => true,
-      _ => proxy.type.toUpperCase() == 'REMATCH',
-    };
-  }
-
   void _handleTestCurrentDelay() {
-    if (_isNonTestableProxy) return;
+    if (isNonTestableProxy(proxy)) return;
     proxyDelayTest(proxy, testUrl);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isNonTestableProxy) {
+    if (isNonTestableProxy(proxy)) {
       return const SizedBox.shrink();
     }
     final labelSmallHeight = globalState.measure.labelSmallHeight;
@@ -103,32 +145,38 @@ class ProxyDelayText extends StatelessWidget {
 
           if (delay == null) {
             if (!enableTest) return const SizedBox.shrink();
-            return SizedBox.square(
-              dimension: labelSmallHeight,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
+            return Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                hoverColor: _testHoverColor(context),
                 onTap: _handleTestCurrentDelay,
-                child: Icon(
-                  context.resolveIcon(Icons.bolt),
-                  size: labelSmallHeight,
-                  color: context.colorScheme.onSurfaceVariant,
+                borderRadius: BorderRadius.circular(4),
+                child: SizedBox.square(
+                  dimension: labelSmallHeight,
+                  child: Icon(
+                    context.resolveIcon(Icons.bolt),
+                    size: labelSmallHeight,
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             );
           }
 
-          final text = Text(
-            delay > 0 ? '$delay ms' : 'Timeout',
-            style: context.textTheme.labelSmall?.copyWith(
-              overflow: TextOverflow.ellipsis,
-              fontWeight: FontWeight.w600,
-              color: utils.getDelayColor(delay, context.colorScheme),
-            ),
+          final textStyle = context.textTheme.labelSmall?.copyWith(
+            overflow: TextOverflow.ellipsis,
+            fontWeight: FontWeight.w600,
+            color: utils.getDelayColor(delay, context.colorScheme),
           );
+          final label = delay > 0 ? '$delay ms' : 'Timeout';
 
-          if (!enableTest) return text;
+          if (!enableTest) return Text(label, style: textStyle);
 
-          return GestureDetector(onTap: _handleTestCurrentDelay, child: text);
+          return _HoverMetricLabel(
+            label: label,
+            style: textStyle?.copyWith(height: 1),
+            onTap: _handleTestCurrentDelay,
+          );
         },
       ),
     );
@@ -212,7 +260,11 @@ class ProxyCard extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter(BuildContext context, Widget delayText) {
+  Widget _buildFooter(
+    BuildContext context,
+    Widget delayText,
+    Widget speedText,
+  ) {
     if (type == ProxyCardType.expand) {
       final labelSmallHeight = measure.labelSmallHeight;
       return SizedBox(
@@ -238,7 +290,11 @@ class ProxyCard extends StatelessWidget {
                       child: _ProxyMetaTag(proxy.type),
                     ),
                   ),
-                  delayText,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [speedText, delayText],
+                  ),
                 ],
               ),
             ),
@@ -246,7 +302,7 @@ class ProxyCard extends StatelessWidget {
         ),
       );
     }
-    final bodySmallStyle = context.textTheme.bodySmall;
+    final labelSmallStyle = context.textTheme.labelSmall;
     return SizedBox(
       height: measure.bodySmallHeight,
       child: Row(
@@ -258,14 +314,20 @@ class ProxyCard extends StatelessWidget {
             child: TooltipText(
               text: Text(
                 proxy.type,
-                style: bodySmallStyle?.copyWith(
+                style: labelSmallStyle?.copyWith(
+                  height: 1,
                   overflow: TextOverflow.ellipsis,
-                  color: bodySmallStyle.color?.opacity80,
+                  color: context.colorScheme.onSurfaceVariant.opacity80,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ),
           ),
-          delayText,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [speedText, delayText],
+          ),
         ],
       ),
     );
@@ -324,8 +386,9 @@ class ProxyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final delayText = ProxyDelayText(proxy: proxy, testUrl: testUrl);
+    final speedText = ProxySpeedText(proxy: proxy);
     final nameTextWidget = _buildProxyNameText(context);
-    final footerWidget = _buildFooter(context, delayText);
+    final footerWidget = _buildFooter(context, delayText, speedText);
     return Consumer(
       builder: (context, ref, _) {
         final isSelected = _isSelectedProxy(ref);
@@ -381,11 +444,180 @@ class ProxyCard extends StatelessWidget {
                 ],
               )
             : baseCard;
-        if (!hasActions) return card;
+        final hoverable = _ProxyHoverScope(child: card);
+        if (!hasActions) return hoverable;
         return GestureDetector(
           onSecondaryTapUp: (details) =>
               _openActions(context, ref, position: details.globalPosition),
-          child: card,
+          child: hoverable,
+        );
+      },
+    );
+  }
+}
+
+class _ProxyHoverScope extends StatefulWidget {
+  final Widget child;
+
+  const _ProxyHoverScope({required this.child});
+
+  static ValueNotifier<bool>? listenableOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<_ProxyHoverInherited>()
+        ?.notifier;
+  }
+
+  @override
+  State<_ProxyHoverScope> createState() => _ProxyHoverScopeState();
+}
+
+class _ProxyHoverScopeState extends State<_ProxyHoverScope> {
+  final _hovered = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _hovered.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      opaque: false,
+      onEnter: (_) => _hovered.value = true,
+      onExit: (_) => _hovered.value = false,
+      child: _ProxyHoverInherited(notifier: _hovered, child: widget.child),
+    );
+  }
+}
+
+class _ProxyHoverInherited extends InheritedWidget {
+  final ValueNotifier<bool> notifier;
+
+  const _ProxyHoverInherited({required this.notifier, required super.child});
+
+  @override
+  bool updateShouldNotify(covariant _ProxyHoverInherited oldWidget) =>
+      notifier != oldWidget.notifier;
+}
+
+class ProxySpeedText extends StatelessWidget {
+  final Proxy proxy;
+
+  const ProxySpeedText({super.key, required this.proxy});
+
+  @override
+  Widget build(BuildContext context) {
+    if (isNonTestableProxy(proxy)) return const SizedBox.shrink();
+    final labelSmallHeight = globalState.measure.labelSmallHeight;
+    return Consumer(
+      builder: (context, ref, _) {
+        final targetName = ref.watch(
+          getProxyCardStateProvider(proxy.name).select((s) => s.proxyName),
+        );
+        final delayAnimation = ref.watch(
+          proxiesStyleSettingProvider.select((s) => s.delayAnimation),
+        );
+        final hoverListenable = _ProxyHoverScope.listenableOf(context);
+        if (hoverListenable == null) {
+          return _buildEntry(
+            context,
+            targetName,
+            labelSmallHeight,
+            delayAnimation,
+            isHovered: false,
+          );
+        }
+        return ValueListenableBuilder<bool>(
+          valueListenable: hoverListenable,
+          builder: (context, hovered, _) {
+            return _buildEntry(
+              context,
+              targetName,
+              labelSmallHeight,
+              delayAnimation,
+              isHovered: hovered,
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildEntry(
+    BuildContext context,
+    String targetName,
+    double labelSmallHeight,
+    DelayAnimationType delayAnimation, {
+    required bool isHovered,
+  }) {
+    return AnimatedBuilder(
+      animation: speedTestCoordinator,
+      builder: (context, _) {
+        final entry = speedTestCoordinator.entryOf(targetName);
+        final height = labelSmallHeight;
+        if (entry == null ||
+            (entry.speed == null && !entry.running && !entry.failed)) {
+          final showButton = isHovered && !speedTestCoordinator.isTesting;
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOut,
+            width: isHovered ? height + 6 : 0,
+            height: height,
+            child: AnimatedOpacity(
+              opacity: showButton ? 1 : 0,
+              duration: const Duration(milliseconds: 120),
+              child: IgnorePointer(
+                ignoring: !showButton,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    hoverColor: _testHoverColor(context),
+                    onTap: () => proxySpeedTest(proxy),
+                    borderRadius: BorderRadius.circular(4),
+                    child: Center(
+                      child: Icon(
+                        context.resolveIcon(Icons.speed),
+                        size: height * 0.95,
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        final failed = entry.failed && !entry.running;
+        final speed = entry.speed;
+        if (failed || speed != null) {
+          return SizedBox(
+            height: height,
+            child: _HoverMetricLabel(
+              label: failed
+                  ? '0 MB/s'
+                  : '${TrafficValue(value: speed!.round()).shortShow}/s',
+              style: _metricLabelStyle(
+                context,
+                failed
+                    ? utils.getDelayColor(-1, context.colorScheme)
+                    : context.colorScheme.primary,
+              ),
+              onTap: entry.running || speedTestCoordinator.isTesting
+                  ? null
+                  : () => proxySpeedTest(proxy),
+            ),
+          );
+        }
+        return RepaintBoundary(
+          child: SizedBox.square(
+            dimension: height,
+            child: DelayAnimation(
+              type: delayAnimation,
+              size: height,
+              color: context.colorScheme.primary,
+            ),
+          ),
         );
       },
     );

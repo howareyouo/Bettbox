@@ -52,6 +52,39 @@ void main() {
       final sorted = sortProxies(proxies, ProxiesSortType.name);
       expect(sorted.map((proxy) => proxy.name), ['a', 'b', 'c', 'd', 'e']);
     });
+
+    test('按速度降序排序，失败和未测速排在最后且保持原有顺序', () {
+      final speeds = {'c': 20.0, 'a': null, 'b': 100.0, 'd': 100.0, 'e': null};
+      final sorted = sortProxies(
+        proxies,
+        ProxiesSortType.speed,
+        speedOf: (name) => speeds[name],
+      );
+      expect(sorted.map((proxy) => proxy.name), ['b', 'd', 'c', 'a', 'e']);
+    });
+
+    test('无测速记录时速度排序回落到延迟排序', () {
+      final delays = {'c': 300, 'a': -1, 'b': 100, 'd': null, 'e': 100};
+      final sorted = sortProxies(
+        proxies,
+        ProxiesSortType.speed,
+        speedOf: (name) => null,
+        delayOf: (name) => delays[name],
+      );
+      expect(sorted.map((proxy) => proxy.name), ['b', 'e', 'c', 'a', 'd']);
+    });
+
+    test('部分测速时未测速的按延迟排在已测速之后', () {
+      final speeds = {'c': 20.0, 'a': null, 'b': 100.0, 'd': null, 'e': null};
+      final delays = {'a': 200, 'b': 300, 'c': 400, 'd': 50, 'e': null};
+      final sorted = sortProxies(
+        proxies,
+        ProxiesSortType.speed,
+        speedOf: (name) => speeds[name],
+        delayOf: (name) => delays[name],
+      );
+      expect(sorted.map((proxy) => proxy.name), ['b', 'c', 'd', 'a', 'e']);
+    });
   });
 
   test('sortByChar 逐字符比较，较短的前缀排在前面', () {

@@ -498,6 +498,9 @@ class _GroupHeader extends ConsumerWidget {
       duration: const Duration(milliseconds: 320),
     );
     final primaryColor = context.colorScheme.primary;
+    final delayAnimation = ref.watch(
+      proxiesStyleSettingProvider.select((s) => s.delayAnimation),
+    );
     final expandButtonStyle = ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.focused)) {
@@ -586,12 +589,49 @@ class _GroupHeader extends ConsumerWidget {
                   ),
                   const SizedBox(width: 3),
                   AnimatedBuilder(
+                    animation: speedTestCoordinator,
+                    builder: (_, _) {
+                      final isSpeedTestingThisGroup = speedTestCoordinator
+                          .isTestingGroup(group.name);
+                      final busy = speedTestCoordinator.isTesting;
+                      return PressScale(
+                        enabled: !busy,
+                        child: SizedBox(
+                          width: 44,
+                          height: 36,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            visualDensity: VisualDensity.compact,
+                            icon: isSpeedTestingThisGroup
+                                ? RepaintBoundary(
+                                    child: SizedBox.square(
+                                      dimension: 18,
+                                      child: Center(
+                                        child: DelayAnimation(
+                                          type: delayAnimation,
+                                          size: 16,
+                                          color: primaryColor,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : Icon(context.resolveIcon(Icons.speed)),
+                            onPressed: busy ? null : _speedTest,
+                            tooltip: appLocalizations.speedTest,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 3),
+                  AnimatedBuilder(
                     animation: delayTestCoordinator,
                     builder: (_, _) {
                       final isTestingThisGroup = delayTestCoordinator
                           .isTestingGroup(group.name);
+                      final busy = delayTestCoordinator.isTesting;
                       return PressScale(
-                        enabled: !delayTestCoordinator.isTesting,
+                        enabled: !busy,
                         child: SizedBox(
                           width: 44,
                           height: 36,
@@ -599,18 +639,20 @@ class _GroupHeader extends ConsumerWidget {
                             padding: EdgeInsets.zero,
                             visualDensity: VisualDensity.compact,
                             icon: isTestingThisGroup
-                                ? const RepaintBoundary(
+                                ? RepaintBoundary(
                                     child: SizedBox.square(
                                       dimension: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
+                                      child: Center(
+                                        child: DelayAnimation(
+                                          type: delayAnimation,
+                                          size: 16,
+                                          color: primaryColor,
+                                        ),
                                       ),
                                     ),
                                   )
                                 : Icon(context.resolveIcon(Icons.network_ping)),
-                            onPressed: delayTestCoordinator.isTesting
-                                ? null
-                                : () => _delayTest(context),
+                            onPressed: busy ? null : () => _delayTest(context),
                             tooltip: appLocalizations.startTest,
                           ),
                         ),
@@ -663,6 +705,12 @@ class _GroupHeader extends ConsumerWidget {
       alignment: Alignment.center,
       child: CommonTargetIcon(src: icon, size: iconSize - 8),
     );
+  }
+
+  Future<void> _speedTest() async {
+    final currentGroups = globalState.appController.getCurrentGroups();
+    final targetGroup = currentGroups.getGroup(group.name) ?? group;
+    await speedTest(targetGroup.all, groupName: targetGroup.name);
   }
 
   Future<void> _delayTest(BuildContext context) async {

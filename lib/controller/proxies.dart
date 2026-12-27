@@ -261,20 +261,36 @@ extension AppControllerProxies on AppController {
         return proxies;
       }
     }
+    final delayOf =
+        sortType == ProxiesSortType.delay || sortType == ProxiesSortType.speed
+        ? createDelayLookup(
+            groups: _ref.read(groupsProvider),
+            selectedMap: _ref.read(selectedMapProvider),
+            delayMap: _ref.read(delayDataSourceProvider),
+            defaultTestUrl: _ref.read(appSettingProvider).testUrl,
+            overrideTestUrl: _ref.read(appSettingProvider).overrideTestUrl,
+          )
+        : null;
+    if (sortType == ProxiesSortType.speed) {
+      final lookup = delayOf!;
+      return sortProxies(
+        proxies,
+        sortType,
+        speedOf: (name) {
+          final resolved = _ref.read(getProxyCardStateProvider(name)).proxyName;
+          return validProxySpeed(speedTestCoordinator.sortEntryOf(resolved));
+        },
+        delayOf: (proxyName) => lookup(proxyName, testUrl),
+      );
+    }
     if (sortType != ProxiesSortType.delay) {
       return sortProxies(proxies, sortType);
     }
-    final delayOf = createDelayLookup(
-      groups: _ref.read(groupsProvider),
-      selectedMap: _ref.read(selectedMapProvider),
-      delayMap: _ref.read(delayDataSourceProvider),
-      defaultTestUrl: _ref.read(appSettingProvider).testUrl,
-      overrideTestUrl: _ref.read(appSettingProvider).overrideTestUrl,
-    );
+    final lookup = delayOf!;
     return sortProxies(
       proxies,
       sortType,
-      delayOf: (proxyName) => delayOf(proxyName, testUrl),
+      delayOf: (proxyName) => lookup(proxyName, testUrl),
     );
   }
 

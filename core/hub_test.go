@@ -229,13 +229,31 @@ rules:
 	payload := struct {
 		Names  []string         `json:"names"`
 		Types  []string         `json:"types"`
+		Ids    []string         `json:"ids"`
 		Groups []map[string]any `json:"groups"`
 	}{}
 	if err := json.Unmarshal(compact, &payload); err != nil {
 		t.Fatal(err)
 	}
-	if len(payload.Names) != len(payload.Types) {
-		t.Fatalf("names %d, types %d", len(payload.Names), len(payload.Types))
+	if len(payload.Names) != len(payload.Types) || len(payload.Names) != len(payload.Ids) {
+		t.Fatalf("names %d, types %d, ids %d", len(payload.Names), len(payload.Types), len(payload.Ids))
+	}
+	identities := map[string]bool{}
+	for i, name := range payload.Names {
+		switch name {
+		case "A", "B", "C":
+			if payload.Ids[i] == "" {
+				t.Errorf("%s has empty identity", name)
+			}
+			if identities[payload.Ids[i]] {
+				t.Errorf("%s shares identity %s", name, payload.Ids[i])
+			}
+			identities[payload.Ids[i]] = true
+		case "Main", "Auto", "Balance":
+			if payload.Ids[i] != "" {
+				t.Errorf("group %s should not have identity, got %s", name, payload.Ids[i])
+			}
+		}
 	}
 	full, _ := json.Marshal(cfg.Proxies)
 	expected := map[string]map[string]any{}

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,6 +41,22 @@ WidgetStateBorderSide? tvTextButtonSide(ColorScheme colorScheme) {
 OutlinedBorder tvFabShape(OutlinedBorder shape, ColorScheme colorScheme) {
   if (!globalState.isAndroidTV) return shape;
   return _TvFocusOutlinedBorder(shape, _tvFocusBorderSide(colorScheme));
+}
+
+/// Horizontal inset needed for a bottom-edge overlay to stay inside [shape].
+double fabBottomCornerInset(ShapeBorder? shape, double height) {
+  if (shape is _TvFocusOutlinedBorder) {
+    return fabBottomCornerInset(shape.base, height);
+  }
+  if (shape is RoundedRectangleBorder) {
+    final radius = shape.borderRadius.resolve(TextDirection.ltr);
+    return max(radius.bottomLeft.x, radius.bottomRight.x);
+  }
+  if (shape is RoundedSuperellipseBorder) {
+    final radius = shape.borderRadius.resolve(TextDirection.ltr);
+    return max(radius.bottomLeft.x, radius.bottomRight.x);
+  }
+  return height / 2;
 }
 
 FloatingActionButtonThemeData tvFloatingActionButtonTheme(

@@ -1,6 +1,9 @@
 package adapter
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
 
 	"github.com/metacubex/mihomo/adapter/outbound"
@@ -263,7 +266,61 @@ func ParseProxy(mapping map[string]any, options ...ProxyOption) (C.Proxy, error)
 	}
 
 	proxy = outbound.NewAutoCloseProxyAdapter(proxy)
-	return NewProxy(proxy), nil
+	parsed := NewProxy(proxy)
+	parsed.identity = proxyIdentity(mapping)
+	return parsed, nil
+}
+
+var proxyIdentityIgnoredFields = map[string]bool{
+	"name":               true,
+	"udp":                true,
+	"tfo":                true,
+	"mptcp":              true,
+	"skip-cert-verify":   true,
+	"client-fingerprint": true,
+	"alpn":               true,
+	"up":                 true,
+	"down":               true,
+	"hop-interval":       true,
+	"ip-version":         true,
+	"interface-name":     true,
+	"routing-mark":       true,
+	"dialer-proxy":       true,
+	"fast-open":          true,
+	"smux":               true,
+}
+
+func isEmptyIdentityValue(v any) bool {
+	switch value := v.(type) {
+	case nil:
+		return true
+	case bool:
+		return !value
+	case string:
+		return value == ""
+	case []any:
+		return len(value) == 0
+	case map[string]any:
+		return len(value) == 0
+	default:
+		return false
+	}
+}
+
+func proxyIdentity(mapping map[string]any) string {
+	normalized := make(map[string]any, len(mapping))
+	for key, value := range mapping {
+		if proxyIdentityIgnoredFields[key] || isEmptyIdentityValue(value) {
+			continue
+		}
+		normalized[key] = value
+	}
+	data, err := json.Marshal(normalized)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:16])
 }
 
 type proxyOption struct {

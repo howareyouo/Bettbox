@@ -444,6 +444,15 @@ abstract class ProxiesStyle with _$ProxiesStyle {
     @Default(defaultDelayTestConcurrency)
     @JsonKey(fromJson: concurrencyLimitFromJson)
     int concurrencyLimit,
+    @Default(defaultProxySpeedTestUrl) String proxySpeedTestUrl,
+    @Default(defaultProxySpeedTestDurationSeconds) int proxySpeedTestDuration,
+    @Default(proxySpeedFastConcurrency) int proxySpeedTestFastLane,
+    @Default(proxySpeedSlowConcurrency) int proxySpeedTestSlowLane,
+    @Default(defaultProxySpeedTestSlowCheckAfterSeconds)
+    int proxySpeedTestSlowCheck,
+    @Default(defaultProxySpeedTestSlowThresholdMBps)
+    int proxySpeedTestSlowThreshold,
+    @Default(defaultProxySpeedTestMaxSizeMB) int proxySpeedTestMaxSize,
     @Default(false) bool autoStickyHeader,
     @Default(false) bool showHiddenItems,
     @Default(false) bool hideTimeoutProxies,

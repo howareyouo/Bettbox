@@ -31,9 +31,15 @@ type internalProxyState struct {
 
 type Proxy struct {
 	C.ProxyAdapter
-	alive   atomic.Bool
-	history delaySlot
-	extra   proxyStates
+	alive    atomic.Bool
+	history  delaySlot
+	extra    proxyStates
+	identity string
+}
+
+// Identity returns the stable fingerprint of the parsed proxy config.
+func (p *Proxy) Identity() string {
+	return p.identity
 }
 
 // Adapter implements C.Proxy

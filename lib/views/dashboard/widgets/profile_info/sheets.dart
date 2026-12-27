@@ -25,9 +25,30 @@ class _GroupProxySheet extends ConsumerWidget {
       type: type,
       title: groupName,
       actions: [
-        if (group != null)
+        if (group != null) ...[
           AnimatedBuilder(
-            animation: delayTestCoordinator,
+            animation: speedTestCoordinator,
+            builder: (_, _) => IconButton(
+              tooltip: speedTestCoordinator.isTestingGroup(groupName)
+                  ? appLocalizations.stop
+                  : appLocalizations.speedTest,
+              onPressed: speedTestCoordinator.isTestingGroup(groupName)
+                  ? () => speedTestCoordinator.cancel()
+                  : speedTestCoordinator.isTesting
+                  ? null
+                  : () => speedTest(group.all, groupName: group.name),
+              icon: AppIcon(
+                speedTestCoordinator.isTestingGroup(groupName)
+                    ? Icons.stop_rounded
+                    : Icons.speed,
+              ),
+            ),
+          ),
+          AnimatedBuilder(
+            animation: Listenable.merge([
+              delayTestCoordinator,
+              speedTestCoordinator,
+            ]),
             builder: (_, _) => IconButton(
               tooltip: appLocalizations.startTest,
               onPressed: delayTestCoordinator.isTesting
@@ -40,6 +61,7 @@ class _GroupProxySheet extends ConsumerWidget {
               icon: const AppIcon(Icons.network_ping),
             ),
           ),
+        ],
       ],
       body: group == null
           ? const SizedBox.shrink()

@@ -6,6 +6,7 @@ import 'dart:isolate';
 import 'package:bett_box/clash/clash.dart';
 import 'package:bett_box/clash/interface.dart';
 import 'package:bett_box/common/common.dart';
+import 'package:bett_box/common/proxy_identity.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:intl/intl.dart';
@@ -21,6 +22,7 @@ List<Group> buildGroups(String proxiesRaw) {
   if (decoded is! Map) return [];
   final names = (decoded['names'] as List? ?? const []).cast<String>();
   final types = (decoded['types'] as List? ?? const []).cast<String>();
+  final ids = (decoded['ids'] as List? ?? const []).cast<String>();
   final rawGroups = (decoded['groups'] as List? ?? const [])
       .whereType<Map<dynamic, dynamic>>()
       .toList();
@@ -47,6 +49,7 @@ List<Group> buildGroups(String proxiesRaw) {
                   name: names[index],
                   type: types[index],
                   now: nows[names[index]],
+                  id: index < ids.length ? ids[index] : '',
                 ),
           ],
         ),
@@ -293,7 +296,11 @@ class ClashCore {
   Future<List<Group>> getProxiesGroups() async {
     final proxiesRaw = await clashInterface.getProxies();
     if (proxiesRaw.isEmpty) return [];
-    return Isolate.run<List<Group>>(() => buildGroups(proxiesRaw));
+    final groups = await Isolate.run<List<Group>>(
+      () => buildGroups(proxiesRaw),
+    );
+    proxyIdentityRegistry.updateGroups(groups);
+    return groups;
   }
 
   FutureOr<String> changeProxy(ChangeProxyParams changeProxyParams) async {

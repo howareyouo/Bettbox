@@ -58,5 +58,6 @@ export 'utils.dart';
 export 'wallpaper.dart';
 export 'window.dart';
 export 'media_unlock_checker.dart';
+export 'proxy_speed_test.dart';
 export 'speed_test_store.dart';
 export 'tool_history_store.dart';

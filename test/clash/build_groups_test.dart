@@ -67,6 +67,24 @@ void main() {
     expect(identical(main.all[1], auto.all[0]), isTrue);
   });
 
+  test('keeps proxy identity ids aligned with names', () {
+    final groups = buildGroups(
+      json.encode({
+        'names': ['Node', 'G'],
+        'types': ['Vless', 'Selector'],
+        'ids': ['id-node', ''],
+        'groups': [
+          {
+            'name': 'G',
+            'type': 'Selector',
+            'all': [0, 1],
+          },
+        ],
+      }),
+    );
+    expect(groups.single.all.map((proxy) => proxy.id), ['id-node', '']);
+  });
+
   test('returns nothing for an empty payload', () {
     expect(buildGroups('{}'), isEmpty);
     expect(buildGroups('null'), isEmpty);

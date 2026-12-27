@@ -24,6 +24,18 @@ class ProxiesAdvancedSettings extends ConsumerWidget
             items: const [_NodeExclusionWithInverseItem(), _IconConfigItem()],
           ),
           ...generateSection(
+            title: appLocalizations.speedTest,
+            items: const [
+              _ProxySpeedUrlItem(),
+              _ProxySpeedDurationItem(),
+              _ProxySpeedFastLaneItem(),
+              _ProxySpeedSlowLaneItem(),
+              _ProxySpeedSlowCheckItem(),
+              _ProxySpeedSlowThresholdItem(),
+              _ProxySpeedMaxSizeItem(),
+            ],
+          ),
+          ...generateSection(
             title: appLocalizations.startTest,
             items: const [
               _ConcurrencyLimitItem(),
@@ -225,6 +237,254 @@ class _ConcurrencyLimitItem extends ConsumerWidget {
           }
         },
       ),
+    );
+  }
+}
+
+class _ProxySpeedUrlItem extends ConsumerWidget {
+  const _ProxySpeedUrlItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.proxySpeedTestUrl),
+    );
+    return ListItem(
+      leading: const AppIcon(Icons.link),
+      title: Text(appLocalizations.speedTestDownloadUrl),
+      subtitle: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Text(url),
+      ),
+      onTap: () async {
+        final value = await globalState.showCommonDialog<String>(
+          child: InputDialog(
+            title: appLocalizations.speedTestDownloadUrl,
+            value: url,
+            resetValue: defaultProxySpeedTestUrl,
+            validator: (input) {
+              final text = input?.trim() ?? '';
+              if (text.isEmpty) {
+                return appLocalizations.emptyTip(
+                  appLocalizations.speedTestDownloadUrl,
+                );
+              }
+              if (!text.isHttpUrl) {
+                return appLocalizations.urlTip(
+                  appLocalizations.speedTestDownloadUrl,
+                );
+              }
+              return null;
+            },
+          ),
+        );
+        if (value == null) return;
+        ref
+            .read(proxiesStyleSettingProvider.notifier)
+            .updateState(
+              (state) => state.copyWith(proxySpeedTestUrl: value.trim()),
+            );
+      },
+    );
+  }
+}
+
+class _ProxySpeedDurationItem extends ConsumerWidget {
+  const _ProxySpeedDurationItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(
+      proxiesStyleSettingProvider.select(
+        (state) => state.proxySpeedTestDuration,
+      ),
+    );
+    return _GroupTestItem(
+      icon: Icons.timer_outlined,
+      title: appLocalizations.speedTestDuration,
+      subtitle: appLocalizations.speedTestDurationDesc,
+      value: value,
+      presets: const [5, 10, 15, 20],
+      min: 1,
+      max: 60,
+      suffixText: appLocalizations.seconds,
+      textBuilder: (value) => '${value}s',
+      onChanged: (value) {
+        ref
+            .read(proxiesStyleSettingProvider.notifier)
+            .updateState(
+              (state) => state.copyWith(
+                proxySpeedTestDuration:
+                    value ?? defaultProxySpeedTestDurationSeconds,
+              ),
+            );
+      },
+    );
+  }
+}
+
+class _ProxySpeedFastLaneItem extends ConsumerWidget {
+  const _ProxySpeedFastLaneItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(
+      proxiesStyleSettingProvider.select(
+        (state) => state.proxySpeedTestFastLane,
+      ),
+    );
+    return _GroupTestItem(
+      icon: Icons.bolt,
+      title: appLocalizations.speedTestFastLane,
+      subtitle: appLocalizations.speedTestFastLaneDesc,
+      value: value,
+      presets: const [1, 2, 3, 4],
+      min: 1,
+      max: 16,
+      suffixText: appLocalizations.speedTestFastLane,
+      textBuilder: (value) => '$value',
+      onChanged: (value) {
+        ref
+            .read(proxiesStyleSettingProvider.notifier)
+            .updateState(
+              (state) => state.copyWith(
+                proxySpeedTestFastLane: value ?? proxySpeedFastConcurrency,
+              ),
+            );
+      },
+    );
+  }
+}
+
+class _ProxySpeedSlowLaneItem extends ConsumerWidget {
+  const _ProxySpeedSlowLaneItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(
+      proxiesStyleSettingProvider.select(
+        (state) => state.proxySpeedTestSlowLane,
+      ),
+    );
+    return _GroupTestItem(
+      icon: Icons.slow_motion_video,
+      title: appLocalizations.speedTestSlowLane,
+      subtitle: appLocalizations.speedTestSlowLaneDesc,
+      value: value,
+      presets: const [4, 8, 12, 16],
+      min: 1,
+      max: 32,
+      suffixText: appLocalizations.speedTestSlowLane,
+      textBuilder: (value) => '$value',
+      onChanged: (value) {
+        ref
+            .read(proxiesStyleSettingProvider.notifier)
+            .updateState(
+              (state) => state.copyWith(
+                proxySpeedTestSlowLane: value ?? proxySpeedSlowConcurrency,
+              ),
+            );
+      },
+    );
+  }
+}
+
+class _ProxySpeedSlowCheckItem extends ConsumerWidget {
+  const _ProxySpeedSlowCheckItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(
+      proxiesStyleSettingProvider.select(
+        (state) => state.proxySpeedTestSlowCheck,
+      ),
+    );
+    return _GroupTestItem(
+      icon: Icons.hourglass_bottom,
+      title: appLocalizations.speedTestSlowCheck,
+      subtitle: appLocalizations.speedTestSlowCheckDesc,
+      value: value,
+      presets: const [1, 2, 3, 5],
+      min: 1,
+      max: 60,
+      suffixText: appLocalizations.seconds,
+      textBuilder: (value) => '${value}s',
+      onChanged: (value) {
+        ref
+            .read(proxiesStyleSettingProvider.notifier)
+            .updateState(
+              (state) => state.copyWith(
+                proxySpeedTestSlowCheck:
+                    value ?? defaultProxySpeedTestSlowCheckAfterSeconds,
+              ),
+            );
+      },
+    );
+  }
+}
+
+class _ProxySpeedSlowThresholdItem extends ConsumerWidget {
+  const _ProxySpeedSlowThresholdItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(
+      proxiesStyleSettingProvider.select(
+        (state) => state.proxySpeedTestSlowThreshold,
+      ),
+    );
+    return _GroupTestItem(
+      icon: Icons.speed,
+      title: appLocalizations.speedTestSlowThreshold,
+      subtitle: appLocalizations.speedTestSlowThresholdDesc,
+      value: value,
+      presets: const [1, 2, 5, 10],
+      min: 1,
+      max: 1000,
+      suffixText: 'MB/s',
+      textBuilder: (value) => '${value}MB/s',
+      onChanged: (value) {
+        ref
+            .read(proxiesStyleSettingProvider.notifier)
+            .updateState(
+              (state) => state.copyWith(
+                proxySpeedTestSlowThreshold:
+                    value ?? defaultProxySpeedTestSlowThresholdMBps,
+              ),
+            );
+      },
+    );
+  }
+}
+
+class _ProxySpeedMaxSizeItem extends ConsumerWidget {
+  const _ProxySpeedMaxSizeItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.proxySpeedTestMaxSize),
+    );
+    return _GroupTestItem(
+      icon: Icons.download_outlined,
+      title: appLocalizations.speedTestMaxSize,
+      subtitle: appLocalizations.speedTestMaxSizeDesc,
+      value: value,
+      presets: const [25, 50, 100, 200],
+      min: 1,
+      max: 1024,
+      suffixText: 'MB',
+      textBuilder: (value) => '${value}MB',
+      onChanged: (value) {
+        ref
+            .read(proxiesStyleSettingProvider.notifier)
+            .updateState(
+              (state) => state.copyWith(
+                proxySpeedTestMaxSize:
+                    value ?? defaultProxySpeedTestMaxSizeMB,
+              ),
+            );
+      },
     );
   }
 }
