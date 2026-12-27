@@ -9,7 +9,6 @@ import 'package:bett_box/widgets/widgets.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
 
 import '../../models/common.dart';
 import 'card.dart';
@@ -752,7 +751,6 @@ class _DelayTestButtonState extends ConsumerState<DelayTestButton>
   @override
   void dispose() {
     delayTestCoordinator.removeListener(_handleTestingChanged);
-    speedTestCoordinator.removeListener(_handleTestingChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -760,6 +758,9 @@ class _DelayTestButtonState extends ConsumerState<DelayTestButton>
   @override
   Widget build(BuildContext context) {
     ref.watch(appSettingProvider.select((state) => state.locale));
+    final delayAnimation = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.delayAnimation),
+    );
     return AnimatedBuilder(
       animation: _controller.view,
       builder: (_, child) {
@@ -790,17 +791,16 @@ class _DelayTestButtonState extends ConsumerState<DelayTestButton>
             if (showLoading)
               IgnorePointer(
                 child: SizedBox(
-                  width: 30,
-                  height: 16,
-                  child: OverflowBox(
-                    maxWidth: 30,
-                    maxHeight: 16,
-                    child: SpinKitThreeBounce(
+                  width: 28,
+                  height: 28,
+                  child: Center(
+                    child: DelayAnimation(
+                      type: delayAnimation,
+                      size: 22,
                       color:
                           FloatingActionButtonTheme.of(context)
                               .foregroundColor ??
                           context.colorScheme.onPrimaryContainer,
-                      size: 16,
                     ),
                   ),
                 ),
