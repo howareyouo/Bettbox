@@ -80,6 +80,8 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
   Set<String>? _selectedNodes;
   final _scrollController = ScrollController();
   bool get _showNodes => ref.read(profilesSlideProvider).showNodes;
+  final _profilesGridKey = GlobalKey();
+  final _moveThrottle = ReorderMoveThrottle();
 
   void _handleSearch(String value) {
     if (_query == value) return;
@@ -191,7 +193,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
     bool nested = false,
     bool? expanded,
   }) {
-    return ProfileItem(
+    final card = ProfileItem(
       key: Key(profile.id),
       profile: profile,
       nested: nested,
@@ -207,6 +209,41 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
       onChanged: (profileId) {
         ref.read(currentProfileIdProvider.notifier).value = profileId;
       },
+    );
+    final target = ReorderDragTarget<Profile>(
+      target: profile,
+      crossAxisCount: nested ? 1 : (_currentColumns ?? 1),
+      throttle: _moveThrottle,
+      onMove: (dragged, to) => _moveProfile(dragged.id, to.id),
+      child: ReorderDraggable<Profile>(
+        data: profile,
+        immediateOnDesktop: true,
+        onDragStarted: _moveThrottle.reset,
+        child: card,
+      ),
+    );
+    return FlipTile(scopeKey: _profilesGridKey, child: target);
+  }
+
+  int? _currentColumns;
+  void _moveProfile(String fromId, String toId) {
+    if (fromId == toId) return;
+    final all = ref.read(profilesProvider);
+    final keyword = _query.toLowerCase();
+    final visibleIds = keyword.isEmpty
+        ? [
+            for (final profile in all)
+              if (!all.collapsedMemberIds.contains(profile.id)) profile.id,
+          ]
+        : [
+            for (final profile in all)
+              if ((profile.label ?? profile.id).toLowerCase().contains(keyword))
+                profile.id,
+          ];
+    final reordered = reorderVisibleIds(visibleIds, fromId: fromId, toId: toId);
+    if (reordered == null) return;
+    globalState.appController.setProfiles(
+      applyVisibleOrder(all, reordered, (profile) => profile.id),
     );
   }
 
@@ -341,23 +378,6 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
     );
   }
 
-  void _handleSort() {
-    final profiles = globalState.config.profiles;
-    showSheet(
-      context: context,
-      builder: (_, type) {
-        return _ReorderableSheet<Profile>(
-          type: type,
-          title: appLocalizations.profilesSort,
-          items: profiles,
-          keyOf: (profile) => profile.id,
-          labelOf: (profile) => profile.label ?? profile.id,
-          onSave: globalState.appController.setProfiles,
-        );
-      },
-    );
-  }
-
   void _handleSortNodes() {
     final nodes = ref.read(nodesProvider);
     showSheet(
@@ -434,11 +454,6 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
           onPressed: _updateProfiles,
           tooltip: appLocalizations.syncAll,
           icon: const AppIcon(Icons.sync),
-        ),
-        IconButton(
-          onPressed: _handleSort,
-          tooltip: appLocalizations.sort,
-          icon: const AppIcon(Icons.sort),
         ),
       ],
     ];
@@ -610,6 +625,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
             : system.isAndroid
             ? roomyColumns
             : fitColumns.clamp(roomyColumns, profilesSelectorState.columns);
+        _currentColumns = columns;
         final currentProfileId = profilesSelectorState.currentProfileId;
         final items = matches == null
             ? _buildGridItems(profiles, currentProfileId, columns, folded)
@@ -643,31 +659,34 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
                     .copyWith(scrollbars: false),
                 child: Align(
                   alignment: Alignment.topCenter,
-                  child: columns == 1
-                      ? ListView.separated(
-                          key: profilesStoreKey,
-                          controller: _scrollController,
-                          padding: padding,
-                          itemCount: items.length,
-                          itemBuilder: (_, index) => KeyedSubtree(
-                            key: items[index].key,
-                            child: items[index].child,
+                  child: KeyedSubtree(
+                    key: _profilesGridKey,
+                    child: columns == 1
+                        ? ListView.separated(
+                            key: profilesStoreKey,
+                            controller: _scrollController,
+                            padding: padding,
+                            itemCount: items.length,
+                            itemBuilder: (_, index) => KeyedSubtree(
+                              key: items[index].key,
+                              child: items[index].child,
+                            ),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 14),
+                          )
+                        : SingleChildScrollView(
+                            key: profilesStoreKey,
+                            controller: _scrollController,
+                            padding: padding,
+                            child: Grid(
+                              rowAligned: true,
+                              mainAxisSpacing: 14,
+                              crossAxisSpacing: 14,
+                              crossAxisCount: columns,
+                              children: items,
+                            ),
                           ),
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 14),
-                        )
-                      : SingleChildScrollView(
-                          key: profilesStoreKey,
-                          controller: _scrollController,
-                          padding: padding,
-                          child: Grid(
-                            rowAligned: true,
-                            mainAxisSpacing: 14,
-                            crossAxisSpacing: 14,
-                            crossAxisCount: columns,
-                            children: items,
-                          ),
-                        ),
+                  ),
                 ),
               ),
             );

@@ -111,12 +111,25 @@ void main() {
     final gesture = await tester.startGesture(tester.getCenter(find.text('A')));
     await tester.pump(const Duration(milliseconds: 600));
     await gesture.moveBy(const Offset(10, 10));
-    await tester.pump();
-    await gesture.moveTo(tester.getCenter(find.text('D').first));
+    await tester.pump(const Duration(milliseconds: 300));
+    final dRect = tester.getRect(
+      find.byWidgetPredicate(
+        (w) => w is ReorderDragTarget<String> && w.target == 'D',
+      ),
+    );
+    await gesture.moveTo(Offset(dRect.center.dx, dRect.top + 8));
     await tester.pump(const Duration(milliseconds: 100));
+    await gesture.moveTo(
+      Offset(dRect.center.dx, dRect.top + dRect.height * 0.8),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      log.any((entry) => entry.startsWith('move A>D')),
+      isTrue,
+      reason: '$log',
+    );
     await gesture.up();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(log, contains('move A>D'));
   });
 
   test('仪表盘组件按组归并并提供可选尺寸', () {
