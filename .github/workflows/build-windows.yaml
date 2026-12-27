@@ -1,0 +1,129 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-windows.yaml'
+
+concurrency:
+  group: build-windows
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  SENTRY_BACKEND: none
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Rust version
+        id: rust
+        shell: bash
+        run: echo "version=$(rustc --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Cargo and code_forge target
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            services/helper/target
+            build/windows/x64/plugins/code_forge/cargokit_build
+          key: cargo-windows-${{ steps.rust.outputs.version }}-${{ hashFiles('services/helper/Cargo.lock', 'plugins/code_forge/rust/Cargo.lock') }}
+          restore-keys: cargo-windows-${{ steps.rust.outputs.version }}-
+
+      - name: Enable Git long paths
+        run: git config --global core.longpaths true
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-download-base-url: 'https://github.com/MetaCubeX/go/releases/download/build'
+          go-version: '1.26'
+          cache-dependency-path: core/go.sum
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+          cache-key: flutter-windows-amd64-${{ hashFiles('.fvmrc') }}
+          flutter-version-file: '.fvmrc'
+          pub-cache: false
+
+      - name: Configure Pub cache
+        shell: bash
+        run: echo "PUB_CACHE=$(cygpath -w "$RUNNER_TEMP/pub-cache")" >> "$GITHUB_ENV"
+
+      - name: Cache Pub packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/pub-cache
+          key: pub-windows-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-windows-
+
+      - name: Cache build_runner incremental state
+        uses: actions/cache@v6
+        with:
+          path: .dart_tool/build
+          key: build-runner-windows-${{ hashFiles('pubspec.lock') }}-${{ github.sha }}
+          restore-keys: build-runner-windows-${{ hashFiles('pubspec.lock') }}-
+
+      - name: Build Core
+        shell: bash
+        run: |
+          flutter pub get
+          dart run build_runner build
+          dart setup.dart windows --arch amd64 --out core-only
+
+      - name: Build HelperService
+        shell: pwsh
+        run: |
+          $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "Core SHA256: $coreHash"
+          dart setup.dart windows --arch amd64 --out helper --core-hash $coreHash
+
+      - name: Build Bettbox
+        shell: pwsh
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "Core SHA256: $coreHash"
+          $flutterArgs = @(
+            "build", "windows", "--release",
+            "--dart-define=CORE_SHA256=$coreHash",
+            "--dart-define=APP_ENV=pre",
+            "--dart-define=APP_ASSET_SUFFIX=windows-amd64-setup.exe"
+          )
+          if ($env:SENTRY_DSN) {
+            $flutterArgs += "--dart-define=SENTRY_DSN=$env:SENTRY_DSN"
+          }
+          flutter @flutterArgs
+
+      - name: Package Windows Application
+        shell: bash
+        run: dart windows/packaging/exe/package_windows.dart --arch amd64 --env pre
+
+      - name: Upload Windows Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Bettbox-windows-amd64
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+          overwrite: true
