@@ -218,14 +218,12 @@ class ReorderDraggable<T extends Object> extends StatelessWidget {
           Opacity(opacity: 0.2, child: child),
           Positioned.fill(
             child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: scheme.primary.withValues(alpha: 0.45),
-                    width: 1.5,
-                  ),
+              child: CustomPaint(
+                painter: _DashedBorderPainter(
+                  color: scheme.primary.withValues(alpha: 0.65),
+                  fillColor: scheme.primary.withValues(alpha: 0.06),
+                  radius: 20,
+                  strokeWidth: 1.5,
                 ),
               ),
             ),
@@ -269,6 +267,50 @@ class ReorderDraggable<T extends Object> extends StatelessWidget {
       },
     );
   }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  final Color color;
+  final Color fillColor;
+  final double radius;
+  final double strokeWidth;
+  final double dashLength = 6;
+  final double dashGap = 4;
+
+  const _DashedBorderPainter({
+    required this.color,
+    required this.fillColor,
+    required this.radius,
+    required this.strokeWidth,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(strokeWidth / 2);
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+    canvas.drawRRect(rrect, Paint()..color = fillColor);
+
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+    final path = Path()..addRRect(rrect);
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = distance + dashLength;
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance = next + dashGap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorderPainter oldDelegate) =>
+      color != oldDelegate.color ||
+      fillColor != oldDelegate.fillColor ||
+      radius != oldDelegate.radius ||
+      strokeWidth != oldDelegate.strokeWidth;
 }
 
 class FlipTile extends StatefulWidget {
