@@ -627,8 +627,10 @@ class SpeedTestButton extends ConsumerWidget {
         final busy =
             delayTestCoordinator.isTesting || speedTestCoordinator.isTesting;
         final total = speedTestCoordinator.totalCount;
-        final label = isTesting && total > 0
-            ? '${speedTestCoordinator.completedCount}/$total'
+        final label = isTesting
+            ? total > 0
+                  ? '${appLocalizations.speedTesting} ${speedTestCoordinator.completedCount}/$total'
+                  : appLocalizations.speedTesting
             : appLocalizations.speedTest;
         return Stack(
           alignment: Alignment.bottomCenter,

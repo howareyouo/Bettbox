@@ -2218,6 +2218,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "속도 테스트를 사용할 수 없음",
     ),
     "speedTestErrorBlockedDesc": m96,
+    "speedTesting": MessageLookupByLibrary.simpleMessage("속도 측정 중"),
     "speedTestErrorNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "아웃바운드를 사용할 수 있는지 확인한 후 다시 시도하세요.",
     ),

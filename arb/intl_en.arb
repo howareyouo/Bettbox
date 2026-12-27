@@ -937,6 +937,7 @@
   "speedTestErrorBlockedDesc": "The outbound may be blocking {provider} speed tests. Switch the test source or the outbound.",
   "speedTestErrorUnavailable": "Cannot reach the speed test service",
   "speedTestErrorTimeout": "Speed test timed out",
+  "speedTesting": "Speed Testing",
   "speedTestErrorNetworkDesc": "Check whether the outbound is available, then retry.",
   "speedTestSwitchProvider": "Switch to {provider}",
   "speedTestChangeOutbound": "Change Outbound",

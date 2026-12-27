@@ -2652,6 +2652,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Speed test unavailable",
     ),
     "speedTestErrorBlockedDesc": m96,
+    "speedTesting": MessageLookupByLibrary.simpleMessage("Speed Testing"),
     "speedTestErrorNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "Check whether the outbound is available, then retry.",
     ),

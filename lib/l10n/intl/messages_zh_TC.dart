@@ -2012,6 +2012,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestDuration": MessageLookupByLibrary.simpleMessage("測試時長"),
     "speedTestErrorBlocked": MessageLookupByLibrary.simpleMessage("測速服務不可用"),
     "speedTestErrorBlockedDesc": m96,
+    "speedTesting": MessageLookupByLibrary.simpleMessage("測速中"),
     "speedTestErrorNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "請檢查出站是否可用後重試",
     ),

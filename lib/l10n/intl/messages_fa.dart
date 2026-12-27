@@ -2689,6 +2689,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "تست سرعت در دسترس نیست",
     ),
     "speedTestErrorBlockedDesc": m96,
+    "speedTesting": MessageLookupByLibrary.simpleMessage("در حال تست سرعت"),
     "speedTestErrorNetworkDesc": MessageLookupByLibrary.simpleMessage(
       "در دسترس بودن خروجی را بررسی و دوباره تلاش کنید.",
     ),

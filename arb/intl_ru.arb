@@ -942,6 +942,7 @@
   "speedTestErrorBlockedDesc": "Выход может блокировать тесты {provider}. Смените источник теста или выход.",
   "speedTestErrorUnavailable": "Не удаётся подключиться к сервису",
   "speedTestErrorTimeout": "Время ожидания истекло",
+  "speedTesting": "Тест скорости…",
   "speedTestErrorNetworkDesc": "Проверьте доступность выхода и повторите.",
   "speedTestSwitchProvider": "Переключить на {provider}",
   "speedTestChangeOutbound": "Сменить выход",

@@ -938,6 +938,7 @@
   "speedTestErrorBlockedDesc": "아웃바운드가 {provider} 속도 테스트를 차단하고 있을 수 있습니다. 측정 소스나 아웃바운드를 바꿔 보세요.",
   "speedTestErrorUnavailable": "속도 테스트 서비스에 연결할 수 없음",
   "speedTestErrorTimeout": "속도 테스트 시간 초과",
+  "speedTesting": "속도 측정 중",
   "speedTestErrorNetworkDesc": "아웃바운드를 사용할 수 있는지 확인한 후 다시 시도하세요.",
   "speedTestSwitchProvider": "{provider}(으)로 전환",
   "speedTestChangeOutbound": "아웃바운드 변경",

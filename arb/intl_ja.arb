@@ -938,6 +938,7 @@
   "speedTestErrorBlockedDesc": "アウトバウンドが {provider} の速度テストをブロックしている可能性があります。測定元またはアウトバウンドを変更してください。",
   "speedTestErrorUnavailable": "速度テストサービスに接続できません",
   "speedTestErrorTimeout": "速度テストがタイムアウトしました",
+  "speedTesting": "速度測定中",
   "speedTestErrorNetworkDesc": "アウトバウンドが利用可能か確認してから再試行してください。",
   "speedTestSwitchProvider": "{provider} に切り替え",
   "speedTestChangeOutbound": "アウトバウンドを変更",

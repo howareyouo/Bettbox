@@ -938,6 +938,7 @@
   "speedTestErrorBlockedDesc": "出站节点可能屏蔽了 {provider} 测速，可切换测速源或更换出站",
   "speedTestErrorUnavailable": "无法连接测速服务",
   "speedTestErrorTimeout": "连接测速服务超时",
+  "speedTesting": "测速中",
   "speedTestErrorNetworkDesc": "请检查出站是否可用后重试",
   "speedTestSwitchProvider": "切换到 {provider}",
   "speedTestChangeOutbound": "更换出站",

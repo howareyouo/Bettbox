@@ -938,6 +938,7 @@
   "speedTestErrorBlockedDesc": "ممکن است خروجی تست سرعت {provider} را مسدود کند. منبع تست یا خروجی را تغییر دهید.",
   "speedTestErrorUnavailable": "اتصال به سرویس تست ممکن نیست",
   "speedTestErrorTimeout": "زمان تست سرعت به پایان رسید",
+  "speedTesting": "در حال تست سرعت",
   "speedTestErrorNetworkDesc": "در دسترس بودن خروجی را بررسی و دوباره تلاش کنید.",
   "speedTestSwitchProvider": "تغییر به {provider}",
   "speedTestChangeOutbound": "تغییر خروجی",
