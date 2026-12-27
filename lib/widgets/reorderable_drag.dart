@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'wallpaper.dart';
+
 enum ReorderDirection { left, right, up, down }
 
 typedef ReorderDragMoveCallback<T> = void Function(T dragged, T target);
@@ -160,7 +162,7 @@ class ReorderDragTarget<T extends Object> extends StatelessWidget {
 
 typedef ReorderFeedbackWrapper = Widget Function(Widget child);
 
-class ReorderDraggable<T extends Object> extends StatelessWidget {
+class ReorderDraggable<T extends Object> extends StatefulWidget {
   final T data;
   final bool enabled;
   final Duration delay;
@@ -182,7 +184,28 @@ class ReorderDraggable<T extends Object> extends StatelessWidget {
     this.onDragEnd,
   });
 
-  Widget _buildFeedback(Size? size) {
+  @override
+  State<ReorderDraggable<T>> createState() => _ReorderDraggableState<T>();
+}
+
+class _ReorderDraggableState<T extends Object>
+    extends State<ReorderDraggable<T>> {
+  final _childKey = GlobalKey();
+  Size? _capturedSize;
+
+  Size? get _liveSize {
+    final box = _childKey.currentContext?.findRenderObject();
+    return box is RenderBox && box.hasSize ? box.size : null;
+  }
+
+  void _handleDragStarted() {
+    _capturedSize = _liveSize;
+    widget.onDragStarted?.call();
+  }
+
+  Widget _buildFeedback() {
+    final size = _capturedSize ?? _liveSize;
+    final sourceContext = context;
     Widget lifted = SizedBox(
       width: size?.width,
       height: size?.height,
@@ -198,11 +221,13 @@ class ReorderDraggable<T extends Object> extends StatelessWidget {
               ),
             ],
           ),
-          child: child,
+          child: widget.child,
         ),
       ),
     );
-    lifted = overlayWrapper?.call(lifted) ?? lifted;
+    final overlayWrapper = widget.overlayWrapper;
+    if (overlayWrapper != null) lifted = overlayWrapper(lifted);
+    lifted = WallpaperScope.capture(sourceContext)(lifted);
     return Material(
       type: MaterialType.transparency,
       child: Transform.scale(scale: 1.04, child: lifted),
@@ -215,7 +240,7 @@ class ReorderDraggable<T extends Object> extends StatelessWidget {
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          Opacity(opacity: 0.2, child: child),
+          Opacity(opacity: 0.2, child: widget.child),
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
@@ -235,36 +260,31 @@ class ReorderDraggable<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled) return child;
+    if (!widget.enabled) return widget.child;
     final placeholder = _buildPlaceholder(context);
-    return Builder(
-      builder: (context) {
-        final box = context.findRenderObject();
-        final size = box is RenderBox && box.hasSize ? box.size : null;
-        final feedback = _buildFeedback(size);
-        if (immediateOnDesktop &&
-            (defaultTargetPlatform == TargetPlatform.windows ||
-                defaultTargetPlatform == TargetPlatform.macOS ||
-                defaultTargetPlatform == TargetPlatform.linux)) {
-          return Draggable<T>(
-            data: data,
-            feedback: feedback,
-            childWhenDragging: placeholder,
-            onDragStarted: onDragStarted,
-            onDragEnd: (_) => onDragEnd?.call(),
-            child: child,
-          );
-        }
-        return LongPressDraggable<T>(
-          data: data,
-          delay: delay,
-          feedback: feedback,
-          childWhenDragging: placeholder,
-          onDragStarted: onDragStarted,
-          onDragEnd: (_) => onDragEnd?.call(),
-          child: child,
-        );
-      },
+    final child = KeyedSubtree(key: _childKey, child: widget.child);
+    final feedback = Builder(builder: (_) => _buildFeedback());
+    if (widget.immediateOnDesktop &&
+        (defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.macOS ||
+            defaultTargetPlatform == TargetPlatform.linux)) {
+      return Draggable<T>(
+        data: widget.data,
+        feedback: feedback,
+        childWhenDragging: placeholder,
+        onDragStarted: _handleDragStarted,
+        onDragEnd: (_) => widget.onDragEnd?.call(),
+        child: child,
+      );
+    }
+    return LongPressDraggable<T>(
+      data: widget.data,
+      delay: widget.delay,
+      feedback: feedback,
+      childWhenDragging: placeholder,
+      onDragStarted: _handleDragStarted,
+      onDragEnd: (_) => widget.onDragEnd?.call(),
+      child: child,
     );
   }
 }

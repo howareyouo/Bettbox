@@ -1,6 +1,9 @@
+import 'package:bett_box/widgets/editable_grid.dart';
 import 'package:bett_box/widgets/reorderable_drag.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' as material_ui;
 
 void main() {
   group('isReorderThresholdReached', () {
@@ -130,50 +133,135 @@ void main() {
     });
   });
 
-  testWidgets('拖动浮层尺寸与卡片一致且未拖动时点击正常触发', (tester) async {
-    var taps = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: 200,
-              height: 100,
-              child: ReorderDraggable<String>(
-                data: 'a',
-                child: GestureDetector(
-                  onTap: () => taps++,
-                  child: Container(color: Colors.blueGrey),
+  testWidgets('桌面端首次拖动浮层即出现且尺寸与卡片一致、点击正常触发', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      var taps = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 200,
+                height: 100,
+                child: ReorderDraggable<String>(
+                  data: 'a',
+                  immediateOnDesktop: true,
+                  child: GestureDetector(
+                    onTap: () => taps++,
+                    child: Container(color: Colors.blueGrey),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.byType(GestureDetector).first);
-    expect(taps, 1);
+      await tester.tap(find.byType(GestureDetector).first);
+      expect(taps, 1);
 
-    final gesture = await tester.startGesture(
-      tester.getCenter(find.byType(ReorderDraggable<String>)),
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-    await gesture.moveBy(const Offset(20, 20));
-    await tester.pump();
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(ReorderDraggable<String>)),
+      );
+      await gesture.moveBy(const Offset(20, 20));
+      await tester.pump();
 
-    final feedback = find.byWidgetPredicate(
-      (w) => w is Material && w.type == MaterialType.transparency,
-    );
-    expect(feedback, findsOneWidget);
-    expect(tester.getSize(feedback), const Size(200, 100));
-    expect(
-      tester.getRect(find.byType(Transform).last).size,
-      const Size(208, 104),
-    );
+      final feedback = find.byWidgetPredicate(
+        (w) =>
+            w is material_ui.Material &&
+            w.type == material_ui.MaterialType.transparency,
+      );
+      expect(feedback, findsOneWidget);
+      expect(tester.getSize(feedback), const Size(200, 100));
+      final scale = tester.widget<Transform>(
+        find.descendant(of: feedback, matching: find.byType(Transform)).first,
+      );
+      expect(scale.transform.getMaxScaleOnAxis(), closeTo(1.04, 0.001));
 
-    await gesture.up();
-    await tester.pumpAndSettle();
+      await gesture.up();
+      await tester.pumpAndSettle();
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  testWidgets('EditableGrid 含 Expanded 磁贴首次拖动浮层尺寸与背景正常', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      final items = List.generate(6, (i) => 'tile$i');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: EditableGrid<String>(
+                items: items,
+                editing: true,
+                crossAxisCount: 8,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                mainAxisExtent: 96,
+                keyOf: (e) => e,
+                crossAxisCellCountOf: (_) => 2,
+                mainAxisCellCountOf: (_) => 1,
+                itemBuilder: (_, item) => Card(
+                  margin: EdgeInsets.zero,
+                  child: SizedBox.expand(
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(item)),
+                        const Icon(Icons.more_vert),
+                      ],
+                    ),
+                  ),
+                ),
+                onMove: (_, _) {},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final cardFinder = find.byType(Card).first;
+      final cardSize = tester.getSize(cardFinder);
+      expect(cardSize.width, greaterThan(100));
+      expect(cardSize.height, greaterThan(0));
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('tile0')),
+      );
+      await gesture.moveBy(const Offset(20, 40));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final feedback = find.byWidgetPredicate(
+        (w) =>
+            w is material_ui.Material &&
+            w.type == material_ui.MaterialType.transparency,
+      );
+      expect(feedback, findsOneWidget);
+      expect(tester.getSize(feedback), cardSize);
+      final cardMaterial = find
+          .descendant(of: feedback, matching: find.byType(Card))
+          .first;
+      expect(
+        (tester.widget<Material>(
+          find
+              .descendant(of: cardMaterial, matching: find.byType(Material))
+              .first,
+        )).color,
+        isNot(Colors.transparent),
+      );
+
+      await gesture.up();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('ReorderDragTarget 拖动卡片中心越过 68% 阈值才触发移动且带回滞去抖', (tester) async {
