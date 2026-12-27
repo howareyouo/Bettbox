@@ -80,7 +80,6 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
   Set<String>? _selectedNodes;
   final _scrollController = ScrollController();
   bool get _showNodes => ref.read(profilesSlideProvider).showNodes;
-  bool _reordering = false;
   final _profilesGridKey = GlobalKey();
   final _moveThrottle = ReorderMoveThrottle();
 
@@ -211,21 +210,17 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
         ref.read(currentProfileIdProvider.notifier).value = profileId;
       },
     );
-    final cardContent = _reordering ? AbsorbPointer(child: card) : card;
-    final content = ReorderDraggable<Profile>(
-      data: profile,
-      enabled: _reordering,
-      immediateOnDesktop: true,
-      onDragStarted: _moveThrottle.reset,
-      child: cardContent,
-    );
-    if (!_reordering) return content;
     final target = ReorderDragTarget<Profile>(
       target: profile,
       crossAxisCount: nested ? 1 : (_currentColumns ?? 1),
       throttle: _moveThrottle,
       onMove: (dragged, to) => _moveProfile(dragged.id, to.id),
-      child: content,
+      child: ReorderDraggable<Profile>(
+        data: profile,
+        immediateOnDesktop: true,
+        onDragStarted: _moveThrottle.reset,
+        child: card,
+      ),
     );
     return FlipTile(scopeKey: _profilesGridKey, child: target);
   }
@@ -383,11 +378,6 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
     );
   }
 
-  void _handleSort() {
-    if (_showNodes) return;
-    setState(() => _reordering = !_reordering);
-  }
-
   void _handleSortNodes() {
     final nodes = ref.read(nodesProvider);
     showSheet(
@@ -464,13 +454,6 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
           onPressed: _updateProfiles,
           tooltip: appLocalizations.syncAll,
           icon: const AppIcon(Icons.sync),
-        ),
-        IconButton(
-          onPressed: _handleSort,
-          tooltip: _reordering
-              ? appLocalizations.profilesSort
-              : appLocalizations.sort,
-          icon: AppIcon(_reordering ? Icons.check : Icons.sort),
         ),
       ],
     ];

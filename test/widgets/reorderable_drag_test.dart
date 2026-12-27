@@ -130,6 +130,52 @@ void main() {
     });
   });
 
+  testWidgets('拖动浮层尺寸与卡片一致且未拖动时点击正常触发', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 200,
+              height: 100,
+              child: ReorderDraggable<String>(
+                data: 'a',
+                child: GestureDetector(
+                  onTap: () => taps++,
+                  child: Container(color: Colors.blueGrey),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(GestureDetector).first);
+    expect(taps, 1);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(ReorderDraggable<String>)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await gesture.moveBy(const Offset(20, 20));
+    await tester.pump();
+
+    final feedback = find.byWidgetPredicate(
+      (w) => w is Material && w.type == MaterialType.transparency,
+    );
+    expect(feedback, findsOneWidget);
+    expect(tester.getSize(feedback), const Size(200, 100));
+    expect(
+      tester.getRect(find.byType(Transform).last).size,
+      const Size(208, 104),
+    );
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('ReorderDragTarget 拖动卡片中心越过 68% 阈值才触发移动且带回滞去抖', (tester) async {
     final moves = <String>[];
     var now = DateTime(2026);

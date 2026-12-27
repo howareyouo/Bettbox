@@ -182,49 +182,91 @@ class ReorderDraggable<T extends Object> extends StatelessWidget {
     this.onDragEnd,
   });
 
-  Widget _buildFeedback(BuildContext context) {
-    final box = context.findRenderObject();
-    final size = box is RenderBox && box.hasSize ? box.size : null;
-    Widget lifted = Transform.scale(
-      scale: 1.04,
-      child: SizedBox(
-        width: size?.width,
-        height: size?.height,
-        child: AbsorbPointer(child: child),
+  Widget _buildFeedback(Size? size) {
+    Widget lifted = SizedBox(
+      width: size?.width,
+      height: size?.height,
+      child: AbsorbPointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x40000000),
+                blurRadius: 24,
+                offset: Offset(0, 10),
+              ),
+            ],
+          ),
+          child: child,
+        ),
       ),
     );
     lifted = overlayWrapper?.call(lifted) ?? lifted;
-    return Material(type: MaterialType.transparency, child: lifted);
+    return Material(
+      type: MaterialType.transparency,
+      child: Transform.scale(scale: 1.04, child: lifted),
+    );
+  }
+
+  Widget _buildPlaceholder(BuildContext context) {
+    final scheme = context.colorScheme;
+    return AbsorbPointer(
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Opacity(opacity: 0.2, child: child),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: scheme.primary.withValues(alpha: 0.45),
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     if (!enabled) return child;
-    final placeholder = Opacity(
-      opacity: 0.3,
-      child: AbsorbPointer(child: child),
-    );
-    if (immediateOnDesktop &&
-        (defaultTargetPlatform == TargetPlatform.windows ||
-            defaultTargetPlatform == TargetPlatform.macOS ||
-            defaultTargetPlatform == TargetPlatform.linux)) {
-      return Draggable<T>(
-        data: data,
-        feedback: Builder(builder: _buildFeedback),
-        childWhenDragging: placeholder,
-        onDragStarted: onDragStarted,
-        onDragEnd: (_) => onDragEnd?.call(),
-        child: child,
-      );
-    }
-    return LongPressDraggable<T>(
-      data: data,
-      delay: delay,
-      feedback: Builder(builder: _buildFeedback),
-      childWhenDragging: placeholder,
-      onDragStarted: onDragStarted,
-      onDragEnd: (_) => onDragEnd?.call(),
-      child: child,
+    final placeholder = _buildPlaceholder(context);
+    return Builder(
+      builder: (context) {
+        final box = context.findRenderObject();
+        final size = box is RenderBox && box.hasSize ? box.size : null;
+        final feedback = _buildFeedback(size);
+        if (immediateOnDesktop &&
+            (defaultTargetPlatform == TargetPlatform.windows ||
+                defaultTargetPlatform == TargetPlatform.macOS ||
+                defaultTargetPlatform == TargetPlatform.linux)) {
+          return Draggable<T>(
+            data: data,
+            feedback: feedback,
+            childWhenDragging: placeholder,
+            onDragStarted: onDragStarted,
+            onDragEnd: (_) => onDragEnd?.call(),
+            child: child,
+          );
+        }
+        return LongPressDraggable<T>(
+          data: data,
+          delay: delay,
+          feedback: feedback,
+          childWhenDragging: placeholder,
+          onDragStarted: onDragStarted,
+          onDragEnd: (_) => onDragEnd?.call(),
+          child: child,
+        );
+      },
     );
   }
 }
