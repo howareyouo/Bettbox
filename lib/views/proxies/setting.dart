@@ -34,7 +34,7 @@ class ProxiesSetting extends StatelessWidget {
       ProxiesSortType.delay => appLocalizations.delay,
       ProxiesSortType.name => appLocalizations.name,
       ProxiesSortType.stability => appLocalizations.stability,
-      ProxiesSortType.speed => appLocalizations.networkSpeed,
+      ProxiesSortType.speed => appLocalizations.speed,
     };
   }
 
@@ -99,9 +99,8 @@ class ProxiesSetting extends StatelessWidget {
       plain: true,
       title: appLocalizations.sort,
       items: [
-        SingleChildScrollView(
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          scrollDirection: Axis.horizontal,
           child: Consumer(
             builder: (_, ref, _) {
               final (sortType, delayStability) = ref.watch(
@@ -111,6 +110,7 @@ class ProxiesSetting extends StatelessWidget {
               );
               return Wrap(
                 spacing: 16,
+                runSpacing: 16,
                 children: [
                   for (final item in ProxiesSortType.values)
                     if (item != ProxiesSortType.stability || delayStability)

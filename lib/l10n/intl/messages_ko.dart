@@ -2195,6 +2195,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "sourceIp": MessageLookupByLibrary.simpleMessage("출발지 IP"),
     "specialProxy": MessageLookupByLibrary.simpleMessage("특수 프록시"),
     "specialRules": MessageLookupByLibrary.simpleMessage("특수 규칙"),
+    "speed": MessageLookupByLibrary.simpleMessage("속도"),
     "speedTest": MessageLookupByLibrary.simpleMessage("속도 테스트"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("다시 측정"),
     "speedTestAverage": MessageLookupByLibrary.simpleMessage("평균"),

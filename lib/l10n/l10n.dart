@@ -7606,6 +7606,11 @@ class AppLocalizations {
   }
 
   /// `Speed Test`
+  /// `Speed`
+  String get speed {
+    return Intl.message('Speed', name: 'speed', desc: '', args: []);
+  }
+
   String get speedTest {
     return Intl.message('Speed Test', name: 'speedTest', desc: '', args: []);
   }

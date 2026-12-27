@@ -1983,6 +1983,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "sourceIp": MessageLookupByLibrary.simpleMessage("源 IP"),
     "specialProxy": MessageLookupByLibrary.simpleMessage("特殊代理"),
     "specialRules": MessageLookupByLibrary.simpleMessage("特殊规则"),
+    "speed": MessageLookupByLibrary.simpleMessage("速度"),
     "speedTest": MessageLookupByLibrary.simpleMessage("网速测试"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("重新测速"),
     "speedTestAverage": MessageLookupByLibrary.simpleMessage("均值"),

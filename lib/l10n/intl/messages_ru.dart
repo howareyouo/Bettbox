@@ -2727,6 +2727,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "sourceIp": MessageLookupByLibrary.simpleMessage("IP источника"),
     "specialProxy": MessageLookupByLibrary.simpleMessage("Специальный прокси"),
     "specialRules": MessageLookupByLibrary.simpleMessage("Специальные правила"),
+    "speed": MessageLookupByLibrary.simpleMessage("Скорость"),
     "speedTest": MessageLookupByLibrary.simpleMessage("Тест скорости"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("Повторить"),
     "speedTestAverage": MessageLookupByLibrary.simpleMessage("Сред."),
