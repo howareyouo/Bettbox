@@ -75,7 +75,8 @@ class SpeedTestCoordinator extends ChangeNotifier {
 
   int get totalCount => _totalCount;
 
-  double? get progress => _totalCount > 0 ? _completedCount / _totalCount : null;
+  double? get progress =>
+      _totalCount > 0 ? _completedCount / _totalCount : null;
 
   ProxySpeedEntry? entryOf(String proxyName) => _entries[proxyName];
 
@@ -134,6 +135,12 @@ class SpeedTestCoordinator extends ChangeNotifier {
         unawaited(clashCore.stopToolProxy());
       }
     }
+  }
+
+  void updateProgress(String name, double speed) {
+    if (!_entries.containsKey(name)) return;
+    _entries[name] = (speed: speed, running: true, failed: false);
+    notifyListeners();
   }
 
   void setSpeed(
@@ -469,6 +476,11 @@ Future<void> _runSpeedTestBatch(String groupName, List<String> names) async {
             url: defaultProxySpeedTestUrl,
             proxy: clashCore.toolProxyRoute(name, port),
             cancelToken: token,
+            onProgress: (liveSpeed) {
+              if (epoch == speedTestCoordinator.epoch && !token.isCancelled) {
+                speedTestCoordinator.updateProgress(name, liveSpeed);
+              }
+            },
           );
           if (epoch == speedTestCoordinator.epoch && !token.isCancelled) {
             speedTestCoordinator.setSpeed(name, speed);

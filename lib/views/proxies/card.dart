@@ -442,29 +442,29 @@ class ProxySpeedText extends StatelessWidget {
         final entry = speedTestCoordinator.entryOf(targetName);
         if (entry == null) return const SizedBox.shrink();
         final height = labelSmallHeight;
-        if (entry.speed == null) {
-          if (entry.failed) {
-            return SizedBox(
-              height: height,
-              child: GestureDetector(
-                onTap: () => proxySpeedTest(proxy),
-                child: Text(
-                  '×',
-                  style: context.textTheme.labelSmall?.copyWith(
-                    color: context.colorScheme.error,
-                    fontWeight: FontWeight.w600,
-                  ),
+        if (entry.failed && !entry.running) {
+          return SizedBox(
+            height: height,
+            child: GestureDetector(
+              onTap: () => proxySpeedTest(proxy),
+              child: Text(
+                '×',
+                style: context.textTheme.labelSmall?.copyWith(
+                  color: context.colorScheme.error,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-            );
-          }
+            ),
+          );
+        }
+        if (entry.speed == null) {
           return SizedBox.square(
             dimension: height,
             child: const CircularProgressIndicator(strokeWidth: 2),
           );
         }
         return GestureDetector(
-          onTap: speedTestCoordinator.isTesting
+          onTap: entry.running || speedTestCoordinator.isTesting
               ? null
               : () => proxySpeedTest(proxy),
           child: Text(

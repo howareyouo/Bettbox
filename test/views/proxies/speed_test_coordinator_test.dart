@@ -23,4 +23,30 @@ void main() {
     expect(coordinator.totalCount, 0);
     expect(coordinator.progress, isNull);
   });
+
+  test('updateProgress keeps entry running without bumping completedCount', () {
+    final coordinator = SpeedTestCoordinator();
+    coordinator.setSpeed('a', null, running: true);
+
+    coordinator.updateProgress('a', 512 * 1024);
+    var entry = coordinator.entryOf('a')!;
+    expect(entry.speed, closeTo(512 * 1024, 1));
+    expect(entry.running, isTrue);
+    expect(entry.failed, isFalse);
+    expect(coordinator.completedCount, 0);
+
+    coordinator.updateProgress('a', 1024 * 1024);
+    entry = coordinator.entryOf('a')!;
+    expect(entry.speed, closeTo(1024 * 1024, 1));
+    expect(entry.running, isTrue);
+    expect(coordinator.completedCount, 0);
+
+    coordinator.setSpeed('a', 1200 * 1024);
+    entry = coordinator.entryOf('a')!;
+    expect(entry.running, isFalse);
+    expect(entry.speed, closeTo(1200 * 1024, 1));
+    expect(coordinator.completedCount, 1);
+
+    coordinator.cancel();
+  });
 }

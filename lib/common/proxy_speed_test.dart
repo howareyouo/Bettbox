@@ -112,7 +112,17 @@ Future<double> measureDownloadSpeed({
 
     progressTimer = Timer.periodic(const Duration(milliseconds: 300), (_) {
       if (bytes == 0 || cancelToken?.isCancelled == true) return;
-      onProgress?.call(currentSpeed());
+      final window = _windowSpeed(
+        samples,
+        stopwatch.elapsedMilliseconds,
+        bytes,
+      );
+      if (window > 0) {
+        onProgress?.call(window);
+      } else {
+        final elapsedSec = stopwatch.elapsedMicroseconds / 1000000;
+        if (elapsedSec > 0) onProgress?.call(bytes / elapsedSec);
+      }
     });
 
     subscription = response.listen(
