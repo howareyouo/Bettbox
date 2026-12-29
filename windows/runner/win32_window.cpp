@@ -1,8 +1,9 @@
 #include "win32_window.h"
-#include "app_links/app_links_plugin_c_api.h"
 
 #include <dwmapi.h>
 #include <flutter_windows.h>
+
+#include <cwchar>
 
 #include "resource.h"
 
@@ -25,6 +26,65 @@ namespace
 #endif
 
   const UINT kActivateMessage = RegisterWindowMessage(L"BETTBOX_ACTIVATE_WINDOW");
+
+  HWND FindExistingInstanceWindow()
+  {
+    wchar_t exe_path[MAX_PATH] = {};
+    const DWORD exe_len = ::GetModuleFileNameW(nullptr, exe_path, MAX_PATH);
+    if (exe_len == 0 || exe_len >= MAX_PATH)
+    {
+      return nullptr;
+    }
+
+    struct SearchState
+    {
+      const wchar_t *exe_path;
+      HWND window;
+    } search_state{exe_path, nullptr};
+
+    ::EnumWindows(
+        [](HWND hwnd, LPARAM lparam) -> BOOL {
+          auto *state = reinterpret_cast<SearchState *>(lparam);
+          wchar_t class_name[64] = {};
+          if (::GetClassNameW(hwnd, class_name, 64) == 0 ||
+              _wcsicmp(class_name, kWindowClassName) != 0)
+          {
+            return TRUE;
+          }
+
+          DWORD process_id = 0;
+          ::GetWindowThreadProcessId(hwnd, &process_id);
+          if (process_id == 0 || process_id == ::GetCurrentProcessId())
+          {
+            return TRUE;
+          }
+
+          HANDLE process = ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
+                                         process_id);
+          if (process == nullptr)
+          {
+            return TRUE;
+          }
+
+          wchar_t path[MAX_PATH] = {};
+          DWORD path_len = MAX_PATH;
+          const bool matches =
+              ::QueryFullProcessImageNameW(process, 0, path, &path_len) != 0 &&
+              _wcsicmp(path, state->exe_path) == 0;
+          ::CloseHandle(process);
+
+          if (matches)
+          {
+            state->window = hwnd;
+            return FALSE;
+          }
+          return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&search_state));
+
+    return search_state.window;
+  }
+
 
   /// Registry key for app theme preference.
   ///
@@ -164,14 +224,8 @@ Win32Window::~Win32Window()
 
 bool Win32Window::Create(const std::wstring &title,
                          const Point &origin,
-                         const Size &size,
-                         bool activate_existing)
+                         const Size &size)
 {
-
-  if (activate_existing && SendAppLinkToInstance(title))
-  {
-    return false;
-  }
   Destroy();
 
   const wchar_t *window_class =
@@ -194,7 +248,11 @@ bool Win32Window::Create(const std::wstring &title,
     return false;
   }
 
-  ChangeWindowMessageFilterEx(window, WM_COPYDATA, MSGFLT_ALLOW, nullptr);
+  // Allow app links to reach this window when the running instance has a
+  // different integrity level than the process launching the protocol.
+  ::ChangeWindowMessageFilterEx(window, WM_COPYDATA, MSGFLT_ALLOW, nullptr);
+  ::ChangeWindowMessageFilterEx(window, static_cast<UINT>(0x0049), MSGFLT_ALLOW,
+                                nullptr);
   ChangeWindowMessageFilterEx(window, kActivateMessage, MSGFLT_ALLOW, nullptr);
 
   UpdateTheme(window);
@@ -207,26 +265,9 @@ bool Win32Window::Show()
   return ShowWindow(window_handle_, SW_SHOWNORMAL);
 }
 
-bool Win32Window::SendAppLinkToInstance(const std::wstring &title)
+HWND Win32Window::FindRunningInstanceWindow()
 {
-  // Find our exact window
-  HWND hwnd = ::FindWindow(kWindowClassName, title.c_str());
-
-  if (hwnd)
-  {
-    // Dispatch new link to current window
-    SendAppLink(hwnd);
-
-    DWORD process_id = 0;
-    GetWindowThreadProcessId(hwnd, &process_id);
-    AllowSetForegroundWindow(process_id);
-    PostMessage(hwnd, kActivateMessage, 0, 0);
-
-    // Window has been found, don't create another one.
-    return true;
-  }
-
-  return false;
+  return FindExistingInstanceWindow();
 }
 
 // static
