@@ -85,7 +85,6 @@ class SpeedTestCoordinator extends ChangeNotifier {
     proxyIdentityRegistry.addListener(_onIdentityRegistryChanged);
   }
 
-  static const concurrency = proxySpeedFastConcurrency;
   static const _storageKey = 'proxy_speed_results';
   static const _maxPersisted = 1024;
 
@@ -701,8 +700,6 @@ Future<void> _measureAndRecordProxySpeed({
   required int port,
   required ProxiesStyle style,
   required bool Function() isCancelled,
-  bool slowLane = false,
-  void Function()? onSlow,
 }) async {
   try {
     final speed = await measureDownloadSpeed(
@@ -711,12 +708,6 @@ Future<void> _measureAndRecordProxySpeed({
       timeout: _proxySpeedTestDuration(style),
       maxBytes: _proxySpeedTestMaxBytes(style),
       cancelToken: token,
-      slowCheckAfter: slowLane
-          ? Duration(seconds: style.proxySpeedTestSlowCheck.clamp(1, 60))
-          : Duration.zero,
-      slowThresholdBytesPerSecond:
-          style.proxySpeedTestSlowThreshold.clamp(1, 1000) * 1024.0 * 1024,
-      onSlow: slowLane ? onSlow : null,
       onProgress: (liveSpeed) {
         if (!isCancelled()) {
           speedTestCoordinator.updateProgress(name, liveSpeed);
@@ -790,16 +781,13 @@ Future<void> _runSpeedTestBatch(String groupName, List<String> names) async {
       items: names,
       token: token,
       isCancelled: isCancelled,
-      fastConcurrency: style.proxySpeedTestFastLane.clamp(1, 32),
-      slowConcurrency: style.proxySpeedTestSlowLane.clamp(1, 64),
-      task: (name, _, onSlow) => _measureAndRecordProxySpeed(
+      concurrency: style.proxySpeedTestConcurrency.clamp(1, 32),
+      task: (name, _) => _measureAndRecordProxySpeed(
         name: name,
         token: token,
         port: port,
         style: style,
         isCancelled: isCancelled,
-        slowLane: true,
-        onSlow: onSlow,
       ),
     );
   });

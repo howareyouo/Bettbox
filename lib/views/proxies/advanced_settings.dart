@@ -28,10 +28,7 @@ class ProxiesAdvancedSettings extends ConsumerWidget
             items: const [
               _ProxySpeedUrlItem(),
               _ProxySpeedDurationItem(),
-              _ProxySpeedFastLaneItem(),
-              _ProxySpeedSlowLaneItem(),
-              _ProxySpeedSlowCheckItem(),
-              _ProxySpeedSlowThresholdItem(),
+              _ProxySpeedConcurrencyItem(),
               _ProxySpeedMaxSizeItem(),
             ],
           ),
@@ -323,133 +320,32 @@ class _ProxySpeedDurationItem extends ConsumerWidget {
   }
 }
 
-class _ProxySpeedFastLaneItem extends ConsumerWidget {
-  const _ProxySpeedFastLaneItem();
+class _ProxySpeedConcurrencyItem extends ConsumerWidget {
+  const _ProxySpeedConcurrencyItem();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(
       proxiesStyleSettingProvider.select(
-        (state) => state.proxySpeedTestFastLane,
+        (state) => state.proxySpeedTestConcurrency,
       ),
     );
     return _GroupTestItem(
       icon: Icons.bolt,
-      title: appLocalizations.speedTestFastLane,
-      subtitle: appLocalizations.speedTestFastLaneDesc,
+      title: appLocalizations.concurrencyLimit,
+      subtitle: appLocalizations.speedTestConcurrencyDesc,
       value: value,
       presets: const [1, 2, 3, 4],
       min: 1,
       max: 16,
-      suffixText: appLocalizations.speedTestFastLane,
+      suffixText: appLocalizations.concurrencyLimit,
       textBuilder: (value) => '$value',
       onChanged: (value) {
         ref
             .read(proxiesStyleSettingProvider.notifier)
             .updateState(
               (state) => state.copyWith(
-                proxySpeedTestFastLane: value ?? proxySpeedFastConcurrency,
-              ),
-            );
-      },
-    );
-  }
-}
-
-class _ProxySpeedSlowLaneItem extends ConsumerWidget {
-  const _ProxySpeedSlowLaneItem();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final value = ref.watch(
-      proxiesStyleSettingProvider.select(
-        (state) => state.proxySpeedTestSlowLane,
-      ),
-    );
-    return _GroupTestItem(
-      icon: Icons.slow_motion_video,
-      title: appLocalizations.speedTestSlowLane,
-      subtitle: appLocalizations.speedTestSlowLaneDesc,
-      value: value,
-      presets: const [4, 8, 12, 16],
-      min: 1,
-      max: 32,
-      suffixText: appLocalizations.speedTestSlowLane,
-      textBuilder: (value) => '$value',
-      onChanged: (value) {
-        ref
-            .read(proxiesStyleSettingProvider.notifier)
-            .updateState(
-              (state) => state.copyWith(
-                proxySpeedTestSlowLane: value ?? proxySpeedSlowConcurrency,
-              ),
-            );
-      },
-    );
-  }
-}
-
-class _ProxySpeedSlowCheckItem extends ConsumerWidget {
-  const _ProxySpeedSlowCheckItem();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final value = ref.watch(
-      proxiesStyleSettingProvider.select(
-        (state) => state.proxySpeedTestSlowCheck,
-      ),
-    );
-    return _GroupTestItem(
-      icon: Icons.hourglass_bottom,
-      title: appLocalizations.speedTestSlowCheck,
-      subtitle: appLocalizations.speedTestSlowCheckDesc,
-      value: value,
-      presets: const [1, 2, 3, 5],
-      min: 1,
-      max: 60,
-      suffixText: appLocalizations.seconds,
-      textBuilder: (value) => '${value}s',
-      onChanged: (value) {
-        ref
-            .read(proxiesStyleSettingProvider.notifier)
-            .updateState(
-              (state) => state.copyWith(
-                proxySpeedTestSlowCheck:
-                    value ?? defaultProxySpeedTestSlowCheckAfterSeconds,
-              ),
-            );
-      },
-    );
-  }
-}
-
-class _ProxySpeedSlowThresholdItem extends ConsumerWidget {
-  const _ProxySpeedSlowThresholdItem();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final value = ref.watch(
-      proxiesStyleSettingProvider.select(
-        (state) => state.proxySpeedTestSlowThreshold,
-      ),
-    );
-    return _GroupTestItem(
-      icon: Icons.speed,
-      title: appLocalizations.speedTestSlowThreshold,
-      subtitle: appLocalizations.speedTestSlowThresholdDesc,
-      value: value,
-      presets: const [1, 2, 5, 10],
-      min: 1,
-      max: 1000,
-      suffixText: 'MB/s',
-      textBuilder: (value) => '${value}MB/s',
-      onChanged: (value) {
-        ref
-            .read(proxiesStyleSettingProvider.notifier)
-            .updateState(
-              (state) => state.copyWith(
-                proxySpeedTestSlowThreshold:
-                    value ?? defaultProxySpeedTestSlowThresholdMBps,
+                proxySpeedTestConcurrency: value ?? proxySpeedDefaultConcurrency,
               ),
             );
       },

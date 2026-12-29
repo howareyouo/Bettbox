@@ -9,79 +9,29 @@ const defaultProxySpeedTestTimeout = Duration(
 const defaultProxySpeedTestMaxSizeMB = 50;
 const defaultProxySpeedTestMaxBytes =
     defaultProxySpeedTestMaxSizeMB * 1024 * 1024;
-const defaultProxySpeedTestSlowCheckAfterSeconds = 3;
-const defaultProxySpeedTestSlowThresholdMBps = 1;
-const proxySpeedFastConcurrency = 3;
-const proxySpeedSlowConcurrency = 8;
-const proxySpeedSlowCheckAfter = Duration(
-  seconds: defaultProxySpeedTestSlowCheckAfterSeconds,
-);
-const double proxySpeedSlowThresholdBytesPerSecond =
-    defaultProxySpeedTestSlowThresholdMBps * 1024 * 1024;
+const proxySpeedDefaultConcurrency = 3;
 
 Future<void> runSpeedTestQueue<T>({
   required List<T> items,
   required SpeedTestCancelToken token,
   required bool Function() isCancelled,
-  required Future<void> Function(
-    T item,
-    SpeedTestCancelToken token,
-    void Function() onSlow,
-  )
-  task,
-  int fastConcurrency = proxySpeedFastConcurrency,
-  int slowConcurrency = proxySpeedSlowConcurrency,
+  required Future<void> Function(T item, SpeedTestCancelToken token) task,
+  int concurrency = proxySpeedDefaultConcurrency,
 }) async {
   if (items.isEmpty || isCancelled() || token.isCancelled) return;
   final queue = List<T>.of(items);
-  var activeFast = 0;
-  var activeSlow = 0;
-  final running = <Future<void>>{};
+  final workerCount = concurrency.clamp(1, queue.length);
 
-  void Function() schedule = () {};
-
-  Future<void> runOne(T item) async {
-    var inFastLane = true;
-    activeFast++;
-    void onSlow() {
-      if (!inFastLane) return;
-      inFastLane = false;
-      activeFast--;
-      activeSlow++;
-      schedule();
-    }
-
-    try {
-      if (!isCancelled() && !token.isCancelled) {
-        await task(item, token, onSlow);
-      }
-    } catch (_) {
-    } finally {
-      if (inFastLane) {
-        activeFast--;
-      } else {
-        activeSlow--;
-      }
-      schedule();
-    }
-  }
-
-  schedule = () {
-    if (isCancelled() || token.isCancelled) return;
-    while (queue.isNotEmpty &&
-        activeFast < fastConcurrency &&
-        activeSlow < slowConcurrency) {
+  Future<void> worker() async {
+    while (queue.isNotEmpty && !isCancelled() && !token.isCancelled) {
       final item = queue.removeAt(0);
-      late final Future<void> f;
-      f = runOne(item).whenComplete(() => running.remove(f));
-      running.add(f);
+      try {
+        await task(item, token);
+      } catch (_) {}
     }
-  };
-
-  schedule();
-  while (running.isNotEmpty) {
-    await Future.any(List<Future<void>>.of(running));
   }
+
+  await Future.wait(List.generate(workerCount, (_) => worker()));
 }
 
 class SpeedTestCancelToken {
@@ -109,32 +59,14 @@ class SpeedTestCancelToken {
   void _detach(HttpClient client) => _clients.remove(client);
 }
 
-double _windowSpeed(List<(int, int)> samples, int nowMs, int currentBytes) {
-  const windowMs = 1000;
-  while (samples.length > 1 && nowMs - samples[1].$1 >= windowMs) {
-    samples.removeAt(0);
-  }
-  if (samples.isEmpty || nowMs - samples.first.$1 < 300) return 0;
-  final spanMs = nowMs - samples.first.$1;
-  if (spanMs <= 0) return 0;
-  final rate = (currentBytes - samples.first.$2) * 1000 / spanMs;
-  return rate > 0 ? rate : 0;
-}
-
-double averageSpeedWithoutStartup(
+double endingWindowSpeed(
   List<(int, int)> allSamples, {
   required int totalMs,
   required int totalBytes,
-  int startupMs = 2000,
-  int minMeasureMs = 1500,
+  int windowMs = 1000,
 }) {
   if (totalMs <= 0 || totalBytes <= 0) return 0;
-  final proportional = (totalMs * 0.25).round();
-  var startMs = proportional < startupMs ? proportional : startupMs;
-  final maxWarmupMs = totalMs - minMeasureMs;
-  if (startMs > maxWarmupMs) startMs = maxWarmupMs;
-  if (startMs < 0) startMs = 0;
-  if (startMs >= totalMs) startMs = 0;
+  final startMs = totalMs > windowMs ? totalMs - windowMs : 0;
 
   double bytesAtStart = 0;
   if (startMs > 0 && allSamples.isNotEmpty) {
@@ -174,9 +106,6 @@ Future<double> measureDownloadSpeed({
   Duration timeout = defaultProxySpeedTestTimeout,
   int maxBytes = defaultProxySpeedTestMaxBytes,
   SpeedTestCancelToken? cancelToken,
-  Duration slowCheckAfter = Duration.zero,
-  double slowThresholdBytesPerSecond = proxySpeedSlowThresholdBytesPerSecond,
-  void Function()? onSlow,
   void Function(double bytesPerSecond)? onProgress,
 }) async {
   if (cancelToken?.isCancelled == true) {
@@ -189,21 +118,10 @@ Future<double> measureDownloadSpeed({
   final stopwatch = Stopwatch()..start();
   Timer? deadlineTimer;
   Timer? progressTimer;
-  Timer? slowTimer;
   final samples = <(int, int)>[];
-  final windowSamples = <(int, int)>[];
   var bytes = 0;
   var finished = false;
   var firstByteUs = -1;
-
-  if (slowCheckAfter > Duration.zero && onSlow != null) {
-    slowTimer = Timer(slowCheckAfter, () {
-      if (finished || cancelToken?.isCancelled == true) return;
-      final elapsedMs = stopwatch.elapsedMilliseconds;
-      final averageBps = elapsedMs > 0 ? bytes * 1000.0 / elapsedMs : 0.0;
-      if (averageBps < slowThresholdBytesPerSecond) onSlow();
-    });
-  }
 
   int transferMs() {
     if (firstByteUs < 0) return 0;
@@ -219,7 +137,7 @@ Future<double> measureDownloadSpeed({
   double currentSpeed() {
     final elapsedUs = transferMs();
     if (elapsedUs <= 0) return 0;
-    return averageSpeedWithoutStartup(
+    return endingWindowSpeed(
       List<(int, int)>.of(samples),
       totalMs: (elapsedUs / 1000).ceil().clamp(1, 1 << 31),
       totalBytes: bytes,
@@ -266,10 +184,10 @@ Future<double> measureDownloadSpeed({
       if (bytes == 0 || firstByteUs < 0 || cancelToken?.isCancelled == true) {
         return;
       }
-      final window = _windowSpeed(
-        windowSamples,
-        nowTransferMs(),
-        bytes,
+      final window = endingWindowSpeed(
+        samples,
+        totalMs: nowTransferMs(),
+        totalBytes: bytes,
       );
       if (window > 0) {
         onProgress?.call(window);
@@ -285,12 +203,9 @@ Future<double> measureDownloadSpeed({
         if (firstByteUs < 0) {
           firstByteUs = stopwatch.elapsedMicroseconds;
           samples.add((0, 0));
-          windowSamples.add((0, 0));
         }
         bytes += chunk.length;
-        final nowMs = nowTransferMs();
-        samples.add((nowMs, bytes));
-        windowSamples.add((nowMs, bytes));
+        samples.add((nowTransferMs(), bytes));
         if (bytes >= maxBytes) {
           finished = true;
           client.close(force: true);
@@ -330,7 +245,6 @@ Future<double> measureDownloadSpeed({
     finished = true;
     deadlineTimer?.cancel();
     progressTimer?.cancel();
-    slowTimer?.cancel();
     cancelToken?._detach(client);
     client.close(force: true);
   }

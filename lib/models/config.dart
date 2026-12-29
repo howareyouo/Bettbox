@@ -446,12 +446,7 @@ abstract class ProxiesStyle with _$ProxiesStyle {
     int concurrencyLimit,
     @Default(defaultProxySpeedTestUrl) String proxySpeedTestUrl,
     @Default(defaultProxySpeedTestDurationSeconds) int proxySpeedTestDuration,
-    @Default(proxySpeedFastConcurrency) int proxySpeedTestFastLane,
-    @Default(proxySpeedSlowConcurrency) int proxySpeedTestSlowLane,
-    @Default(defaultProxySpeedTestSlowCheckAfterSeconds)
-    int proxySpeedTestSlowCheck,
-    @Default(defaultProxySpeedTestSlowThresholdMBps)
-    int proxySpeedTestSlowThreshold,
+    @Default(proxySpeedDefaultConcurrency) int proxySpeedTestConcurrency,
     @Default(defaultProxySpeedTestMaxSizeMB) int proxySpeedTestMaxSize,
     @Default(false) bool autoStickyHeader,
     @Default(false) bool showHiddenItems,

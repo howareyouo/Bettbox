@@ -94,47 +94,46 @@ void main() {
     );
   });
 
-  group('averageSpeedWithoutStartup', () {
-    test('excludes slow startup phase and interpolates boundary bytes', () {
+  group('endingWindowSpeed', () {
+    test('uses last 1s of transfer and interpolates start boundary bytes', () {
       final samples = <(int, int)>[
-        (500, 512 * 1024),
-        (1000, 1024 * 1024),
-        (2000, 11 * 1024 * 1024),
-        (3000, 21 * 1024 * 1024),
-        (4000, 31 * 1024 * 1024),
+        (0, 0),
+        (500, 5 * 1024 * 1024),
+        (1000, 10 * 1024 * 1024),
+        (2000, 20 * 1024 * 1024),
+        (3000, 40 * 1024 * 1024),
+        (4000, 60 * 1024 * 1024),
       ];
-      final avg = averageSpeedWithoutStartup(
+      final rate = endingWindowSpeed(
         samples,
         totalMs: 4000,
-        totalBytes: 31 * 1024 * 1024,
+        totalBytes: 60 * 1024 * 1024,
       );
-      expect(avg, closeTo(10 * 1024 * 1024, 1024));
+      expect(rate, closeTo(20 * 1024 * 1024, 64 * 1024));
     });
 
-    test('skips proportional 1s warmup on 4s test capped by max startup', () {
+    test('interpolates boundary between two samples', () {
       final samples = <(int, int)>[
-        (500, 512 * 1024),
-        (1000, 1024 * 1024),
-        (2000, 21 * 1024 * 1024),
-        (3000, 41 * 1024 * 1024),
-        (4000, 61 * 1024 * 1024),
+        (0, 0),
+        (800, 8 * 1024 * 1024),
+        (1600, 24 * 1024 * 1024),
       ];
-      final avg = averageSpeedWithoutStartup(
+      final rate = endingWindowSpeed(
         samples,
-        totalMs: 4000,
-        totalBytes: 61 * 1024 * 1024,
+        totalMs: 1600,
+        totalBytes: 24 * 1024 * 1024,
       );
-      expect(avg, closeTo(20 * 1024 * 1024, 64 * 1024));
+      expect(rate, closeTo(18 * 1024 * 1024, 64 * 1024));
     });
 
-    test('falls back to bounded startup exclusion on short tests', () {
+    test('uses whole transfer when shorter than 1s window', () {
       final samples = <(int, int)>[(250, 256 * 1024), (500, 512 * 1024)];
-      final avg = averageSpeedWithoutStartup(
+      final rate = endingWindowSpeed(
         samples,
         totalMs: 500,
         totalBytes: 512 * 1024,
       );
-      expect(avg, greaterThan(0));
+      expect(rate, closeTo(1024 * 1024, 64 * 1024));
     });
   });
 
@@ -162,7 +161,7 @@ void main() {
     expect(speed, greaterThan(6 * 1024 * 1024));
   });
 
-  test('result uses post-startup average rather than last window', () async {
+  test('result reflects last window speed rather than startup average', () async {
     final uri = await serveChunks((res) async {
       res.contentLength = -1;
       final chunk = List<int>.filled(128 * 1024, 1);
@@ -188,103 +187,78 @@ void main() {
     expect(speed, greaterThan(3 * 1024 * 1024));
   });
 
-  test(
-    'slow nodes yield fast lane without exceeding max concurrency',
-    () async {
-      final started = <int>[];
-      final slowIndices = {0, 1, 2, 3};
-      var maxConcurrent = 0;
-      var currentConcurrent = 0;
+  test('queue never exceeds fixed concurrency and runs all items', () async {
+    final started = <int>[];
+    var maxConcurrent = 0;
+    var currentConcurrent = 0;
 
-      await runSpeedTestQueue<int>(
-        items: List<int>.generate(20, (i) => i),
-        token: SpeedTestCancelToken(),
-        isCancelled: () => false,
-        fastConcurrency: 3,
-        slowConcurrency: 8,
-        task: (item, token, onSlow) async {
-          started.add(item);
-          currentConcurrent++;
-          if (currentConcurrent > maxConcurrent) {
-            maxConcurrent = currentConcurrent;
-          }
-          try {
-            if (slowIndices.contains(item)) {
-              await Future<void>.delayed(const Duration(milliseconds: 30));
-              onSlow();
-              await Future<void>.delayed(const Duration(milliseconds: 200));
-            } else {
-              await Future<void>.delayed(const Duration(milliseconds: 60));
-            }
-          } finally {
-            currentConcurrent--;
-          }
-        },
-      );
-
-      expect(started, hasLength(20));
-      expect(started.sublist(0, 3), [0, 1, 2]);
-      expect(started.indexOf(3), lessThan(200));
-      expect(maxConcurrent, greaterThan(3));
-      expect(maxConcurrent, lessThanOrEqualTo(11));
-    },
-  );
-
-  test(
-    'queue stops scheduling when cancelled and respects maxConcurrency',
-    () async {
-      final token = SpeedTestCancelToken();
-      var startedCount = 0;
-      var currentConcurrent = 0;
-      var maxConcurrent = 0;
-
-      await runSpeedTestQueue<int>(
-        items: List<int>.generate(50, (i) => i),
-        token: token,
-        isCancelled: () => false,
-        fastConcurrency: 3,
-        slowConcurrency: 8,
-        task: (item, token, onSlow) async {
-          startedCount++;
-          currentConcurrent++;
-          if (currentConcurrent > maxConcurrent) {
-            maxConcurrent = currentConcurrent;
-          }
-          onSlow();
-          try {
-            await Future<void>.delayed(const Duration(milliseconds: 20));
-          } finally {
-            currentConcurrent--;
-          }
-        },
-      );
-
-      expect(startedCount, 50);
-      expect(maxConcurrent, lessThanOrEqualTo(8));
-    },
-  );
-
-  test('measureDownloadSpeed reports slow node after check window', () async {
-    final uri = await serveChunks((res) async {
-      res.contentLength = -1;
-      res.add(List<int>.filled(32 * 1024, 1));
-      await res.flush();
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-      try {
-        res.add(List<int>.filled(32 * 1024, 1));
-        await res.flush();
-      } catch (_) {}
-    });
-
-    var slowCalled = false;
-    final speed = await measureDownloadSpeed(
-      url: uri.toString(),
-      timeout: const Duration(milliseconds: 800),
-      slowCheckAfter: const Duration(milliseconds: 400),
-      slowThresholdBytesPerSecond: 1024 * 1024,
-      onSlow: () => slowCalled = true,
+    await runSpeedTestQueue<int>(
+      items: List<int>.generate(20, (i) => i),
+      token: SpeedTestCancelToken(),
+      isCancelled: () => false,
+      concurrency: 3,
+      task: (item, token) async {
+        started.add(item);
+        currentConcurrent++;
+        if (currentConcurrent > maxConcurrent) {
+          maxConcurrent = currentConcurrent;
+        }
+        try {
+          await Future<void>.delayed(
+            Duration(milliseconds: item.isEven ? 40 : 15),
+          );
+        } finally {
+          currentConcurrent--;
+        }
+      },
     );
-    expect(slowCalled, isTrue);
-    expect(speed, greaterThan(0));
+
+    expect(started, hasLength(20));
+    expect(started.sublist(0, 3), [0, 1, 2]);
+    expect(maxConcurrent, 3);
+  });
+
+  test('queue runs serially when concurrency is 1', () async {
+    var currentConcurrent = 0;
+    var maxConcurrent = 0;
+
+    await runSpeedTestQueue<int>(
+      items: List<int>.generate(10, (i) => i),
+      token: SpeedTestCancelToken(),
+      isCancelled: () => false,
+      concurrency: 1,
+      task: (item, token) async {
+        currentConcurrent++;
+        if (currentConcurrent > maxConcurrent) {
+          maxConcurrent = currentConcurrent;
+        }
+        try {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        } finally {
+          currentConcurrent--;
+        }
+      },
+    );
+
+    expect(maxConcurrent, 1);
+  });
+
+  test('queue stops scheduling when cancelled', () async {
+    final token = SpeedTestCancelToken();
+    var startedCount = 0;
+
+    await runSpeedTestQueue<int>(
+      items: List<int>.generate(50, (i) => i),
+      token: token,
+      isCancelled: () => token.isCancelled,
+      concurrency: 3,
+      task: (item, token) async {
+        startedCount++;
+        if (startedCount == 6) token.cancel();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      },
+    );
+
+    expect(startedCount, lessThan(50));
   });
 }
