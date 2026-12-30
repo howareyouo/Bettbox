@@ -690,6 +690,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "關閉並刪除記錄？",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage("取消全域啟用"),
     "disableQuic": MessageLookupByLibrary.simpleMessage("禁用 QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("繞過直連"),
     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
@@ -824,6 +825,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "必要時上傳應用崩潰日誌",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("全域啟用"),
     "enableOverride": MessageLookupByLibrary.simpleMessage("啟用覆寫"),
     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("網速顯示"),
     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
@@ -2178,12 +2180,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "sourceIp": MessageLookupByLibrary.simpleMessage("來源 IP"),
     "specialProxy": MessageLookupByLibrary.simpleMessage("特殊代理"),
     "specialRules": MessageLookupByLibrary.simpleMessage("特殊規則"),
+    "speed": MessageLookupByLibrary.simpleMessage("速度"),
     "speedTest": MessageLookupByLibrary.simpleMessage("網速測試"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("重新測速"),
     "speedTestAverage": MessageLookupByLibrary.simpleMessage("均值"),
     "speedTestChangeOutbound": MessageLookupByLibrary.simpleMessage("更換出站"),
     "speedTestClearHistoryTip": MessageLookupByLibrary.simpleMessage(
       "確定清空全部測速記錄？",
+    ),
+    "speedTestConcurrencyDesc": MessageLookupByLibrary.simpleMessage(
+      "同時測速的節點數（1 為逐個測試）",
     ),
     "speedTestConnecting": MessageLookupByLibrary.simpleMessage("連線中"),
     "speedTestConnections": MessageLookupByLibrary.simpleMessage("連線方式"),
@@ -2193,7 +2199,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "測速伺服器由網路上公開的第三方提供，特別感謝 Apple、Cloudflare 以及 Speedtest by Ookla。",
     ),
     "speedTestDataUsed": MessageLookupByLibrary.simpleMessage("已用流量"),
+    "speedTestDownloadUrl": MessageLookupByLibrary.simpleMessage("下載網址"),
+    "speedTestDownloadUrlDesc": MessageLookupByLibrary.simpleMessage(
+      "測速時下載的檔案網址",
+    ),
     "speedTestDuration": MessageLookupByLibrary.simpleMessage("測試時長"),
+    "speedTestDurationDesc": MessageLookupByLibrary.simpleMessage(
+      "單一節點測速的最長時間",
+    ),
     "speedTestErrorBlocked": MessageLookupByLibrary.simpleMessage("測速服務不可用"),
     "speedTestErrorBlockedDesc": m105,
     "speedTestErrorNetworkDesc": MessageLookupByLibrary.simpleMessage(
@@ -2217,6 +2230,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestJitter": MessageLookupByLibrary.simpleMessage("抖動"),
     "speedTestLoadedLatency": MessageLookupByLibrary.simpleMessage("負載延遲"),
     "speedTestManual": MessageLookupByLibrary.simpleMessage("手動指定"),
+    "speedTestMaxSize": MessageLookupByLibrary.simpleMessage("單節點最大下載量"),
+    "speedTestMaxSizeDesc": MessageLookupByLibrary.simpleMessage(
+      "單個節點測速達到此大小後停止",
+    ),
     "speedTestMobileDataTip": MessageLookupByLibrary.simpleMessage(
       "目前正在使用行動數據，一次測速可能消耗數百 MB 流量，是否繼續？",
     ),
@@ -2244,6 +2261,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestSingleThread": MessageLookupByLibrary.simpleMessage("單執行緒"),
     "speedTestStart": MessageLookupByLibrary.simpleMessage("開始測速"),
     "speedTestStreams": m107,
+    "speedTestStreamsPerNode": MessageLookupByLibrary.simpleMessage("每節點流數"),
+    "speedTestStreamsPerNodeDesc": MessageLookupByLibrary.simpleMessage(
+      "每個節點測速使用的並發連線數",
+    ),
     "speedTestSwitchProvider": m108,
     "speedTestUseSystemDns": MessageLookupByLibrary.simpleMessage(
       "使用系統 DNS 解析",
@@ -2251,6 +2272,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
       "開啟後，強制使用系統 DNS 來解析選中的測速伺服器，當需要特殊直連測試時，這會比較有用",
     ),
+    "speedTesting": MessageLookupByLibrary.simpleMessage("測速中"),
     "spikeRate": MessageLookupByLibrary.simpleMessage("高延遲佔比"),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("圓盤翻轉"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("流光旋繞"),

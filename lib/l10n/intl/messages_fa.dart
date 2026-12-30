@@ -877,6 +877,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "خاموش شود و سوابق حذف شوند؟",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage(
+      "غیرفعال‌سازی سراسری",
+    ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("غیرفعال‌سازی QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
       "عبور ترافیک مستقیم",
@@ -1049,6 +1052,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "ارسال گزارش خرابی در صورت لزوم",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("فعال‌سازی سراسری"),
     "enableOverride": MessageLookupByLibrary.simpleMessage("فعالسازی اورراید"),
     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("نمایش سرعت شبکه"),
     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
@@ -2871,6 +2875,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "sourceIp": MessageLookupByLibrary.simpleMessage("IP مبدا"),
     "specialProxy": MessageLookupByLibrary.simpleMessage("پروکسی ویژه"),
     "specialRules": MessageLookupByLibrary.simpleMessage("قوانین ویژه"),
+    "speed": MessageLookupByLibrary.simpleMessage("سرعت"),
     "speedTest": MessageLookupByLibrary.simpleMessage("تست سرعت"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("تست مجدد"),
     "speedTestAverage": MessageLookupByLibrary.simpleMessage("میانگین"),
@@ -2879,6 +2884,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "speedTestClearHistoryTip": MessageLookupByLibrary.simpleMessage(
       "همه تاریخچه تست پاک شود؟",
+    ),
+    "speedTestConcurrencyDesc": MessageLookupByLibrary.simpleMessage(
+      "تعداد همزمان (۱ یعنی یکی‌یکی)",
     ),
     "speedTestConnecting": MessageLookupByLibrary.simpleMessage("در حال اتصال"),
     "speedTestConnections": MessageLookupByLibrary.simpleMessage("اتصالات"),
@@ -2890,7 +2898,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "سرورهای تست سرعت توسط اشخاص ثالث عمومی ارائه می‌شوند. سپاس ویژه از Apple، Cloudflare و Speedtest by Ookla.",
     ),
     "speedTestDataUsed": MessageLookupByLibrary.simpleMessage("داده مصرفی"),
+    "speedTestDownloadUrl": MessageLookupByLibrary.simpleMessage("آدرس دانلود"),
+    "speedTestDownloadUrlDesc": MessageLookupByLibrary.simpleMessage(
+      "آدرس فایل برای تست سرعت دانلود",
+    ),
     "speedTestDuration": MessageLookupByLibrary.simpleMessage("مدت تست"),
+    "speedTestDurationDesc": MessageLookupByLibrary.simpleMessage(
+      "حداکثر مدت تست هر گره",
+    ),
     "speedTestErrorBlocked": MessageLookupByLibrary.simpleMessage(
       "تست سرعت در دسترس نیست",
     ),
@@ -2924,6 +2939,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "تأخیر تحت بار",
     ),
     "speedTestManual": MessageLookupByLibrary.simpleMessage("دستی"),
+    "speedTestMaxSize": MessageLookupByLibrary.simpleMessage(
+      "حداکثر حجم دانلود",
+    ),
+    "speedTestMaxSizeDesc": MessageLookupByLibrary.simpleMessage(
+      "پس از دانلود این حجم تست متوقف می‌شود",
+    ),
     "speedTestMobileDataTip": MessageLookupByLibrary.simpleMessage(
       "در حال استفاده از داده همراه هستید. هر تست ممکن است صدها مگابایت مصرف کند. ادامه می‌دهید؟",
     ),
@@ -2953,6 +2974,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestSingleThread": MessageLookupByLibrary.simpleMessage("تک‌رشته"),
     "speedTestStart": MessageLookupByLibrary.simpleMessage("شروع تست"),
     "speedTestStreams": m107,
+    "speedTestStreamsPerNode": MessageLookupByLibrary.simpleMessage(
+      "جریان به ازای هر گره",
+    ),
+    "speedTestStreamsPerNodeDesc": MessageLookupByLibrary.simpleMessage(
+      "اتصال‌های موازی برای تست هر گره",
+    ),
     "speedTestSwitchProvider": m108,
     "speedTestUseSystemDns": MessageLookupByLibrary.simpleMessage(
       "تفکیک با DNS سیستم",
@@ -2960,6 +2987,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
       "با فعال‌سازی، سرور تست سرعت انتخاب‌شده همیشه با DNS سیستم تفکیک می‌شود که برای تست‌های ویژهٔ اتصال مستقیم مفید است",
     ),
+    "speedTesting": MessageLookupByLibrary.simpleMessage("در حال تست سرعت"),
     "spikeRate": MessageLookupByLibrary.simpleMessage("تأخیر بالا"),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("دایره چرخان"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("خطوط چرخان"),

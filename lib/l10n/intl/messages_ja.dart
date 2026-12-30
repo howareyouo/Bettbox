@@ -749,6 +749,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "オフにして記録を削除しますか？",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage("グローバルで無効化"),
     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC無効化"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("直通をバイパス"),
     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
@@ -897,6 +898,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "必要に応じてクラッシュログを送信",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("グローバルで有効化"),
     "enableOverride": MessageLookupByLibrary.simpleMessage("オーバーライド有効化"),
     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("速度表示"),
     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
@@ -2415,6 +2417,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "sourceIp": MessageLookupByLibrary.simpleMessage("送信元IP"),
     "specialProxy": MessageLookupByLibrary.simpleMessage("特殊プロキシ"),
     "specialRules": MessageLookupByLibrary.simpleMessage("特殊ルール"),
+    "speed": MessageLookupByLibrary.simpleMessage("速度"),
     "speedTest": MessageLookupByLibrary.simpleMessage("速度テスト"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("再測定"),
     "speedTestAverage": MessageLookupByLibrary.simpleMessage("平均"),
@@ -2424,6 +2427,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestClearHistoryTip": MessageLookupByLibrary.simpleMessage(
       "すべての測定履歴を削除しますか？",
     ),
+    "speedTestConcurrencyDesc": MessageLookupByLibrary.simpleMessage(
+      "同時テスト数（1で1つずつテスト）",
+    ),
     "speedTestConnecting": MessageLookupByLibrary.simpleMessage("接続中"),
     "speedTestConnections": MessageLookupByLibrary.simpleMessage("接続方式"),
     "speedTestConnectionsDesc": m104,
@@ -2432,7 +2438,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "速度テストサーバーは公開されている第三者によって提供されています。Apple、Cloudflare、Speedtest by Ookla に感謝します。",
     ),
     "speedTestDataUsed": MessageLookupByLibrary.simpleMessage("使用データ量"),
+    "speedTestDownloadUrl": MessageLookupByLibrary.simpleMessage("ダウンロードURL"),
+    "speedTestDownloadUrlDesc": MessageLookupByLibrary.simpleMessage(
+      "速度テストに使用するファイルのURL",
+    ),
     "speedTestDuration": MessageLookupByLibrary.simpleMessage("測定時間"),
+    "speedTestDurationDesc": MessageLookupByLibrary.simpleMessage(
+      "ノードごとのテストの最大時間",
+    ),
     "speedTestErrorBlocked": MessageLookupByLibrary.simpleMessage(
       "速度テストを利用できません",
     ),
@@ -2462,6 +2475,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestJitter": MessageLookupByLibrary.simpleMessage("ジッター"),
     "speedTestLoadedLatency": MessageLookupByLibrary.simpleMessage("負荷時遅延"),
     "speedTestManual": MessageLookupByLibrary.simpleMessage("手動指定"),
+    "speedTestMaxSize": MessageLookupByLibrary.simpleMessage("ノードごとの最大ダウンロード量"),
+    "speedTestMaxSizeDesc": MessageLookupByLibrary.simpleMessage(
+      "このサイズに達したらテストを終了",
+    ),
     "speedTestMobileDataTip": MessageLookupByLibrary.simpleMessage(
       "モバイルデータ通信中です。1 回の測定で数百 MB を消費する場合があります。続行しますか？",
     ),
@@ -2489,6 +2506,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestSingleThread": MessageLookupByLibrary.simpleMessage("シングル"),
     "speedTestStart": MessageLookupByLibrary.simpleMessage("測定開始"),
     "speedTestStreams": m107,
+    "speedTestStreamsPerNode": MessageLookupByLibrary.simpleMessage(
+      "ノードごとのストリーム数",
+    ),
+    "speedTestStreamsPerNodeDesc": MessageLookupByLibrary.simpleMessage(
+      "各ノードのテストに使用する並行接続数",
+    ),
     "speedTestSwitchProvider": m108,
     "speedTestUseSystemDns": MessageLookupByLibrary.simpleMessage(
       "システム DNS で解決",
@@ -2496,6 +2519,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
       "有効にすると、選択した速度テストサーバーを常にシステム DNS で解決します。特殊な直接接続テストが必要な場合に役立ちます",
     ),
+    "speedTesting": MessageLookupByLibrary.simpleMessage("速度測定中"),
     "spikeRate": MessageLookupByLibrary.simpleMessage("高遅延率"),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("スピンサークル"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("スピンライン"),

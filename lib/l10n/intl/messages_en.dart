@@ -882,6 +882,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "Turn off and delete records?",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage("Disable Globally"),
     "disableQuic": MessageLookupByLibrary.simpleMessage("Disable QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
       "Bypass Direct",
@@ -1056,6 +1057,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "Upload crash logs when needed",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("Enable Globally"),
     "enableOverride": MessageLookupByLibrary.simpleMessage("Enable Override"),
     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("Tray Speed"),
     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
@@ -2838,6 +2840,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "sourceIp": MessageLookupByLibrary.simpleMessage("Source IP"),
     "specialProxy": MessageLookupByLibrary.simpleMessage("Special Proxy"),
     "specialRules": MessageLookupByLibrary.simpleMessage("Special Rules"),
+    "speed": MessageLookupByLibrary.simpleMessage("Speed"),
     "speedTest": MessageLookupByLibrary.simpleMessage("Speed Test"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("Test Again"),
     "speedTestAverage": MessageLookupByLibrary.simpleMessage("Avg"),
@@ -2846,6 +2849,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "speedTestClearHistoryTip": MessageLookupByLibrary.simpleMessage(
       "Clear all speed test history?",
+    ),
+    "speedTestConcurrencyDesc": MessageLookupByLibrary.simpleMessage(
+      "Nodes tested at once (1 = one by one)",
     ),
     "speedTestConnecting": MessageLookupByLibrary.simpleMessage("Connecting"),
     "speedTestConnections": MessageLookupByLibrary.simpleMessage("Connections"),
@@ -2857,7 +2863,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Speed test servers are provided by public third parties. Special thanks to Apple, Cloudflare and Speedtest by Ookla.",
     ),
     "speedTestDataUsed": MessageLookupByLibrary.simpleMessage("Data Used"),
+    "speedTestDownloadUrl": MessageLookupByLibrary.simpleMessage(
+      "Download URL",
+    ),
+    "speedTestDownloadUrlDesc": MessageLookupByLibrary.simpleMessage(
+      "File URL used for download speed testing",
+    ),
     "speedTestDuration": MessageLookupByLibrary.simpleMessage("Test Duration"),
+    "speedTestDurationDesc": MessageLookupByLibrary.simpleMessage(
+      "Maximum duration for each node speed test",
+    ),
     "speedTestErrorBlocked": MessageLookupByLibrary.simpleMessage(
       "Speed test unavailable",
     ),
@@ -2893,6 +2908,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Loaded Latency",
     ),
     "speedTestManual": MessageLookupByLibrary.simpleMessage("Manual"),
+    "speedTestMaxSize": MessageLookupByLibrary.simpleMessage(
+      "Max download size",
+    ),
+    "speedTestMaxSizeDesc": MessageLookupByLibrary.simpleMessage(
+      "Stop testing a node after downloading this much",
+    ),
     "speedTestMobileDataTip": MessageLookupByLibrary.simpleMessage(
       "You are on mobile data. One test may use hundreds of MB. Continue?",
     ),
@@ -2928,6 +2949,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestSingleThread": MessageLookupByLibrary.simpleMessage("Single"),
     "speedTestStart": MessageLookupByLibrary.simpleMessage("Start Test"),
     "speedTestStreams": m107,
+    "speedTestStreamsPerNode": MessageLookupByLibrary.simpleMessage(
+      "Streams per node",
+    ),
+    "speedTestStreamsPerNodeDesc": MessageLookupByLibrary.simpleMessage(
+      "Parallel connections used for each node download test",
+    ),
     "speedTestSwitchProvider": m108,
     "speedTestUseSystemDns": MessageLookupByLibrary.simpleMessage(
       "Resolve with System DNS",
@@ -2935,6 +2962,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
       "When enabled, the selected speed test server is always resolved with system DNS, which is useful for special direct connection tests",
     ),
+    "speedTesting": MessageLookupByLibrary.simpleMessage("Speed Testing"),
     "spikeRate": MessageLookupByLibrary.simpleMessage("High latency"),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("Spinning Circle"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("Spinning Lines"),

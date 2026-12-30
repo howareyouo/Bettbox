@@ -6717,6 +6717,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Enable Globally`
+  String get enableGlobal {
+    return Intl.message(
+      'Enable Globally',
+      name: 'enableGlobal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disable Globally`
+  String get disableGlobal {
+    return Intl.message(
+      'Disable Globally',
+      name: 'disableGlobal',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Failed to import profile. Please check your network status or try resetting the subscription link ( HTTP error code: {statusCode} )`
   String profileImportFailed(Object statusCode) {
     return Intl.message(
@@ -7812,6 +7832,11 @@ class AppLocalizations {
     );
   }
 
+  /// `Speed`
+  String get speed {
+    return Intl.message('Speed', name: 'speed', desc: '', args: []);
+  }
+
   /// `Speed Test`
   String get speedTest {
     return Intl.message('Speed Test', name: 'speedTest', desc: '', args: []);
@@ -8077,6 +8102,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Speed Testing`
+  String get speedTesting {
+    return Intl.message(
+      'Speed Testing',
+      name: 'speedTesting',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Check whether the outbound is available, then retry.`
   String get speedTestErrorNetworkDesc {
     return Intl.message(
@@ -8122,6 +8157,86 @@ class AppLocalizations {
     return Intl.message(
       'Test Duration',
       name: 'speedTestDuration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Maximum duration for each node speed test`
+  String get speedTestDurationDesc {
+    return Intl.message(
+      'Maximum duration for each node speed test',
+      name: 'speedTestDurationDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Download URL`
+  String get speedTestDownloadUrl {
+    return Intl.message(
+      'Download URL',
+      name: 'speedTestDownloadUrl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `File URL used for download speed testing`
+  String get speedTestDownloadUrlDesc {
+    return Intl.message(
+      'File URL used for download speed testing',
+      name: 'speedTestDownloadUrlDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nodes tested at once (1 = one by one)`
+  String get speedTestConcurrencyDesc {
+    return Intl.message(
+      'Nodes tested at once (1 = one by one)',
+      name: 'speedTestConcurrencyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Streams per node`
+  String get speedTestStreamsPerNode {
+    return Intl.message(
+      'Streams per node',
+      name: 'speedTestStreamsPerNode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Parallel connections used for each node download test`
+  String get speedTestStreamsPerNodeDesc {
+    return Intl.message(
+      'Parallel connections used for each node download test',
+      name: 'speedTestStreamsPerNodeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Max download size`
+  String get speedTestMaxSize {
+    return Intl.message(
+      'Max download size',
+      name: 'speedTestMaxSize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stop testing a node after downloading this much`
+  String get speedTestMaxSizeDesc {
+    return Intl.message(
+      'Stop testing a node after downloading this much',
+      name: 'speedTestMaxSizeDesc',
       desc: '',
       args: [],
     );

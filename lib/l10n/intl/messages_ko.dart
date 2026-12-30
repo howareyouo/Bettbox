@@ -747,6 +747,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "끄고 기록을 삭제할까요?",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage("전역으로 비활성화"),
     "disableQuic": MessageLookupByLibrary.simpleMessage("QUIC 비활성화"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage("직접 연결 우회"),
     "disableQuicBypassDirectDesc": MessageLookupByLibrary.simpleMessage(
@@ -897,6 +898,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "필요 시 앱 크래시 로그 전송",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("전역으로 활성화"),
     "enableOverride": MessageLookupByLibrary.simpleMessage("오버라이드 활성화"),
     "enableTraySpeed": MessageLookupByLibrary.simpleMessage("속도 표시"),
     "enableTraySpeedDesc": MessageLookupByLibrary.simpleMessage(
@@ -2393,12 +2395,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "sourceIp": MessageLookupByLibrary.simpleMessage("출발지 IP"),
     "specialProxy": MessageLookupByLibrary.simpleMessage("특수 프록시"),
     "specialRules": MessageLookupByLibrary.simpleMessage("특수 규칙"),
+    "speed": MessageLookupByLibrary.simpleMessage("속도"),
     "speedTest": MessageLookupByLibrary.simpleMessage("속도 테스트"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("다시 측정"),
     "speedTestAverage": MessageLookupByLibrary.simpleMessage("평균"),
     "speedTestChangeOutbound": MessageLookupByLibrary.simpleMessage("아웃바운드 변경"),
     "speedTestClearHistoryTip": MessageLookupByLibrary.simpleMessage(
       "모든 측정 기록을 삭제할까요?",
+    ),
+    "speedTestConcurrencyDesc": MessageLookupByLibrary.simpleMessage(
+      "동시 테스트 수(1이면 하나씩 테스트)",
     ),
     "speedTestConnecting": MessageLookupByLibrary.simpleMessage("연결 중"),
     "speedTestConnections": MessageLookupByLibrary.simpleMessage("연결 방식"),
@@ -2410,7 +2416,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "속도 테스트 서버는 공개된 제3자가 제공합니다. Apple, Cloudflare, Speedtest by Ookla에 감사드립니다.",
     ),
     "speedTestDataUsed": MessageLookupByLibrary.simpleMessage("사용 데이터"),
+    "speedTestDownloadUrl": MessageLookupByLibrary.simpleMessage("다운로드 URL"),
+    "speedTestDownloadUrlDesc": MessageLookupByLibrary.simpleMessage(
+      "속도 측정에 사용하는 파일 URL",
+    ),
     "speedTestDuration": MessageLookupByLibrary.simpleMessage("측정 시간"),
+    "speedTestDurationDesc": MessageLookupByLibrary.simpleMessage(
+      "노드별 최대 테스트 시간",
+    ),
     "speedTestErrorBlocked": MessageLookupByLibrary.simpleMessage(
       "속도 테스트를 사용할 수 없음",
     ),
@@ -2442,6 +2455,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestJitter": MessageLookupByLibrary.simpleMessage("지터"),
     "speedTestLoadedLatency": MessageLookupByLibrary.simpleMessage("부하 지연"),
     "speedTestManual": MessageLookupByLibrary.simpleMessage("수동 지정"),
+    "speedTestMaxSize": MessageLookupByLibrary.simpleMessage("노드당 최대 다운로드 크기"),
+    "speedTestMaxSizeDesc": MessageLookupByLibrary.simpleMessage(
+      "이 크기에 도달하면 측정 종료",
+    ),
     "speedTestMobileDataTip": MessageLookupByLibrary.simpleMessage(
       "모바일 데이터를 사용 중입니다. 1회 측정에 수백 MB가 사용될 수 있습니다. 계속할까요?",
     ),
@@ -2469,6 +2486,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestSingleThread": MessageLookupByLibrary.simpleMessage("단일"),
     "speedTestStart": MessageLookupByLibrary.simpleMessage("측정 시작"),
     "speedTestStreams": m107,
+    "speedTestStreamsPerNode": MessageLookupByLibrary.simpleMessage(
+      "노드당 스트림 수",
+    ),
+    "speedTestStreamsPerNodeDesc": MessageLookupByLibrary.simpleMessage(
+      "노드별 테스트에 사용하는 병렬 연결 수",
+    ),
     "speedTestSwitchProvider": m108,
     "speedTestUseSystemDns": MessageLookupByLibrary.simpleMessage(
       "시스템 DNS로 확인",
@@ -2476,6 +2499,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
       "켜면 선택한 속도 테스트 서버를 항상 시스템 DNS로 확인합니다. 특수한 직접 연결 테스트가 필요할 때 유용합니다",
     ),
+    "speedTesting": MessageLookupByLibrary.simpleMessage("속도 측정 중"),
     "spikeRate": MessageLookupByLibrary.simpleMessage("고지연 비율"),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("스피닝 서클"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("스핀 라인"),

@@ -553,6 +553,20 @@ _ProxiesStyle _$ProxiesStyleFromJson(Map<String, dynamic> json) =>
       concurrencyLimit: json['concurrencyLimit'] == null
           ? defaultDelayTestConcurrency
           : concurrencyLimitFromJson(json['concurrencyLimit']),
+      proxySpeedTestUrl:
+          json['proxySpeedTestUrl'] as String? ?? defaultProxySpeedTestUrl,
+      proxySpeedTestDuration:
+          (json['proxySpeedTestDuration'] as num?)?.toInt() ??
+          defaultProxySpeedTestDurationSeconds,
+      proxySpeedTestConcurrency:
+          (json['proxySpeedTestConcurrency'] as num?)?.toInt() ??
+          proxySpeedDefaultConcurrency,
+      proxySpeedTestStreams:
+          (json['proxySpeedTestStreams'] as num?)?.toInt() ??
+          defaultProxySpeedTestStreams,
+      proxySpeedTestMaxSize:
+          (json['proxySpeedTestMaxSize'] as num?)?.toInt() ??
+          defaultProxySpeedTestMaxSizeMB,
       autoStickyHeader: json['autoStickyHeader'] as bool? ?? false,
       showHiddenItems: json['showHiddenItems'] as bool? ?? false,
       hideTimeoutProxies: json['hideTimeoutProxies'] as bool? ?? false,
@@ -575,6 +589,11 @@ Map<String, dynamic> _$ProxiesStyleToJson(_ProxiesStyle instance) =>
       'syncDelayAnimation': instance.syncDelayAnimation,
       'iconMap': instance.iconMap,
       'concurrencyLimit': instance.concurrencyLimit,
+      'proxySpeedTestUrl': instance.proxySpeedTestUrl,
+      'proxySpeedTestDuration': instance.proxySpeedTestDuration,
+      'proxySpeedTestConcurrency': instance.proxySpeedTestConcurrency,
+      'proxySpeedTestStreams': instance.proxySpeedTestStreams,
+      'proxySpeedTestMaxSize': instance.proxySpeedTestMaxSize,
       'autoStickyHeader': instance.autoStickyHeader,
       'showHiddenItems': instance.showHiddenItems,
       'hideTimeoutProxies': instance.hideTimeoutProxies,
@@ -588,6 +607,7 @@ const _$ProxiesSortTypeEnumMap = {
   ProxiesSortType.delay: 'delay',
   ProxiesSortType.stability: 'stability',
   ProxiesSortType.name: 'name',
+  ProxiesSortType.speed: 'speed',
 };
 
 const _$ProxiesLayoutEnumMap = {
@@ -833,6 +853,7 @@ const _$ActionStyleEnumMap = {
 };
 
 _ScriptProps _$ScriptPropsFromJson(Map<String, dynamic> json) => _ScriptProps(
+  globalId: json['globalId'] as String?,
   scripts:
       (json['scripts'] as List<dynamic>?)
           ?.map((e) => Script.fromJson(e as Map<String, dynamic>))
@@ -841,7 +862,10 @@ _ScriptProps _$ScriptPropsFromJson(Map<String, dynamic> json) => _ScriptProps(
 );
 
 Map<String, dynamic> _$ScriptPropsToJson(_ScriptProps instance) =>
-    <String, dynamic>{'scripts': instance.scripts};
+    <String, dynamic>{
+      'globalId': instance.globalId,
+      'scripts': instance.scripts,
+    };
 
 _CustomRoute _$CustomRouteFromJson(Map<String, dynamic> json) => _CustomRoute(
   id: json['id'] as String,

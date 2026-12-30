@@ -905,6 +905,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "disableDelayHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "Отключить и удалить записи?",
     ),
+    "disableGlobal": MessageLookupByLibrary.simpleMessage(
+      "Отключить глобально",
+    ),
     "disableQuic": MessageLookupByLibrary.simpleMessage("Отключить QUIC"),
     "disableQuicBypassDirect": MessageLookupByLibrary.simpleMessage(
       "Обходить напрямую",
@@ -1083,6 +1086,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "enableCrashReportDesc": MessageLookupByLibrary.simpleMessage(
       "Отправка отчётов о сбоях при необходимости",
     ),
+    "enableGlobal": MessageLookupByLibrary.simpleMessage("Включить глобально"),
     "enableOverride": MessageLookupByLibrary.simpleMessage(
       "Включить переопределение",
     ),
@@ -2937,6 +2941,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "sourceIp": MessageLookupByLibrary.simpleMessage("IP источника"),
     "specialProxy": MessageLookupByLibrary.simpleMessage("Специальный прокси"),
     "specialRules": MessageLookupByLibrary.simpleMessage("Специальные правила"),
+    "speed": MessageLookupByLibrary.simpleMessage("Скорость"),
     "speedTest": MessageLookupByLibrary.simpleMessage("Тест скорости"),
     "speedTestAgain": MessageLookupByLibrary.simpleMessage("Повторить"),
     "speedTestAverage": MessageLookupByLibrary.simpleMessage("Сред."),
@@ -2945,6 +2950,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "speedTestClearHistoryTip": MessageLookupByLibrary.simpleMessage(
       "Очистить всю историю тестов?",
+    ),
+    "speedTestConcurrencyDesc": MessageLookupByLibrary.simpleMessage(
+      "Узлов одновременно (1 — по очереди)",
     ),
     "speedTestConnecting": MessageLookupByLibrary.simpleMessage("Подключение"),
     "speedTestConnections": MessageLookupByLibrary.simpleMessage("Соединения"),
@@ -2956,7 +2964,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Серверы для теста скорости предоставлены публичными сторонними сервисами. Особая благодарность Apple, Cloudflare и Speedtest by Ookla.",
     ),
     "speedTestDataUsed": MessageLookupByLibrary.simpleMessage("Трафик"),
+    "speedTestDownloadUrl": MessageLookupByLibrary.simpleMessage(
+      "URL загрузки",
+    ),
+    "speedTestDownloadUrlDesc": MessageLookupByLibrary.simpleMessage(
+      "URL файла для теста скорости загрузки",
+    ),
     "speedTestDuration": MessageLookupByLibrary.simpleMessage("Длительность"),
+    "speedTestDurationDesc": MessageLookupByLibrary.simpleMessage(
+      "Макс. время теста узла",
+    ),
     "speedTestErrorBlocked": MessageLookupByLibrary.simpleMessage(
       "Тест скорости недоступен",
     ),
@@ -2990,6 +3007,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Задержка под нагрузкой",
     ),
     "speedTestManual": MessageLookupByLibrary.simpleMessage("Вручную"),
+    "speedTestMaxSize": MessageLookupByLibrary.simpleMessage(
+      "Макс. размер загрузки",
+    ),
+    "speedTestMaxSizeDesc": MessageLookupByLibrary.simpleMessage(
+      "Остановить тест после загрузки этого объёма",
+    ),
     "speedTestMobileDataTip": MessageLookupByLibrary.simpleMessage(
       "Используются мобильные данные. Один тест может потратить сотни МБ. Продолжить?",
     ),
@@ -3025,6 +3048,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestSingleThread": MessageLookupByLibrary.simpleMessage("Одно"),
     "speedTestStart": MessageLookupByLibrary.simpleMessage("Начать тест"),
     "speedTestStreams": m107,
+    "speedTestStreamsPerNode": MessageLookupByLibrary.simpleMessage(
+      "Потоков на узел",
+    ),
+    "speedTestStreamsPerNodeDesc": MessageLookupByLibrary.simpleMessage(
+      "Параллельные соединения для теста каждого узла",
+    ),
     "speedTestSwitchProvider": m108,
     "speedTestUseSystemDns": MessageLookupByLibrary.simpleMessage(
       "Разрешать через системный DNS",
@@ -3032,6 +3061,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "speedTestUseSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
       "Если включено, выбранный сервер теста всегда разрешается через системный DNS — полезно для особых тестов прямого подключения",
     ),
+    "speedTesting": MessageLookupByLibrary.simpleMessage("Тест скорости…"),
     "spikeRate": MessageLookupByLibrary.simpleMessage("Высокая"),
     "spinningCircle": MessageLookupByLibrary.simpleMessage("Вращающийся диск"),
     "spinningLines": MessageLookupByLibrary.simpleMessage("Вращающиеся линии"),

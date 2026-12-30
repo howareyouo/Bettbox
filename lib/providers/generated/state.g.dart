@@ -1047,7 +1047,7 @@ final class SortedGroupProxiesProvider
 }
 
 String _$sortedGroupProxiesHash() =>
-    r'03116c2b005cf17344bf14557b63d29bb102946f';
+    r'92f066f1b103427469a7461d5b78905420466b6b';
 
 final class SortedGroupProxiesFamily extends $Family
     with
@@ -2510,7 +2510,7 @@ final class CurrentProfileScriptProvider
 }
 
 String _$currentProfileScriptHash() =>
-    r'2dee96513396788b81b67296af450440e1433859';
+    r'0b788fce31a4c39dd1d997afcefe92eda8af88c6';
 
 @ProviderFor(currentProfileScriptActive)
 final currentProfileScriptActiveProvider =

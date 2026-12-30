@@ -1786,7 +1786,7 @@ as int,
 /// @nodoc
 mixin _$ProxiesStyle {
 
- ProxiesType get type; ProxiesSortType get sortType; ProxiesLayout get layout; ProxiesIconStyle get iconStyle; ProxyCardType get cardType; DelayAnimationType get delayAnimation; DelayChartMode get delayChartMode; bool get delayStability; bool get smartTakeover; bool get smartNetwork; SmartSensitivity get smartSensitivity; bool get syncDelayAnimation; Map<String, String> get iconMap;@JsonKey(fromJson: concurrencyLimitFromJson) int get concurrencyLimit; bool get autoStickyHeader; bool get showHiddenItems; bool get hideTimeoutProxies; bool get hasCustomizedStyle;
+ ProxiesType get type; ProxiesSortType get sortType; ProxiesLayout get layout; ProxiesIconStyle get iconStyle; ProxyCardType get cardType; DelayAnimationType get delayAnimation; DelayChartMode get delayChartMode; bool get delayStability; bool get smartTakeover; bool get smartNetwork; SmartSensitivity get smartSensitivity; bool get syncDelayAnimation; Map<String, String> get iconMap;@JsonKey(fromJson: concurrencyLimitFromJson) int get concurrencyLimit; String get proxySpeedTestUrl; int get proxySpeedTestDuration; int get proxySpeedTestConcurrency; int get proxySpeedTestStreams; int get proxySpeedTestMaxSize; bool get autoStickyHeader; bool get showHiddenItems; bool get hideTimeoutProxies; bool get hasCustomizedStyle;
 /// Create a copy of ProxiesStyle
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1800,20 +1800,20 @@ $ProxiesStyleCopyWith<ProxiesStyle> get copyWith => _$ProxiesStyleCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as ProxiesStyle;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProxiesStyle&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sortType, _this.sortType) || other.sortType == _this.sortType)&&(identical(other.layout, _this.layout) || other.layout == _this.layout)&&(identical(other.iconStyle, _this.iconStyle) || other.iconStyle == _this.iconStyle)&&(identical(other.cardType, _this.cardType) || other.cardType == _this.cardType)&&(identical(other.delayAnimation, _this.delayAnimation) || other.delayAnimation == _this.delayAnimation)&&(identical(other.delayChartMode, _this.delayChartMode) || other.delayChartMode == _this.delayChartMode)&&(identical(other.delayStability, _this.delayStability) || other.delayStability == _this.delayStability)&&(identical(other.smartTakeover, _this.smartTakeover) || other.smartTakeover == _this.smartTakeover)&&(identical(other.smartNetwork, _this.smartNetwork) || other.smartNetwork == _this.smartNetwork)&&(identical(other.smartSensitivity, _this.smartSensitivity) || other.smartSensitivity == _this.smartSensitivity)&&(identical(other.syncDelayAnimation, _this.syncDelayAnimation) || other.syncDelayAnimation == _this.syncDelayAnimation)&&const DeepCollectionEquality().equals(other.iconMap, _this.iconMap)&&(identical(other.concurrencyLimit, _this.concurrencyLimit) || other.concurrencyLimit == _this.concurrencyLimit)&&(identical(other.autoStickyHeader, _this.autoStickyHeader) || other.autoStickyHeader == _this.autoStickyHeader)&&(identical(other.showHiddenItems, _this.showHiddenItems) || other.showHiddenItems == _this.showHiddenItems)&&(identical(other.hideTimeoutProxies, _this.hideTimeoutProxies) || other.hideTimeoutProxies == _this.hideTimeoutProxies)&&(identical(other.hasCustomizedStyle, _this.hasCustomizedStyle) || other.hasCustomizedStyle == _this.hasCustomizedStyle));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProxiesStyle&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sortType, _this.sortType) || other.sortType == _this.sortType)&&(identical(other.layout, _this.layout) || other.layout == _this.layout)&&(identical(other.iconStyle, _this.iconStyle) || other.iconStyle == _this.iconStyle)&&(identical(other.cardType, _this.cardType) || other.cardType == _this.cardType)&&(identical(other.delayAnimation, _this.delayAnimation) || other.delayAnimation == _this.delayAnimation)&&(identical(other.delayChartMode, _this.delayChartMode) || other.delayChartMode == _this.delayChartMode)&&(identical(other.delayStability, _this.delayStability) || other.delayStability == _this.delayStability)&&(identical(other.smartTakeover, _this.smartTakeover) || other.smartTakeover == _this.smartTakeover)&&(identical(other.smartNetwork, _this.smartNetwork) || other.smartNetwork == _this.smartNetwork)&&(identical(other.smartSensitivity, _this.smartSensitivity) || other.smartSensitivity == _this.smartSensitivity)&&(identical(other.syncDelayAnimation, _this.syncDelayAnimation) || other.syncDelayAnimation == _this.syncDelayAnimation)&&const DeepCollectionEquality().equals(other.iconMap, _this.iconMap)&&(identical(other.concurrencyLimit, _this.concurrencyLimit) || other.concurrencyLimit == _this.concurrencyLimit)&&(identical(other.proxySpeedTestUrl, _this.proxySpeedTestUrl) || other.proxySpeedTestUrl == _this.proxySpeedTestUrl)&&(identical(other.proxySpeedTestDuration, _this.proxySpeedTestDuration) || other.proxySpeedTestDuration == _this.proxySpeedTestDuration)&&(identical(other.proxySpeedTestConcurrency, _this.proxySpeedTestConcurrency) || other.proxySpeedTestConcurrency == _this.proxySpeedTestConcurrency)&&(identical(other.proxySpeedTestStreams, _this.proxySpeedTestStreams) || other.proxySpeedTestStreams == _this.proxySpeedTestStreams)&&(identical(other.proxySpeedTestMaxSize, _this.proxySpeedTestMaxSize) || other.proxySpeedTestMaxSize == _this.proxySpeedTestMaxSize)&&(identical(other.autoStickyHeader, _this.autoStickyHeader) || other.autoStickyHeader == _this.autoStickyHeader)&&(identical(other.showHiddenItems, _this.showHiddenItems) || other.showHiddenItems == _this.showHiddenItems)&&(identical(other.hideTimeoutProxies, _this.hideTimeoutProxies) || other.hideTimeoutProxies == _this.hideTimeoutProxies)&&(identical(other.hasCustomizedStyle, _this.hasCustomizedStyle) || other.hasCustomizedStyle == _this.hasCustomizedStyle));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProxiesStyle;
-  return Object.hash(runtimeType,_this.type,_this.sortType,_this.layout,_this.iconStyle,_this.cardType,_this.delayAnimation,_this.delayChartMode,_this.delayStability,_this.smartTakeover,_this.smartNetwork,_this.smartSensitivity,_this.syncDelayAnimation,const DeepCollectionEquality().hash(_this.iconMap),_this.concurrencyLimit,_this.autoStickyHeader,_this.showHiddenItems,_this.hideTimeoutProxies,_this.hasCustomizedStyle);
+  return Object.hashAll([runtimeType,_this.type,_this.sortType,_this.layout,_this.iconStyle,_this.cardType,_this.delayAnimation,_this.delayChartMode,_this.delayStability,_this.smartTakeover,_this.smartNetwork,_this.smartSensitivity,_this.syncDelayAnimation,const DeepCollectionEquality().hash(_this.iconMap),_this.concurrencyLimit,_this.proxySpeedTestUrl,_this.proxySpeedTestDuration,_this.proxySpeedTestConcurrency,_this.proxySpeedTestStreams,_this.proxySpeedTestMaxSize,_this.autoStickyHeader,_this.showHiddenItems,_this.hideTimeoutProxies,_this.hasCustomizedStyle]);
 }
 
 @override
 String toString() {
   final _this = this as ProxiesStyle;
-  return 'ProxiesStyle(type: ${_this.type}, sortType: ${_this.sortType}, layout: ${_this.layout}, iconStyle: ${_this.iconStyle}, cardType: ${_this.cardType}, delayAnimation: ${_this.delayAnimation}, delayChartMode: ${_this.delayChartMode}, delayStability: ${_this.delayStability}, smartTakeover: ${_this.smartTakeover}, smartNetwork: ${_this.smartNetwork}, smartSensitivity: ${_this.smartSensitivity}, syncDelayAnimation: ${_this.syncDelayAnimation}, iconMap: ${_this.iconMap}, concurrencyLimit: ${_this.concurrencyLimit}, autoStickyHeader: ${_this.autoStickyHeader}, showHiddenItems: ${_this.showHiddenItems}, hideTimeoutProxies: ${_this.hideTimeoutProxies}, hasCustomizedStyle: ${_this.hasCustomizedStyle})';
+  return 'ProxiesStyle(type: ${_this.type}, sortType: ${_this.sortType}, layout: ${_this.layout}, iconStyle: ${_this.iconStyle}, cardType: ${_this.cardType}, delayAnimation: ${_this.delayAnimation}, delayChartMode: ${_this.delayChartMode}, delayStability: ${_this.delayStability}, smartTakeover: ${_this.smartTakeover}, smartNetwork: ${_this.smartNetwork}, smartSensitivity: ${_this.smartSensitivity}, syncDelayAnimation: ${_this.syncDelayAnimation}, iconMap: ${_this.iconMap}, concurrencyLimit: ${_this.concurrencyLimit}, proxySpeedTestUrl: ${_this.proxySpeedTestUrl}, proxySpeedTestDuration: ${_this.proxySpeedTestDuration}, proxySpeedTestConcurrency: ${_this.proxySpeedTestConcurrency}, proxySpeedTestStreams: ${_this.proxySpeedTestStreams}, proxySpeedTestMaxSize: ${_this.proxySpeedTestMaxSize}, autoStickyHeader: ${_this.autoStickyHeader}, showHiddenItems: ${_this.showHiddenItems}, hideTimeoutProxies: ${_this.hideTimeoutProxies}, hasCustomizedStyle: ${_this.hasCustomizedStyle})';
 }
 
 
@@ -1824,7 +1824,7 @@ abstract mixin class $ProxiesStyleCopyWith<$Res>  {
   factory $ProxiesStyleCopyWith(ProxiesStyle value, $Res Function(ProxiesStyle) _then) = _$ProxiesStyleCopyWithImpl;
 @useResult
 $Res call({
- ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, ProxiesIconStyle iconStyle, ProxyCardType cardType, DelayAnimationType delayAnimation, DelayChartMode delayChartMode, bool delayStability, bool smartTakeover, bool smartNetwork, SmartSensitivity smartSensitivity, bool syncDelayAnimation, Map<String, String> iconMap,@JsonKey(fromJson: concurrencyLimitFromJson) int concurrencyLimit, bool autoStickyHeader, bool showHiddenItems, bool hideTimeoutProxies, bool hasCustomizedStyle
+ ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, ProxiesIconStyle iconStyle, ProxyCardType cardType, DelayAnimationType delayAnimation, DelayChartMode delayChartMode, bool delayStability, bool smartTakeover, bool smartNetwork, SmartSensitivity smartSensitivity, bool syncDelayAnimation, Map<String, String> iconMap,@JsonKey(fromJson: concurrencyLimitFromJson) int concurrencyLimit, String proxySpeedTestUrl, int proxySpeedTestDuration, int proxySpeedTestConcurrency, int proxySpeedTestStreams, int proxySpeedTestMaxSize, bool autoStickyHeader, bool showHiddenItems, bool hideTimeoutProxies, bool hasCustomizedStyle
 });
 
 
@@ -1841,7 +1841,7 @@ class _$ProxiesStyleCopyWithImpl<$Res>
 
 /// Create a copy of ProxiesStyle
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? sortType = null,Object? layout = null,Object? iconStyle = null,Object? cardType = null,Object? delayAnimation = null,Object? delayChartMode = null,Object? delayStability = null,Object? smartTakeover = null,Object? smartNetwork = null,Object? smartSensitivity = null,Object? syncDelayAnimation = null,Object? iconMap = null,Object? concurrencyLimit = null,Object? autoStickyHeader = null,Object? showHiddenItems = null,Object? hideTimeoutProxies = null,Object? hasCustomizedStyle = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? sortType = null,Object? layout = null,Object? iconStyle = null,Object? cardType = null,Object? delayAnimation = null,Object? delayChartMode = null,Object? delayStability = null,Object? smartTakeover = null,Object? smartNetwork = null,Object? smartSensitivity = null,Object? syncDelayAnimation = null,Object? iconMap = null,Object? concurrencyLimit = null,Object? proxySpeedTestUrl = null,Object? proxySpeedTestDuration = null,Object? proxySpeedTestConcurrency = null,Object? proxySpeedTestStreams = null,Object? proxySpeedTestMaxSize = null,Object? autoStickyHeader = null,Object? showHiddenItems = null,Object? hideTimeoutProxies = null,Object? hasCustomizedStyle = null,}) {
   return _then(ProxiesStyle(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as ProxiesType,sortType: null == sortType ? _self.sortType : sortType // ignore: cast_nullable_to_non_nullable
@@ -1857,6 +1857,11 @@ as bool,smartSensitivity: null == smartSensitivity ? _self.smartSensitivity : sm
 as SmartSensitivity,syncDelayAnimation: null == syncDelayAnimation ? _self.syncDelayAnimation : syncDelayAnimation // ignore: cast_nullable_to_non_nullable
 as bool,iconMap: null == iconMap ? _self.iconMap : iconMap // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,concurrencyLimit: null == concurrencyLimit ? _self.concurrencyLimit : concurrencyLimit // ignore: cast_nullable_to_non_nullable
+as int,proxySpeedTestUrl: null == proxySpeedTestUrl ? _self.proxySpeedTestUrl : proxySpeedTestUrl // ignore: cast_nullable_to_non_nullable
+as String,proxySpeedTestDuration: null == proxySpeedTestDuration ? _self.proxySpeedTestDuration : proxySpeedTestDuration // ignore: cast_nullable_to_non_nullable
+as int,proxySpeedTestConcurrency: null == proxySpeedTestConcurrency ? _self.proxySpeedTestConcurrency : proxySpeedTestConcurrency // ignore: cast_nullable_to_non_nullable
+as int,proxySpeedTestStreams: null == proxySpeedTestStreams ? _self.proxySpeedTestStreams : proxySpeedTestStreams // ignore: cast_nullable_to_non_nullable
+as int,proxySpeedTestMaxSize: null == proxySpeedTestMaxSize ? _self.proxySpeedTestMaxSize : proxySpeedTestMaxSize // ignore: cast_nullable_to_non_nullable
 as int,autoStickyHeader: null == autoStickyHeader ? _self.autoStickyHeader : autoStickyHeader // ignore: cast_nullable_to_non_nullable
 as bool,showHiddenItems: null == showHiddenItems ? _self.showHiddenItems : showHiddenItems // ignore: cast_nullable_to_non_nullable
 as bool,hideTimeoutProxies: null == hideTimeoutProxies ? _self.hideTimeoutProxies : hideTimeoutProxies // ignore: cast_nullable_to_non_nullable
@@ -1946,10 +1951,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  ProxiesIconStyle iconStyle,  ProxyCardType cardType,  DelayAnimationType delayAnimation,  DelayChartMode delayChartMode,  bool delayStability,  bool smartTakeover,  bool smartNetwork,  SmartSensitivity smartSensitivity,  bool syncDelayAnimation,  Map<String, String> iconMap, @JsonKey(fromJson: concurrencyLimitFromJson)  int concurrencyLimit,  bool autoStickyHeader,  bool showHiddenItems,  bool hideTimeoutProxies,  bool hasCustomizedStyle)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  ProxiesIconStyle iconStyle,  ProxyCardType cardType,  DelayAnimationType delayAnimation,  DelayChartMode delayChartMode,  bool delayStability,  bool smartTakeover,  bool smartNetwork,  SmartSensitivity smartSensitivity,  bool syncDelayAnimation,  Map<String, String> iconMap, @JsonKey(fromJson: concurrencyLimitFromJson)  int concurrencyLimit,  String proxySpeedTestUrl,  int proxySpeedTestDuration,  int proxySpeedTestConcurrency,  int proxySpeedTestStreams,  int proxySpeedTestMaxSize,  bool autoStickyHeader,  bool showHiddenItems,  bool hideTimeoutProxies,  bool hasCustomizedStyle)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProxiesStyle() when $default != null:
-return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.cardType,_that.delayAnimation,_that.delayChartMode,_that.delayStability,_that.smartTakeover,_that.smartNetwork,_that.smartSensitivity,_that.syncDelayAnimation,_that.iconMap,_that.concurrencyLimit,_that.autoStickyHeader,_that.showHiddenItems,_that.hideTimeoutProxies,_that.hasCustomizedStyle);case _:
+return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.cardType,_that.delayAnimation,_that.delayChartMode,_that.delayStability,_that.smartTakeover,_that.smartNetwork,_that.smartSensitivity,_that.syncDelayAnimation,_that.iconMap,_that.concurrencyLimit,_that.proxySpeedTestUrl,_that.proxySpeedTestDuration,_that.proxySpeedTestConcurrency,_that.proxySpeedTestStreams,_that.proxySpeedTestMaxSize,_that.autoStickyHeader,_that.showHiddenItems,_that.hideTimeoutProxies,_that.hasCustomizedStyle);case _:
   return orElse();
 
 }
@@ -1967,10 +1972,10 @@ return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.car
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  ProxiesIconStyle iconStyle,  ProxyCardType cardType,  DelayAnimationType delayAnimation,  DelayChartMode delayChartMode,  bool delayStability,  bool smartTakeover,  bool smartNetwork,  SmartSensitivity smartSensitivity,  bool syncDelayAnimation,  Map<String, String> iconMap, @JsonKey(fromJson: concurrencyLimitFromJson)  int concurrencyLimit,  bool autoStickyHeader,  bool showHiddenItems,  bool hideTimeoutProxies,  bool hasCustomizedStyle)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  ProxiesIconStyle iconStyle,  ProxyCardType cardType,  DelayAnimationType delayAnimation,  DelayChartMode delayChartMode,  bool delayStability,  bool smartTakeover,  bool smartNetwork,  SmartSensitivity smartSensitivity,  bool syncDelayAnimation,  Map<String, String> iconMap, @JsonKey(fromJson: concurrencyLimitFromJson)  int concurrencyLimit,  String proxySpeedTestUrl,  int proxySpeedTestDuration,  int proxySpeedTestConcurrency,  int proxySpeedTestStreams,  int proxySpeedTestMaxSize,  bool autoStickyHeader,  bool showHiddenItems,  bool hideTimeoutProxies,  bool hasCustomizedStyle)  $default,) {final _that = this;
 switch (_that) {
 case _ProxiesStyle():
-return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.cardType,_that.delayAnimation,_that.delayChartMode,_that.delayStability,_that.smartTakeover,_that.smartNetwork,_that.smartSensitivity,_that.syncDelayAnimation,_that.iconMap,_that.concurrencyLimit,_that.autoStickyHeader,_that.showHiddenItems,_that.hideTimeoutProxies,_that.hasCustomizedStyle);case _:
+return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.cardType,_that.delayAnimation,_that.delayChartMode,_that.delayStability,_that.smartTakeover,_that.smartNetwork,_that.smartSensitivity,_that.syncDelayAnimation,_that.iconMap,_that.concurrencyLimit,_that.proxySpeedTestUrl,_that.proxySpeedTestDuration,_that.proxySpeedTestConcurrency,_that.proxySpeedTestStreams,_that.proxySpeedTestMaxSize,_that.autoStickyHeader,_that.showHiddenItems,_that.hideTimeoutProxies,_that.hasCustomizedStyle);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1987,10 +1992,10 @@ return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.car
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  ProxiesIconStyle iconStyle,  ProxyCardType cardType,  DelayAnimationType delayAnimation,  DelayChartMode delayChartMode,  bool delayStability,  bool smartTakeover,  bool smartNetwork,  SmartSensitivity smartSensitivity,  bool syncDelayAnimation,  Map<String, String> iconMap, @JsonKey(fromJson: concurrencyLimitFromJson)  int concurrencyLimit,  bool autoStickyHeader,  bool showHiddenItems,  bool hideTimeoutProxies,  bool hasCustomizedStyle)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  ProxiesIconStyle iconStyle,  ProxyCardType cardType,  DelayAnimationType delayAnimation,  DelayChartMode delayChartMode,  bool delayStability,  bool smartTakeover,  bool smartNetwork,  SmartSensitivity smartSensitivity,  bool syncDelayAnimation,  Map<String, String> iconMap, @JsonKey(fromJson: concurrencyLimitFromJson)  int concurrencyLimit,  String proxySpeedTestUrl,  int proxySpeedTestDuration,  int proxySpeedTestConcurrency,  int proxySpeedTestStreams,  int proxySpeedTestMaxSize,  bool autoStickyHeader,  bool showHiddenItems,  bool hideTimeoutProxies,  bool hasCustomizedStyle)?  $default,) {final _that = this;
 switch (_that) {
 case _ProxiesStyle() when $default != null:
-return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.cardType,_that.delayAnimation,_that.delayChartMode,_that.delayStability,_that.smartTakeover,_that.smartNetwork,_that.smartSensitivity,_that.syncDelayAnimation,_that.iconMap,_that.concurrencyLimit,_that.autoStickyHeader,_that.showHiddenItems,_that.hideTimeoutProxies,_that.hasCustomizedStyle);case _:
+return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.cardType,_that.delayAnimation,_that.delayChartMode,_that.delayStability,_that.smartTakeover,_that.smartNetwork,_that.smartSensitivity,_that.syncDelayAnimation,_that.iconMap,_that.concurrencyLimit,_that.proxySpeedTestUrl,_that.proxySpeedTestDuration,_that.proxySpeedTestConcurrency,_that.proxySpeedTestStreams,_that.proxySpeedTestMaxSize,_that.autoStickyHeader,_that.showHiddenItems,_that.hideTimeoutProxies,_that.hasCustomizedStyle);case _:
   return null;
 
 }
@@ -2002,7 +2007,7 @@ return $default(_that.type,_that.sortType,_that.layout,_that.iconStyle,_that.car
 @JsonSerializable()
 
 class _ProxiesStyle implements ProxiesStyle {
-  const _ProxiesStyle({this.type = ProxiesType.tab, this.sortType = ProxiesSortType.none, this.layout = ProxiesLayout.standard, this.iconStyle = ProxiesIconStyle.none, this.cardType = ProxyCardType.expand, this.delayAnimation = DelayAnimationType.pulse, this.delayChartMode = DelayChartMode.scatter, this.delayStability = true, this.smartTakeover = true, this.smartNetwork = true, this.smartSensitivity = SmartSensitivity.balanced, this.syncDelayAnimation = true,  Map<String, String> iconMap = const {}, @JsonKey(fromJson: concurrencyLimitFromJson) this.concurrencyLimit = defaultDelayTestConcurrency, this.autoStickyHeader = false, this.showHiddenItems = false, this.hideTimeoutProxies = false, this.hasCustomizedStyle = false}): _iconMap = iconMap;
+  const _ProxiesStyle({this.type = ProxiesType.tab, this.sortType = ProxiesSortType.none, this.layout = ProxiesLayout.standard, this.iconStyle = ProxiesIconStyle.none, this.cardType = ProxyCardType.expand, this.delayAnimation = DelayAnimationType.pulse, this.delayChartMode = DelayChartMode.scatter, this.delayStability = true, this.smartTakeover = true, this.smartNetwork = true, this.smartSensitivity = SmartSensitivity.balanced, this.syncDelayAnimation = true,  Map<String, String> iconMap = const {}, @JsonKey(fromJson: concurrencyLimitFromJson) this.concurrencyLimit = defaultDelayTestConcurrency, this.proxySpeedTestUrl = defaultProxySpeedTestUrl, this.proxySpeedTestDuration = defaultProxySpeedTestDurationSeconds, this.proxySpeedTestConcurrency = proxySpeedDefaultConcurrency, this.proxySpeedTestStreams = defaultProxySpeedTestStreams, this.proxySpeedTestMaxSize = defaultProxySpeedTestMaxSizeMB, this.autoStickyHeader = false, this.showHiddenItems = false, this.hideTimeoutProxies = false, this.hasCustomizedStyle = false}): _iconMap = iconMap;
   factory _ProxiesStyle.fromJson(Map<String, dynamic> json) => _$ProxiesStyleFromJson(json);
 
 @override@JsonKey() final  ProxiesType type;
@@ -2025,6 +2030,11 @@ class _ProxiesStyle implements ProxiesStyle {
 }
 
 @override@JsonKey(fromJson: concurrencyLimitFromJson) final  int concurrencyLimit;
+@override@JsonKey() final  String proxySpeedTestUrl;
+@override@JsonKey() final  int proxySpeedTestDuration;
+@override@JsonKey() final  int proxySpeedTestConcurrency;
+@override@JsonKey() final  int proxySpeedTestStreams;
+@override@JsonKey() final  int proxySpeedTestMaxSize;
 @override@JsonKey() final  bool autoStickyHeader;
 @override@JsonKey() final  bool showHiddenItems;
 @override@JsonKey() final  bool hideTimeoutProxies;
@@ -2043,18 +2053,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProxiesStyle&&(identical(other.type, type) || other.type == type)&&(identical(other.sortType, sortType) || other.sortType == sortType)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.iconStyle, iconStyle) || other.iconStyle == iconStyle)&&(identical(other.cardType, cardType) || other.cardType == cardType)&&(identical(other.delayAnimation, delayAnimation) || other.delayAnimation == delayAnimation)&&(identical(other.delayChartMode, delayChartMode) || other.delayChartMode == delayChartMode)&&(identical(other.delayStability, delayStability) || other.delayStability == delayStability)&&(identical(other.smartTakeover, smartTakeover) || other.smartTakeover == smartTakeover)&&(identical(other.smartNetwork, smartNetwork) || other.smartNetwork == smartNetwork)&&(identical(other.smartSensitivity, smartSensitivity) || other.smartSensitivity == smartSensitivity)&&(identical(other.syncDelayAnimation, syncDelayAnimation) || other.syncDelayAnimation == syncDelayAnimation)&&const DeepCollectionEquality().equals(other.iconMap, _iconMap)&&(identical(other.concurrencyLimit, concurrencyLimit) || other.concurrencyLimit == concurrencyLimit)&&(identical(other.autoStickyHeader, autoStickyHeader) || other.autoStickyHeader == autoStickyHeader)&&(identical(other.showHiddenItems, showHiddenItems) || other.showHiddenItems == showHiddenItems)&&(identical(other.hideTimeoutProxies, hideTimeoutProxies) || other.hideTimeoutProxies == hideTimeoutProxies)&&(identical(other.hasCustomizedStyle, hasCustomizedStyle) || other.hasCustomizedStyle == hasCustomizedStyle));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProxiesStyle&&(identical(other.type, type) || other.type == type)&&(identical(other.sortType, sortType) || other.sortType == sortType)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.iconStyle, iconStyle) || other.iconStyle == iconStyle)&&(identical(other.cardType, cardType) || other.cardType == cardType)&&(identical(other.delayAnimation, delayAnimation) || other.delayAnimation == delayAnimation)&&(identical(other.delayChartMode, delayChartMode) || other.delayChartMode == delayChartMode)&&(identical(other.delayStability, delayStability) || other.delayStability == delayStability)&&(identical(other.smartTakeover, smartTakeover) || other.smartTakeover == smartTakeover)&&(identical(other.smartNetwork, smartNetwork) || other.smartNetwork == smartNetwork)&&(identical(other.smartSensitivity, smartSensitivity) || other.smartSensitivity == smartSensitivity)&&(identical(other.syncDelayAnimation, syncDelayAnimation) || other.syncDelayAnimation == syncDelayAnimation)&&const DeepCollectionEquality().equals(other.iconMap, _iconMap)&&(identical(other.concurrencyLimit, concurrencyLimit) || other.concurrencyLimit == concurrencyLimit)&&(identical(other.proxySpeedTestUrl, proxySpeedTestUrl) || other.proxySpeedTestUrl == proxySpeedTestUrl)&&(identical(other.proxySpeedTestDuration, proxySpeedTestDuration) || other.proxySpeedTestDuration == proxySpeedTestDuration)&&(identical(other.proxySpeedTestConcurrency, proxySpeedTestConcurrency) || other.proxySpeedTestConcurrency == proxySpeedTestConcurrency)&&(identical(other.proxySpeedTestStreams, proxySpeedTestStreams) || other.proxySpeedTestStreams == proxySpeedTestStreams)&&(identical(other.proxySpeedTestMaxSize, proxySpeedTestMaxSize) || other.proxySpeedTestMaxSize == proxySpeedTestMaxSize)&&(identical(other.autoStickyHeader, autoStickyHeader) || other.autoStickyHeader == autoStickyHeader)&&(identical(other.showHiddenItems, showHiddenItems) || other.showHiddenItems == showHiddenItems)&&(identical(other.hideTimeoutProxies, hideTimeoutProxies) || other.hideTimeoutProxies == hideTimeoutProxies)&&(identical(other.hasCustomizedStyle, hasCustomizedStyle) || other.hasCustomizedStyle == hasCustomizedStyle));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,sortType,layout,iconStyle,cardType,delayAnimation,delayChartMode,delayStability,smartTakeover,smartNetwork,smartSensitivity,syncDelayAnimation,const DeepCollectionEquality().hash(_iconMap),concurrencyLimit,autoStickyHeader,showHiddenItems,hideTimeoutProxies,hasCustomizedStyle);
+    return Object.hashAll([runtimeType,type,sortType,layout,iconStyle,cardType,delayAnimation,delayChartMode,delayStability,smartTakeover,smartNetwork,smartSensitivity,syncDelayAnimation,const DeepCollectionEquality().hash(_iconMap),concurrencyLimit,proxySpeedTestUrl,proxySpeedTestDuration,proxySpeedTestConcurrency,proxySpeedTestStreams,proxySpeedTestMaxSize,autoStickyHeader,showHiddenItems,hideTimeoutProxies,hasCustomizedStyle]);
 }
 
 @override
 String toString() {
-    return 'ProxiesStyle(type: $type, sortType: $sortType, layout: $layout, iconStyle: $iconStyle, cardType: $cardType, delayAnimation: $delayAnimation, delayChartMode: $delayChartMode, delayStability: $delayStability, smartTakeover: $smartTakeover, smartNetwork: $smartNetwork, smartSensitivity: $smartSensitivity, syncDelayAnimation: $syncDelayAnimation, iconMap: $iconMap, concurrencyLimit: $concurrencyLimit, autoStickyHeader: $autoStickyHeader, showHiddenItems: $showHiddenItems, hideTimeoutProxies: $hideTimeoutProxies, hasCustomizedStyle: $hasCustomizedStyle)';
+    return 'ProxiesStyle(type: $type, sortType: $sortType, layout: $layout, iconStyle: $iconStyle, cardType: $cardType, delayAnimation: $delayAnimation, delayChartMode: $delayChartMode, delayStability: $delayStability, smartTakeover: $smartTakeover, smartNetwork: $smartNetwork, smartSensitivity: $smartSensitivity, syncDelayAnimation: $syncDelayAnimation, iconMap: $iconMap, concurrencyLimit: $concurrencyLimit, proxySpeedTestUrl: $proxySpeedTestUrl, proxySpeedTestDuration: $proxySpeedTestDuration, proxySpeedTestConcurrency: $proxySpeedTestConcurrency, proxySpeedTestStreams: $proxySpeedTestStreams, proxySpeedTestMaxSize: $proxySpeedTestMaxSize, autoStickyHeader: $autoStickyHeader, showHiddenItems: $showHiddenItems, hideTimeoutProxies: $hideTimeoutProxies, hasCustomizedStyle: $hasCustomizedStyle)';
 }
 
 
@@ -2065,7 +2075,7 @@ abstract mixin class _$ProxiesStyleCopyWith<$Res> implements $ProxiesStyleCopyWi
   factory _$ProxiesStyleCopyWith(_ProxiesStyle value, $Res Function(_ProxiesStyle) _then) = __$ProxiesStyleCopyWithImpl;
 @override @useResult
 $Res call({
- ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, ProxiesIconStyle iconStyle, ProxyCardType cardType, DelayAnimationType delayAnimation, DelayChartMode delayChartMode, bool delayStability, bool smartTakeover, bool smartNetwork, SmartSensitivity smartSensitivity, bool syncDelayAnimation, Map<String, String> iconMap,@JsonKey(fromJson: concurrencyLimitFromJson) int concurrencyLimit, bool autoStickyHeader, bool showHiddenItems, bool hideTimeoutProxies, bool hasCustomizedStyle
+ ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, ProxiesIconStyle iconStyle, ProxyCardType cardType, DelayAnimationType delayAnimation, DelayChartMode delayChartMode, bool delayStability, bool smartTakeover, bool smartNetwork, SmartSensitivity smartSensitivity, bool syncDelayAnimation, Map<String, String> iconMap,@JsonKey(fromJson: concurrencyLimitFromJson) int concurrencyLimit, String proxySpeedTestUrl, int proxySpeedTestDuration, int proxySpeedTestConcurrency, int proxySpeedTestStreams, int proxySpeedTestMaxSize, bool autoStickyHeader, bool showHiddenItems, bool hideTimeoutProxies, bool hasCustomizedStyle
 });
 
 
@@ -2082,7 +2092,7 @@ class __$ProxiesStyleCopyWithImpl<$Res>
 
 /// Create a copy of ProxiesStyle
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? sortType = null,Object? layout = null,Object? iconStyle = null,Object? cardType = null,Object? delayAnimation = null,Object? delayChartMode = null,Object? delayStability = null,Object? smartTakeover = null,Object? smartNetwork = null,Object? smartSensitivity = null,Object? syncDelayAnimation = null,Object? iconMap = null,Object? concurrencyLimit = null,Object? autoStickyHeader = null,Object? showHiddenItems = null,Object? hideTimeoutProxies = null,Object? hasCustomizedStyle = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? sortType = null,Object? layout = null,Object? iconStyle = null,Object? cardType = null,Object? delayAnimation = null,Object? delayChartMode = null,Object? delayStability = null,Object? smartTakeover = null,Object? smartNetwork = null,Object? smartSensitivity = null,Object? syncDelayAnimation = null,Object? iconMap = null,Object? concurrencyLimit = null,Object? proxySpeedTestUrl = null,Object? proxySpeedTestDuration = null,Object? proxySpeedTestConcurrency = null,Object? proxySpeedTestStreams = null,Object? proxySpeedTestMaxSize = null,Object? autoStickyHeader = null,Object? showHiddenItems = null,Object? hideTimeoutProxies = null,Object? hasCustomizedStyle = null,}) {
   return _then(_ProxiesStyle(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as ProxiesType,sortType: null == sortType ? _self.sortType : sortType // ignore: cast_nullable_to_non_nullable
@@ -2098,6 +2108,11 @@ as bool,smartSensitivity: null == smartSensitivity ? _self.smartSensitivity : sm
 as SmartSensitivity,syncDelayAnimation: null == syncDelayAnimation ? _self.syncDelayAnimation : syncDelayAnimation // ignore: cast_nullable_to_non_nullable
 as bool,iconMap: null == iconMap ? _self._iconMap : iconMap // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,concurrencyLimit: null == concurrencyLimit ? _self.concurrencyLimit : concurrencyLimit // ignore: cast_nullable_to_non_nullable
+as int,proxySpeedTestUrl: null == proxySpeedTestUrl ? _self.proxySpeedTestUrl : proxySpeedTestUrl // ignore: cast_nullable_to_non_nullable
+as String,proxySpeedTestDuration: null == proxySpeedTestDuration ? _self.proxySpeedTestDuration : proxySpeedTestDuration // ignore: cast_nullable_to_non_nullable
+as int,proxySpeedTestConcurrency: null == proxySpeedTestConcurrency ? _self.proxySpeedTestConcurrency : proxySpeedTestConcurrency // ignore: cast_nullable_to_non_nullable
+as int,proxySpeedTestStreams: null == proxySpeedTestStreams ? _self.proxySpeedTestStreams : proxySpeedTestStreams // ignore: cast_nullable_to_non_nullable
+as int,proxySpeedTestMaxSize: null == proxySpeedTestMaxSize ? _self.proxySpeedTestMaxSize : proxySpeedTestMaxSize // ignore: cast_nullable_to_non_nullable
 as int,autoStickyHeader: null == autoStickyHeader ? _self.autoStickyHeader : autoStickyHeader // ignore: cast_nullable_to_non_nullable
 as bool,showHiddenItems: null == showHiddenItems ? _self.showHiddenItems : showHiddenItems // ignore: cast_nullable_to_non_nullable
 as bool,hideTimeoutProxies: null == hideTimeoutProxies ? _self.hideTimeoutProxies : hideTimeoutProxies // ignore: cast_nullable_to_non_nullable
@@ -3052,7 +3067,7 @@ $WallpaperPropsCopyWith<$Res> get wallpaper {
 /// @nodoc
 mixin _$ScriptProps {
 
- List<Script> get scripts;
+ String? get globalId; List<Script> get scripts;
 /// Create a copy of ScriptProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3066,20 +3081,20 @@ $ScriptPropsCopyWith<ScriptProps> get copyWith => _$ScriptPropsCopyWithImpl<Scri
 @override
 bool operator ==(Object other) {
   final _this = this as ScriptProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScriptProps&&const DeepCollectionEquality().equals(other.scripts, _this.scripts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScriptProps&&(identical(other.globalId, _this.globalId) || other.globalId == _this.globalId)&&const DeepCollectionEquality().equals(other.scripts, _this.scripts));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ScriptProps;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.scripts));
+  return Object.hash(runtimeType,_this.globalId,const DeepCollectionEquality().hash(_this.scripts));
 }
 
 @override
 String toString() {
   final _this = this as ScriptProps;
-  return 'ScriptProps(scripts: ${_this.scripts})';
+  return 'ScriptProps(globalId: ${_this.globalId}, scripts: ${_this.scripts})';
 }
 
 
@@ -3090,7 +3105,7 @@ abstract mixin class $ScriptPropsCopyWith<$Res>  {
   factory $ScriptPropsCopyWith(ScriptProps value, $Res Function(ScriptProps) _then) = _$ScriptPropsCopyWithImpl;
 @useResult
 $Res call({
- List<Script> scripts
+ String? globalId, List<Script> scripts
 });
 
 
@@ -3107,9 +3122,10 @@ class _$ScriptPropsCopyWithImpl<$Res>
 
 /// Create a copy of ScriptProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? scripts = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? globalId = freezed,Object? scripts = null,}) {
   return _then(ScriptProps(
-scripts: null == scripts ? _self.scripts : scripts // ignore: cast_nullable_to_non_nullable
+globalId: freezed == globalId ? _self.globalId : globalId // ignore: cast_nullable_to_non_nullable
+as String?,scripts: null == scripts ? _self.scripts : scripts // ignore: cast_nullable_to_non_nullable
 as List<Script>,
   ));
 }
@@ -3195,10 +3211,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Script> scripts)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? globalId,  List<Script> scripts)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScriptProps() when $default != null:
-return $default(_that.scripts);case _:
+return $default(_that.globalId,_that.scripts);case _:
   return orElse();
 
 }
@@ -3216,10 +3232,10 @@ return $default(_that.scripts);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Script> scripts)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? globalId,  List<Script> scripts)  $default,) {final _that = this;
 switch (_that) {
 case _ScriptProps():
-return $default(_that.scripts);case _:
+return $default(_that.globalId,_that.scripts);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3236,10 +3252,10 @@ return $default(_that.scripts);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Script> scripts)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? globalId,  List<Script> scripts)?  $default,) {final _that = this;
 switch (_that) {
 case _ScriptProps() when $default != null:
-return $default(_that.scripts);case _:
+return $default(_that.globalId,_that.scripts);case _:
   return null;
 
 }
@@ -3251,9 +3267,10 @@ return $default(_that.scripts);case _:
 @JsonSerializable()
 
 class _ScriptProps implements ScriptProps {
-  const _ScriptProps({ List<Script> scripts = const []}): _scripts = scripts;
+  const _ScriptProps({this.globalId,  List<Script> scripts = const []}): _scripts = scripts;
   factory _ScriptProps.fromJson(Map<String, dynamic> json) => _$ScriptPropsFromJson(json);
 
+@override final  String? globalId;
  final  List<Script> _scripts;
 @override@JsonKey() List<Script> get scripts {
   if (_scripts is EqualUnmodifiableListView) return _scripts;
@@ -3275,18 +3292,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScriptProps&&const DeepCollectionEquality().equals(other.scripts, _scripts));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScriptProps&&(identical(other.globalId, globalId) || other.globalId == globalId)&&const DeepCollectionEquality().equals(other.scripts, _scripts));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_scripts));
+    return Object.hash(runtimeType,globalId,const DeepCollectionEquality().hash(_scripts));
 }
 
 @override
 String toString() {
-    return 'ScriptProps(scripts: $scripts)';
+    return 'ScriptProps(globalId: $globalId, scripts: $scripts)';
 }
 
 
@@ -3297,7 +3314,7 @@ abstract mixin class _$ScriptPropsCopyWith<$Res> implements $ScriptPropsCopyWith
   factory _$ScriptPropsCopyWith(_ScriptProps value, $Res Function(_ScriptProps) _then) = __$ScriptPropsCopyWithImpl;
 @override @useResult
 $Res call({
- List<Script> scripts
+ String? globalId, List<Script> scripts
 });
 
 
@@ -3314,9 +3331,10 @@ class __$ScriptPropsCopyWithImpl<$Res>
 
 /// Create a copy of ScriptProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? scripts = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? globalId = freezed,Object? scripts = null,}) {
   return _then(_ScriptProps(
-scripts: null == scripts ? _self._scripts : scripts // ignore: cast_nullable_to_non_nullable
+globalId: freezed == globalId ? _self.globalId : globalId // ignore: cast_nullable_to_non_nullable
+as String?,scripts: null == scripts ? _self._scripts : scripts // ignore: cast_nullable_to_non_nullable
 as List<Script>,
   ));
 }

@@ -46,6 +46,7 @@ Map<String, dynamic> _$SpeedTestServerToJson(_SpeedTestServer instance) =>
 
 _SpeedTestState _$SpeedTestStateFromJson(Map<String, dynamic> json) =>
     _SpeedTestState(
+      proxy: json['proxy'] as String? ?? '',
       provider:
           $enumDecodeNullable(_$SpeedTestProviderEnumMap, json['provider']) ??
           SpeedTestProvider.apple,
@@ -81,6 +82,7 @@ _SpeedTestState _$SpeedTestStateFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$SpeedTestStateToJson(_SpeedTestState instance) =>
     <String, dynamic>{
+      'proxy': instance.proxy,
       'provider': _$SpeedTestProviderEnumMap[instance.provider]!,
       'protocol': instance.protocol,
       'fallback': instance.fallback,

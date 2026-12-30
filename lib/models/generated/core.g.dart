@@ -389,6 +389,8 @@ const _$ActionMethodEnumMap = {
   ActionMethod.getCoreStatus: 'getCoreStatus',
   ActionMethod.startSpeedTest: 'startSpeedTest',
   ActionMethod.cancelSpeedTest: 'cancelSpeedTest',
+  ActionMethod.startDownloadSpeedTest: 'startDownloadSpeedTest',
+  ActionMethod.cancelDownloadSpeedTest: 'cancelDownloadSpeedTest',
   ActionMethod.probeSpeedTest: 'probeSpeedTest',
   ActionMethod.getSpeedTestServers: 'getSpeedTestServers',
   ActionMethod.startStunTest: 'startStunTest',

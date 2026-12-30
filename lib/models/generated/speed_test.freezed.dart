@@ -583,7 +583,7 @@ as String,
 /// @nodoc
 mixin _$SpeedTestState {
 
- SpeedTestProvider get provider; String get protocol; bool get fallback;@JsonKey(name: 'exit-info') Map<String, dynamic>? get exitInfo; int get streams; int get duration; SpeedTestPhase get phase; double get progress; double get speed; bool get direct; SpeedTestOutbound? get outbound; SpeedTestServer? get server; double get latency; double get jitter; double get download; double get upload;@JsonKey(name: 'download-latency') double get downloadLatency;@JsonKey(name: 'upload-latency') double get uploadLatency; int get rpm; int get bytes; String get error;
+ String get proxy; SpeedTestProvider get provider; String get protocol; bool get fallback;@JsonKey(name: 'exit-info') Map<String, dynamic>? get exitInfo; int get streams; int get duration; SpeedTestPhase get phase; double get progress; double get speed; bool get direct; SpeedTestOutbound? get outbound; SpeedTestServer? get server; double get latency; double get jitter; double get download; double get upload;@JsonKey(name: 'download-latency') double get downloadLatency;@JsonKey(name: 'upload-latency') double get uploadLatency; int get rpm; int get bytes; String get error;
 /// Create a copy of SpeedTestState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -597,20 +597,20 @@ $SpeedTestStateCopyWith<SpeedTestState> get copyWith => _$SpeedTestStateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as SpeedTestState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SpeedTestState&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.protocol, _this.protocol) || other.protocol == _this.protocol)&&(identical(other.fallback, _this.fallback) || other.fallback == _this.fallback)&&const DeepCollectionEquality().equals(other.exitInfo, _this.exitInfo)&&(identical(other.streams, _this.streams) || other.streams == _this.streams)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.speed, _this.speed) || other.speed == _this.speed)&&(identical(other.direct, _this.direct) || other.direct == _this.direct)&&(identical(other.outbound, _this.outbound) || other.outbound == _this.outbound)&&(identical(other.server, _this.server) || other.server == _this.server)&&(identical(other.latency, _this.latency) || other.latency == _this.latency)&&(identical(other.jitter, _this.jitter) || other.jitter == _this.jitter)&&(identical(other.download, _this.download) || other.download == _this.download)&&(identical(other.upload, _this.upload) || other.upload == _this.upload)&&(identical(other.downloadLatency, _this.downloadLatency) || other.downloadLatency == _this.downloadLatency)&&(identical(other.uploadLatency, _this.uploadLatency) || other.uploadLatency == _this.uploadLatency)&&(identical(other.rpm, _this.rpm) || other.rpm == _this.rpm)&&(identical(other.bytes, _this.bytes) || other.bytes == _this.bytes)&&(identical(other.error, _this.error) || other.error == _this.error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SpeedTestState&&(identical(other.proxy, _this.proxy) || other.proxy == _this.proxy)&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.protocol, _this.protocol) || other.protocol == _this.protocol)&&(identical(other.fallback, _this.fallback) || other.fallback == _this.fallback)&&const DeepCollectionEquality().equals(other.exitInfo, _this.exitInfo)&&(identical(other.streams, _this.streams) || other.streams == _this.streams)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.speed, _this.speed) || other.speed == _this.speed)&&(identical(other.direct, _this.direct) || other.direct == _this.direct)&&(identical(other.outbound, _this.outbound) || other.outbound == _this.outbound)&&(identical(other.server, _this.server) || other.server == _this.server)&&(identical(other.latency, _this.latency) || other.latency == _this.latency)&&(identical(other.jitter, _this.jitter) || other.jitter == _this.jitter)&&(identical(other.download, _this.download) || other.download == _this.download)&&(identical(other.upload, _this.upload) || other.upload == _this.upload)&&(identical(other.downloadLatency, _this.downloadLatency) || other.downloadLatency == _this.downloadLatency)&&(identical(other.uploadLatency, _this.uploadLatency) || other.uploadLatency == _this.uploadLatency)&&(identical(other.rpm, _this.rpm) || other.rpm == _this.rpm)&&(identical(other.bytes, _this.bytes) || other.bytes == _this.bytes)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SpeedTestState;
-  return Object.hashAll([runtimeType,_this.provider,_this.protocol,_this.fallback,const DeepCollectionEquality().hash(_this.exitInfo),_this.streams,_this.duration,_this.phase,_this.progress,_this.speed,_this.direct,_this.outbound,_this.server,_this.latency,_this.jitter,_this.download,_this.upload,_this.downloadLatency,_this.uploadLatency,_this.rpm,_this.bytes,_this.error]);
+  return Object.hashAll([runtimeType,_this.proxy,_this.provider,_this.protocol,_this.fallback,const DeepCollectionEquality().hash(_this.exitInfo),_this.streams,_this.duration,_this.phase,_this.progress,_this.speed,_this.direct,_this.outbound,_this.server,_this.latency,_this.jitter,_this.download,_this.upload,_this.downloadLatency,_this.uploadLatency,_this.rpm,_this.bytes,_this.error]);
 }
 
 @override
 String toString() {
   final _this = this as SpeedTestState;
-  return 'SpeedTestState(provider: ${_this.provider}, protocol: ${_this.protocol}, fallback: ${_this.fallback}, exitInfo: ${_this.exitInfo}, streams: ${_this.streams}, duration: ${_this.duration}, phase: ${_this.phase}, progress: ${_this.progress}, speed: ${_this.speed}, direct: ${_this.direct}, outbound: ${_this.outbound}, server: ${_this.server}, latency: ${_this.latency}, jitter: ${_this.jitter}, download: ${_this.download}, upload: ${_this.upload}, downloadLatency: ${_this.downloadLatency}, uploadLatency: ${_this.uploadLatency}, rpm: ${_this.rpm}, bytes: ${_this.bytes}, error: ${_this.error})';
+  return 'SpeedTestState(proxy: ${_this.proxy}, provider: ${_this.provider}, protocol: ${_this.protocol}, fallback: ${_this.fallback}, exitInfo: ${_this.exitInfo}, streams: ${_this.streams}, duration: ${_this.duration}, phase: ${_this.phase}, progress: ${_this.progress}, speed: ${_this.speed}, direct: ${_this.direct}, outbound: ${_this.outbound}, server: ${_this.server}, latency: ${_this.latency}, jitter: ${_this.jitter}, download: ${_this.download}, upload: ${_this.upload}, downloadLatency: ${_this.downloadLatency}, uploadLatency: ${_this.uploadLatency}, rpm: ${_this.rpm}, bytes: ${_this.bytes}, error: ${_this.error})';
 }
 
 
@@ -621,7 +621,7 @@ abstract mixin class $SpeedTestStateCopyWith<$Res>  {
   factory $SpeedTestStateCopyWith(SpeedTestState value, $Res Function(SpeedTestState) _then) = _$SpeedTestStateCopyWithImpl;
 @useResult
 $Res call({
- SpeedTestProvider provider, String protocol, bool fallback,@JsonKey(name: 'exit-info') Map<String, dynamic>? exitInfo, int streams, int duration, SpeedTestPhase phase, double progress, double speed, bool direct, SpeedTestOutbound? outbound, SpeedTestServer? server, double latency, double jitter, double download, double upload,@JsonKey(name: 'download-latency') double downloadLatency,@JsonKey(name: 'upload-latency') double uploadLatency, int rpm, int bytes, String error
+ String proxy, SpeedTestProvider provider, String protocol, bool fallback,@JsonKey(name: 'exit-info') Map<String, dynamic>? exitInfo, int streams, int duration, SpeedTestPhase phase, double progress, double speed, bool direct, SpeedTestOutbound? outbound, SpeedTestServer? server, double latency, double jitter, double download, double upload,@JsonKey(name: 'download-latency') double downloadLatency,@JsonKey(name: 'upload-latency') double uploadLatency, int rpm, int bytes, String error
 });
 
 
@@ -638,9 +638,10 @@ class _$SpeedTestStateCopyWithImpl<$Res>
 
 /// Create a copy of SpeedTestState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? protocol = null,Object? fallback = null,Object? exitInfo = freezed,Object? streams = null,Object? duration = null,Object? phase = null,Object? progress = null,Object? speed = null,Object? direct = null,Object? outbound = freezed,Object? server = freezed,Object? latency = null,Object? jitter = null,Object? download = null,Object? upload = null,Object? downloadLatency = null,Object? uploadLatency = null,Object? rpm = null,Object? bytes = null,Object? error = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? proxy = null,Object? provider = null,Object? protocol = null,Object? fallback = null,Object? exitInfo = freezed,Object? streams = null,Object? duration = null,Object? phase = null,Object? progress = null,Object? speed = null,Object? direct = null,Object? outbound = freezed,Object? server = freezed,Object? latency = null,Object? jitter = null,Object? download = null,Object? upload = null,Object? downloadLatency = null,Object? uploadLatency = null,Object? rpm = null,Object? bytes = null,Object? error = null,}) {
   return _then(SpeedTestState(
-provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+proxy: null == proxy ? _self.proxy : proxy // ignore: cast_nullable_to_non_nullable
+as String,provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as SpeedTestProvider,protocol: null == protocol ? _self.protocol : protocol // ignore: cast_nullable_to_non_nullable
 as String,fallback: null == fallback ? _self.fallback : fallback // ignore: cast_nullable_to_non_nullable
 as bool,exitInfo: freezed == exitInfo ? _self.exitInfo : exitInfo // ignore: cast_nullable_to_non_nullable
@@ -770,10 +771,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SpeedTestProvider provider,  String protocol,  bool fallback, @JsonKey(name: 'exit-info')  Map<String, dynamic>? exitInfo,  int streams,  int duration,  SpeedTestPhase phase,  double progress,  double speed,  bool direct,  SpeedTestOutbound? outbound,  SpeedTestServer? server,  double latency,  double jitter,  double download,  double upload, @JsonKey(name: 'download-latency')  double downloadLatency, @JsonKey(name: 'upload-latency')  double uploadLatency,  int rpm,  int bytes,  String error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String proxy,  SpeedTestProvider provider,  String protocol,  bool fallback, @JsonKey(name: 'exit-info')  Map<String, dynamic>? exitInfo,  int streams,  int duration,  SpeedTestPhase phase,  double progress,  double speed,  bool direct,  SpeedTestOutbound? outbound,  SpeedTestServer? server,  double latency,  double jitter,  double download,  double upload, @JsonKey(name: 'download-latency')  double downloadLatency, @JsonKey(name: 'upload-latency')  double uploadLatency,  int rpm,  int bytes,  String error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SpeedTestState() when $default != null:
-return $default(_that.provider,_that.protocol,_that.fallback,_that.exitInfo,_that.streams,_that.duration,_that.phase,_that.progress,_that.speed,_that.direct,_that.outbound,_that.server,_that.latency,_that.jitter,_that.download,_that.upload,_that.downloadLatency,_that.uploadLatency,_that.rpm,_that.bytes,_that.error);case _:
+return $default(_that.proxy,_that.provider,_that.protocol,_that.fallback,_that.exitInfo,_that.streams,_that.duration,_that.phase,_that.progress,_that.speed,_that.direct,_that.outbound,_that.server,_that.latency,_that.jitter,_that.download,_that.upload,_that.downloadLatency,_that.uploadLatency,_that.rpm,_that.bytes,_that.error);case _:
   return orElse();
 
 }
@@ -791,10 +792,10 @@ return $default(_that.provider,_that.protocol,_that.fallback,_that.exitInfo,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SpeedTestProvider provider,  String protocol,  bool fallback, @JsonKey(name: 'exit-info')  Map<String, dynamic>? exitInfo,  int streams,  int duration,  SpeedTestPhase phase,  double progress,  double speed,  bool direct,  SpeedTestOutbound? outbound,  SpeedTestServer? server,  double latency,  double jitter,  double download,  double upload, @JsonKey(name: 'download-latency')  double downloadLatency, @JsonKey(name: 'upload-latency')  double uploadLatency,  int rpm,  int bytes,  String error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String proxy,  SpeedTestProvider provider,  String protocol,  bool fallback, @JsonKey(name: 'exit-info')  Map<String, dynamic>? exitInfo,  int streams,  int duration,  SpeedTestPhase phase,  double progress,  double speed,  bool direct,  SpeedTestOutbound? outbound,  SpeedTestServer? server,  double latency,  double jitter,  double download,  double upload, @JsonKey(name: 'download-latency')  double downloadLatency, @JsonKey(name: 'upload-latency')  double uploadLatency,  int rpm,  int bytes,  String error)  $default,) {final _that = this;
 switch (_that) {
 case _SpeedTestState():
-return $default(_that.provider,_that.protocol,_that.fallback,_that.exitInfo,_that.streams,_that.duration,_that.phase,_that.progress,_that.speed,_that.direct,_that.outbound,_that.server,_that.latency,_that.jitter,_that.download,_that.upload,_that.downloadLatency,_that.uploadLatency,_that.rpm,_that.bytes,_that.error);case _:
+return $default(_that.proxy,_that.provider,_that.protocol,_that.fallback,_that.exitInfo,_that.streams,_that.duration,_that.phase,_that.progress,_that.speed,_that.direct,_that.outbound,_that.server,_that.latency,_that.jitter,_that.download,_that.upload,_that.downloadLatency,_that.uploadLatency,_that.rpm,_that.bytes,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -811,10 +812,10 @@ return $default(_that.provider,_that.protocol,_that.fallback,_that.exitInfo,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SpeedTestProvider provider,  String protocol,  bool fallback, @JsonKey(name: 'exit-info')  Map<String, dynamic>? exitInfo,  int streams,  int duration,  SpeedTestPhase phase,  double progress,  double speed,  bool direct,  SpeedTestOutbound? outbound,  SpeedTestServer? server,  double latency,  double jitter,  double download,  double upload, @JsonKey(name: 'download-latency')  double downloadLatency, @JsonKey(name: 'upload-latency')  double uploadLatency,  int rpm,  int bytes,  String error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String proxy,  SpeedTestProvider provider,  String protocol,  bool fallback, @JsonKey(name: 'exit-info')  Map<String, dynamic>? exitInfo,  int streams,  int duration,  SpeedTestPhase phase,  double progress,  double speed,  bool direct,  SpeedTestOutbound? outbound,  SpeedTestServer? server,  double latency,  double jitter,  double download,  double upload, @JsonKey(name: 'download-latency')  double downloadLatency, @JsonKey(name: 'upload-latency')  double uploadLatency,  int rpm,  int bytes,  String error)?  $default,) {final _that = this;
 switch (_that) {
 case _SpeedTestState() when $default != null:
-return $default(_that.provider,_that.protocol,_that.fallback,_that.exitInfo,_that.streams,_that.duration,_that.phase,_that.progress,_that.speed,_that.direct,_that.outbound,_that.server,_that.latency,_that.jitter,_that.download,_that.upload,_that.downloadLatency,_that.uploadLatency,_that.rpm,_that.bytes,_that.error);case _:
+return $default(_that.proxy,_that.provider,_that.protocol,_that.fallback,_that.exitInfo,_that.streams,_that.duration,_that.phase,_that.progress,_that.speed,_that.direct,_that.outbound,_that.server,_that.latency,_that.jitter,_that.download,_that.upload,_that.downloadLatency,_that.uploadLatency,_that.rpm,_that.bytes,_that.error);case _:
   return null;
 
 }
@@ -826,9 +827,10 @@ return $default(_that.provider,_that.protocol,_that.fallback,_that.exitInfo,_tha
 @JsonSerializable()
 
 class _SpeedTestState implements SpeedTestState {
-  const _SpeedTestState({this.provider = SpeedTestProvider.apple, this.protocol = 'h1', this.fallback = false, @JsonKey(name: 'exit-info')  Map<String, dynamic>? exitInfo, this.streams = 6, this.duration = 10, this.phase = SpeedTestPhase.connecting, this.progress = 0, this.speed = 0, this.direct = false, this.outbound, this.server, this.latency = 0, this.jitter = 0, this.download = 0, this.upload = 0, @JsonKey(name: 'download-latency') this.downloadLatency = 0, @JsonKey(name: 'upload-latency') this.uploadLatency = 0, this.rpm = 0, this.bytes = 0, this.error = ''}): _exitInfo = exitInfo;
+  const _SpeedTestState({this.proxy = '', this.provider = SpeedTestProvider.apple, this.protocol = 'h1', this.fallback = false, @JsonKey(name: 'exit-info')  Map<String, dynamic>? exitInfo, this.streams = 6, this.duration = 10, this.phase = SpeedTestPhase.connecting, this.progress = 0, this.speed = 0, this.direct = false, this.outbound, this.server, this.latency = 0, this.jitter = 0, this.download = 0, this.upload = 0, @JsonKey(name: 'download-latency') this.downloadLatency = 0, @JsonKey(name: 'upload-latency') this.uploadLatency = 0, this.rpm = 0, this.bytes = 0, this.error = ''}): _exitInfo = exitInfo;
   factory _SpeedTestState.fromJson(Map<String, dynamic> json) => _$SpeedTestStateFromJson(json);
 
+@override@JsonKey() final  String proxy;
 @override@JsonKey() final  SpeedTestProvider provider;
 @override@JsonKey() final  String protocol;
 @override@JsonKey() final  bool fallback;
@@ -872,18 +874,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SpeedTestState&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.protocol, protocol) || other.protocol == protocol)&&(identical(other.fallback, fallback) || other.fallback == fallback)&&const DeepCollectionEquality().equals(other.exitInfo, _exitInfo)&&(identical(other.streams, streams) || other.streams == streams)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.direct, direct) || other.direct == direct)&&(identical(other.outbound, outbound) || other.outbound == outbound)&&(identical(other.server, server) || other.server == server)&&(identical(other.latency, latency) || other.latency == latency)&&(identical(other.jitter, jitter) || other.jitter == jitter)&&(identical(other.download, download) || other.download == download)&&(identical(other.upload, upload) || other.upload == upload)&&(identical(other.downloadLatency, downloadLatency) || other.downloadLatency == downloadLatency)&&(identical(other.uploadLatency, uploadLatency) || other.uploadLatency == uploadLatency)&&(identical(other.rpm, rpm) || other.rpm == rpm)&&(identical(other.bytes, bytes) || other.bytes == bytes)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SpeedTestState&&(identical(other.proxy, proxy) || other.proxy == proxy)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.protocol, protocol) || other.protocol == protocol)&&(identical(other.fallback, fallback) || other.fallback == fallback)&&const DeepCollectionEquality().equals(other.exitInfo, _exitInfo)&&(identical(other.streams, streams) || other.streams == streams)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.direct, direct) || other.direct == direct)&&(identical(other.outbound, outbound) || other.outbound == outbound)&&(identical(other.server, server) || other.server == server)&&(identical(other.latency, latency) || other.latency == latency)&&(identical(other.jitter, jitter) || other.jitter == jitter)&&(identical(other.download, download) || other.download == download)&&(identical(other.upload, upload) || other.upload == upload)&&(identical(other.downloadLatency, downloadLatency) || other.downloadLatency == downloadLatency)&&(identical(other.uploadLatency, uploadLatency) || other.uploadLatency == uploadLatency)&&(identical(other.rpm, rpm) || other.rpm == rpm)&&(identical(other.bytes, bytes) || other.bytes == bytes)&&(identical(other.error, error) || other.error == error));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,provider,protocol,fallback,const DeepCollectionEquality().hash(_exitInfo),streams,duration,phase,progress,speed,direct,outbound,server,latency,jitter,download,upload,downloadLatency,uploadLatency,rpm,bytes,error]);
+    return Object.hashAll([runtimeType,proxy,provider,protocol,fallback,const DeepCollectionEquality().hash(_exitInfo),streams,duration,phase,progress,speed,direct,outbound,server,latency,jitter,download,upload,downloadLatency,uploadLatency,rpm,bytes,error]);
 }
 
 @override
 String toString() {
-    return 'SpeedTestState(provider: $provider, protocol: $protocol, fallback: $fallback, exitInfo: $exitInfo, streams: $streams, duration: $duration, phase: $phase, progress: $progress, speed: $speed, direct: $direct, outbound: $outbound, server: $server, latency: $latency, jitter: $jitter, download: $download, upload: $upload, downloadLatency: $downloadLatency, uploadLatency: $uploadLatency, rpm: $rpm, bytes: $bytes, error: $error)';
+    return 'SpeedTestState(proxy: $proxy, provider: $provider, protocol: $protocol, fallback: $fallback, exitInfo: $exitInfo, streams: $streams, duration: $duration, phase: $phase, progress: $progress, speed: $speed, direct: $direct, outbound: $outbound, server: $server, latency: $latency, jitter: $jitter, download: $download, upload: $upload, downloadLatency: $downloadLatency, uploadLatency: $uploadLatency, rpm: $rpm, bytes: $bytes, error: $error)';
 }
 
 
@@ -894,7 +896,7 @@ abstract mixin class _$SpeedTestStateCopyWith<$Res> implements $SpeedTestStateCo
   factory _$SpeedTestStateCopyWith(_SpeedTestState value, $Res Function(_SpeedTestState) _then) = __$SpeedTestStateCopyWithImpl;
 @override @useResult
 $Res call({
- SpeedTestProvider provider, String protocol, bool fallback,@JsonKey(name: 'exit-info') Map<String, dynamic>? exitInfo, int streams, int duration, SpeedTestPhase phase, double progress, double speed, bool direct, SpeedTestOutbound? outbound, SpeedTestServer? server, double latency, double jitter, double download, double upload,@JsonKey(name: 'download-latency') double downloadLatency,@JsonKey(name: 'upload-latency') double uploadLatency, int rpm, int bytes, String error
+ String proxy, SpeedTestProvider provider, String protocol, bool fallback,@JsonKey(name: 'exit-info') Map<String, dynamic>? exitInfo, int streams, int duration, SpeedTestPhase phase, double progress, double speed, bool direct, SpeedTestOutbound? outbound, SpeedTestServer? server, double latency, double jitter, double download, double upload,@JsonKey(name: 'download-latency') double downloadLatency,@JsonKey(name: 'upload-latency') double uploadLatency, int rpm, int bytes, String error
 });
 
 
@@ -911,9 +913,10 @@ class __$SpeedTestStateCopyWithImpl<$Res>
 
 /// Create a copy of SpeedTestState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? protocol = null,Object? fallback = null,Object? exitInfo = freezed,Object? streams = null,Object? duration = null,Object? phase = null,Object? progress = null,Object? speed = null,Object? direct = null,Object? outbound = freezed,Object? server = freezed,Object? latency = null,Object? jitter = null,Object? download = null,Object? upload = null,Object? downloadLatency = null,Object? uploadLatency = null,Object? rpm = null,Object? bytes = null,Object? error = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? proxy = null,Object? provider = null,Object? protocol = null,Object? fallback = null,Object? exitInfo = freezed,Object? streams = null,Object? duration = null,Object? phase = null,Object? progress = null,Object? speed = null,Object? direct = null,Object? outbound = freezed,Object? server = freezed,Object? latency = null,Object? jitter = null,Object? download = null,Object? upload = null,Object? downloadLatency = null,Object? uploadLatency = null,Object? rpm = null,Object? bytes = null,Object? error = null,}) {
   return _then(_SpeedTestState(
-provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+proxy: null == proxy ? _self.proxy : proxy // ignore: cast_nullable_to_non_nullable
+as String,provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as SpeedTestProvider,protocol: null == protocol ? _self.protocol : protocol // ignore: cast_nullable_to_non_nullable
 as String,fallback: null == fallback ? _self.fallback : fallback // ignore: cast_nullable_to_non_nullable
 as bool,exitInfo: freezed == exitInfo ? _self._exitInfo : exitInfo // ignore: cast_nullable_to_non_nullable
