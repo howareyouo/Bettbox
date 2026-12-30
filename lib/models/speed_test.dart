@@ -36,6 +36,7 @@ abstract class SpeedTestServer with _$SpeedTestServer {
 @freezed
 abstract class SpeedTestState with _$SpeedTestState {
   const factory SpeedTestState({
+    @Default('') String proxy,
     @Default(SpeedTestProvider.apple) SpeedTestProvider provider,
     @Default('h1') String protocol,
     @Default(false) bool fallback,

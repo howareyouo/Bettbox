@@ -972,6 +972,8 @@
   "speedTestDownloadUrl": "Download URL",
   "speedTestDownloadUrlDesc": "File URL used for download speed testing",
   "speedTestConcurrencyDesc": "Nodes tested at once (1 = one by one)",
+  "speedTestStreamsPerNode": "Streams per node",
+  "speedTestStreamsPerNodeDesc": "Parallel connections used for each node download test",
   "speedTestMaxSize": "Max download size",
   "speedTestMaxSizeDesc": "Stop testing a node after downloading this much",
   "speedTestConnections": "Connections",

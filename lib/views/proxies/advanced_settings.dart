@@ -29,6 +29,7 @@ class ProxiesAdvancedSettings extends ConsumerWidget
               _ProxySpeedUrlItem(),
               _ProxySpeedDurationItem(),
               _ProxySpeedConcurrencyItem(),
+              _ProxySpeedStreamsItem(),
               _ProxySpeedMaxSizeItem(),
             ],
           ),
@@ -346,6 +347,39 @@ class _ProxySpeedConcurrencyItem extends ConsumerWidget {
             .updateState(
               (state) => state.copyWith(
                 proxySpeedTestConcurrency: value ?? proxySpeedDefaultConcurrency,
+              ),
+            );
+      },
+    );
+  }
+}
+
+class _ProxySpeedStreamsItem extends ConsumerWidget {
+  const _ProxySpeedStreamsItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(
+      proxiesStyleSettingProvider.select(
+        (state) => state.proxySpeedTestStreams,
+      ),
+    );
+    return _GroupTestItem(
+      icon: Icons.call_split_rounded,
+      title: appLocalizations.speedTestStreamsPerNode,
+      subtitle: appLocalizations.speedTestStreamsPerNodeDesc,
+      value: value,
+      presets: const [1, 2, 4, 8],
+      min: 1,
+      max: maxProxySpeedTestStreams,
+      suffixText: appLocalizations.speedTestStreamsPerNode,
+      textBuilder: (value) => '$value',
+      onChanged: (value) {
+        ref
+            .read(proxiesStyleSettingProvider.notifier)
+            .updateState(
+              (state) => state.copyWith(
+                proxySpeedTestStreams: value ?? defaultProxySpeedTestStreams,
               ),
             );
       },

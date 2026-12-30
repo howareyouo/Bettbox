@@ -60,11 +60,32 @@ double? validProxySpeed(ProxySpeedEntry? entry) {
   return speed != null && speed > 0 ? speed : null;
 }
 
+class SpeedTestCancelToken {
+  bool _cancelled = false;
+
+  bool get isCancelled => _cancelled;
+
+  void cancel() => _cancelled = true;
+}
+
+class _SpeedProgressListener with AppMessageListener {
+  final void Function(String proxyName, double bytesPerSecond) onProgress;
+
+  _SpeedProgressListener(this.onProgress);
+
+  @override
+  void onSpeedTest(SpeedTestState state) {
+    if (state.proxy.isEmpty || state.speed <= 0) return;
+    onProgress(state.proxy, state.speed / 8);
+  }
+}
+
 class SpeedTestCoordinator extends ChangeNotifier {
   SpeedTestCoordinator({
     Future<String> Function(String key)? readStore,
     Future<void> Function(String key, Map<String, double> data)? writeStore,
     Future<bool> Function()? isCoreReady,
+    Future<void> Function()? cancelDownloadSpeedTest,
   }) : _readStore =
            readStore ?? ((key) => clashCore.storeGet(StoreSpace.toolbox, key)),
        _writeStore =
@@ -81,6 +102,13 @@ class SpeedTestCoordinator extends ChangeNotifier {
              } catch (_) {
                return false;
              }
+           }),
+       _cancelDownloadSpeedTest =
+           cancelDownloadSpeedTest ??
+           (() async {
+             try {
+               await clashCore.cancelDownloadSpeedTest();
+             } catch (_) {}
            }) {
     proxyIdentityRegistry.addListener(_onIdentityRegistryChanged);
   }
@@ -91,6 +119,7 @@ class SpeedTestCoordinator extends ChangeNotifier {
   final Future<String> Function(String key) _readStore;
   final Future<void> Function(String key, Map<String, double> data) _writeStore;
   final Future<bool> Function() _isCoreReady;
+  final Future<void> Function() _cancelDownloadSpeedTest;
 
   String? _testingGroupName;
   int _epoch = 0;
@@ -104,7 +133,6 @@ class SpeedTestCoordinator extends ChangeNotifier {
   bool _restored = false;
   SpeedTestCancelToken? _cancelToken;
   final Set<SpeedTestCancelToken> _singleTokens = {};
-  bool _proxyHeld = false;
 
   String? get testingGroupName => _testingGroupName;
 
@@ -244,8 +272,7 @@ class SpeedTestCoordinator extends ChangeNotifier {
   Future<bool> run(
     String groupName,
     List<String> proxyNames,
-    Future<void> Function(SpeedTestCancelToken token, int epoch, int port)
-    action,
+    Future<void> Function(SpeedTestCancelToken token, int epoch) action,
   ) async {
     if (isTesting) {
       return false;
@@ -259,29 +286,31 @@ class SpeedTestCoordinator extends ChangeNotifier {
     _completedCount = 0;
     _totalCount = proxyNames.length;
     final token = SpeedTestCancelToken();
+    final cancelledSingles = _singleTokens.isNotEmpty;
     for (final single in _singleTokens) {
       single.cancel();
     }
     _singleTokens.clear();
+    if (cancelledSingles) {
+      await _cancelDownloadSpeedTest();
+    }
     _cancelToken = token;
     for (final name in proxyNames) {
       _entries[name] = (speed: null, running: true, failed: false);
     }
     _clearSingleSortFrozen();
     notifyListeners();
+    final listener = _SpeedProgressListener((proxyName, bytesPerSecond) {
+      if (!token.isCancelled && epoch == _epoch) {
+        updateProgress(proxyName, bytesPerSecond);
+      }
+    });
+    clashMessage.addListener(listener);
     try {
-      _proxyHeld = true;
-      final port = await clashCore.startToolProxy();
-      if (token.isCancelled || epoch != _epoch) {
-        return true;
-      }
-      if (port <= 0) {
-        _markAllFailed(proxyNames);
-        return false;
-      }
-      await action(token, epoch, port);
+      await action(token, epoch);
       return true;
     } finally {
+      clashMessage.removeListener(listener);
       if (epoch == _epoch) {
         _testingGroupName = null;
         _totalCount = 0;
@@ -298,15 +327,11 @@ class SpeedTestCoordinator extends ChangeNotifier {
         }
         notifyListeners();
       }
-      if (_proxyHeld) {
-        _proxyHeld = false;
-        unawaited(clashCore.stopToolProxy());
-      }
     }
   }
 
   void updateProgress(String name, double speed) {
-    if (!_entries.containsKey(name)) return;
+    if (_entries[name]?.running != true) return;
     _entries[name] = (speed: speed, running: true, failed: false);
     notifyListeners();
   }
@@ -342,12 +367,6 @@ class SpeedTestCoordinator extends ChangeNotifier {
     if (_entries.remove(name) != null) notifyListeners();
   }
 
-  void _markAllFailed(List<String> names) {
-    for (final name in names) {
-      setSpeed(name, null, failed: true);
-    }
-  }
-
   void _clearSingleSortFrozen([String? name]) {
     if (name != null) {
       if (_singleSortFrozen.remove(name) != null) notifyListeners();
@@ -361,7 +380,7 @@ class SpeedTestCoordinator extends ChangeNotifier {
 
   Future<bool> runSingle(
     String name,
-    Future<void> Function(SpeedTestCancelToken token, int port) action,
+    Future<void> Function(SpeedTestCancelToken token) action,
   ) async {
     if (isTesting || _entries[name]?.running == true) {
       return false;
@@ -377,22 +396,19 @@ class SpeedTestCoordinator extends ChangeNotifier {
         : (speed: previous.speed, running: false, failed: previous.failed);
     _singleTokens.add(token);
     setSpeed(name, null, running: true);
-    var startedPort = false;
-    try {
-      final port = await clashCore.startToolProxy();
-      startedPort = true;
-      if (token.isCancelled || _entries[name]?.running != true) return false;
-      if (port <= 0) {
-        _clearSingleSortFrozen(name);
-        setSpeed(name, null, failed: true);
-        return false;
+    final listener = _SpeedProgressListener((proxyName, bytesPerSecond) {
+      if (!token.isCancelled && proxyName == name) {
+        updateProgress(name, bytesPerSecond);
       }
-      await action(token, port);
+    });
+    clashMessage.addListener(listener);
+    try {
+      await action(token);
       return true;
     } finally {
+      clashMessage.removeListener(listener);
       _singleTokens.remove(token);
       _clearSingleSortFrozen(name);
-      if (startedPort) unawaited(clashCore.stopToolProxy());
       final entry = _entries[name];
       if (entry != null && entry.running) {
         _entries[name] = (
@@ -419,6 +435,7 @@ class SpeedTestCoordinator extends ChangeNotifier {
     _completedCount = 0;
     _totalCount = 0;
     _entries.clear();
+    unawaited(_cancelDownloadSpeedTest());
     if (hadState) notifyListeners();
   }
 }
@@ -694,27 +711,33 @@ int _proxySpeedTestMaxBytes(ProxiesStyle style) {
   return style.proxySpeedTestMaxSize.clamp(1, 4096) * 1024 * 1024;
 }
 
+int _proxySpeedTestStreams(ProxiesStyle style) {
+  return style.proxySpeedTestStreams.clamp(1, maxProxySpeedTestStreams);
+}
+
 Future<void> _measureAndRecordProxySpeed({
   required String name,
-  required SpeedTestCancelToken token,
-  required int port,
   required ProxiesStyle style,
   required bool Function() isCancelled,
 }) async {
   try {
-    final speed = await measureDownloadSpeed(
+    final state = await clashCore.downloadSpeedTest(
+      proxy: name,
       url: _proxySpeedTestUrl(style),
-      proxy: clashCore.toolProxyRoute(name, port),
-      timeout: _proxySpeedTestDuration(style),
+      duration: _proxySpeedTestDuration(style).inSeconds,
       maxBytes: _proxySpeedTestMaxBytes(style),
-      cancelToken: token,
-      onProgress: (liveSpeed) {
-        if (!isCancelled()) {
-          speedTestCoordinator.updateProgress(name, liveSpeed);
-        }
-      },
+      streams: _proxySpeedTestStreams(style),
     );
-    if (!isCancelled()) speedTestCoordinator.setSpeed(name, speed);
+    final speed = state == null || state.error.isNotEmpty
+        ? null
+        : state.download / 8;
+    if (!isCancelled()) {
+      speedTestCoordinator.setSpeed(
+        name,
+        speed != null && speed > 0 ? speed : null,
+        failed: speed == null || speed <= 0,
+      );
+    }
   } catch (_) {
     if (!isCancelled()) {
       speedTestCoordinator.setSpeed(name, null, failed: true);
@@ -728,11 +751,9 @@ Future<void> proxySpeedTest(Proxy proxy) async {
   final name = _resolvedSpeedTestProxyName(proxy);
   if (name == null) return;
   final style = globalState.config.proxiesStyle;
-  await speedTestCoordinator.runSingle(name, (token, port) async {
+  await speedTestCoordinator.runSingle(name, (token) async {
     await _measureAndRecordProxySpeed(
       name: name,
-      token: token,
-      port: port,
       style: style,
       isCancelled: () => token.isCancelled,
     );
@@ -773,19 +794,16 @@ Future<void> speedTest(
 }
 
 Future<void> _runSpeedTestBatch(String groupName, List<String> names) async {
-  await speedTestCoordinator.run(groupName, names, (token, epoch, port) async {
+  await speedTestCoordinator.run(groupName, names, (token, epoch) async {
     final style = globalState.config.proxiesStyle;
     bool isCancelled() =>
         token.isCancelled || epoch != speedTestCoordinator.epoch;
     await runSpeedTestQueue<String>(
       items: names,
-      token: token,
       isCancelled: isCancelled,
       concurrency: style.proxySpeedTestConcurrency.clamp(1, 32),
-      task: (name, _) => _measureAndRecordProxySpeed(
+      task: (name) => _measureAndRecordProxySpeed(
         name: name,
-        token: token,
-        port: port,
         style: style,
         isCancelled: isCancelled,
       ),

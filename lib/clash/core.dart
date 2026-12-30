@@ -632,6 +632,29 @@ class ClashCore {
     await clashInterface.cancelSpeedTest();
   }
 
+  Future<SpeedTestState?> downloadSpeedTest({
+    required String proxy,
+    required String url,
+    required int duration,
+    required int maxBytes,
+    required int streams,
+  }) async {
+    final value = await clashInterface.startDownloadSpeedTest(
+      json.encode({
+        'proxy': proxy,
+        'url': url,
+        'duration': duration,
+        'max-bytes': maxBytes,
+        'streams': streams,
+      }),
+    );
+    return _decodeSpeedTestState(value);
+  }
+
+  Future<void> cancelDownloadSpeedTest() async {
+    await clashInterface.cancelDownloadSpeedTest();
+  }
+
   Future<StunTestState?> startStunTest({
     required String server,
     required String proxy,

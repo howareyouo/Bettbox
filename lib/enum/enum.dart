@@ -291,6 +291,8 @@ enum ActionMethod {
   getCoreStatus,
   startSpeedTest,
   cancelSpeedTest,
+  startDownloadSpeedTest,
+  cancelDownloadSpeedTest,
   probeSpeedTest,
   getSpeedTestServers,
   startStunTest,

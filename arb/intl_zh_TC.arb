@@ -973,6 +973,8 @@
   "speedTestDownloadUrl": "下載網址",
   "speedTestDownloadUrlDesc": "測速時下載的檔案網址",
   "speedTestConcurrencyDesc": "同時測速的節點數（1 為逐個測試）",
+  "speedTestStreamsPerNode": "每節點流數",
+  "speedTestStreamsPerNodeDesc": "每個節點測速使用的並發連線數",
   "speedTestMaxSize": "單節點最大下載量",
   "speedTestMaxSizeDesc": "單個節點測速達到此大小後停止",
   "speedTestConnections": "連線方式",

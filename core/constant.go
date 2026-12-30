@@ -139,6 +139,8 @@ const (
 	clearLogsMethod                      Method = "clearLogs"
 	startSpeedTestMethod                 Method = "startSpeedTest"
 	cancelSpeedTestMethod                Method = "cancelSpeedTest"
+	startDownloadSpeedTestMethod         Method = "startDownloadSpeedTest"
+	cancelDownloadSpeedTestMethod        Method = "cancelDownloadSpeedTest"
 	probeSpeedTestMethod                 Method = "probeSpeedTest"
 	getSpeedTestServersMethod            Method = "getSpeedTestServers"
 	startStunTestMethod                  Method = "startStunTest"

@@ -412,7 +412,7 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage>
 
   @override
   void onSpeedTest(SpeedTestState state) {
-    if (!_testing || !mounted) return;
+    if (!_testing || !mounted || state.proxy.isNotEmpty) return;
     setState(() {
       _state = state.copyWith(
         exitInfo: _probe?.exitInfo,

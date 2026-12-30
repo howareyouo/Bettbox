@@ -84,6 +84,7 @@ var (
 var (
 	errSpeedTestBlocked       = errors.New("speed test blocked")
 	errSpeedTestProxyNotFound = errors.New("speed test proxy not found")
+	errSpeedTestLimit         = errors.New("speed test limit reached")
 )
 
 var (
@@ -114,6 +115,8 @@ type SpeedTestParams struct {
 	Streams      int                 `json:"streams"`
 	UseSystemDns bool                `json:"use-system-dns"`
 	Server       *speedtestNetServer `json:"server"`
+	URL          string              `json:"url"`
+	MaxBytes     int64               `json:"max-bytes"`
 }
 
 type SpeedTestOutbound struct {
@@ -132,6 +135,7 @@ type SpeedTestServer struct {
 }
 
 type SpeedTestState struct {
+	Proxy           string             `json:"proxy"`
 	Provider        string             `json:"provider"`
 	Protocol        string             `json:"protocol"`
 	Fallback        bool               `json:"fallback"`
@@ -169,19 +173,21 @@ type speedSample struct {
 }
 
 type speedTester struct {
-	params    SpeedTestParams
-	direct    bool
-	client    *http.Client
-	probe     *http.Client
-	latency   *http.Client
-	load      []*http.Client
-	closers   []func()
-	firstMeta atomic.Pointer[constant.Metadata]
-	firstInfo atomic.Pointer[statistic.TrackerInfo]
-	bytes     atomic.Int64
-	mu        sync.RWMutex
-	state     SpeedTestState
-	prepare   func(ctx context.Context, t *speedTester) (*speedTestTarget, error)
+	params     SpeedTestParams
+	direct     bool
+	client     *http.Client
+	probe      *http.Client
+	latency    *http.Client
+	load       []*http.Client
+	closers    []func()
+	firstMeta  atomic.Pointer[constant.Metadata]
+	firstInfo  atomic.Pointer[statistic.TrackerInfo]
+	bytes      atomic.Int64
+	maxBytes   int64
+	loadCancel context.CancelFunc
+	mu         sync.RWMutex
+	state      SpeedTestState
+	prepare    func(ctx context.Context, t *speedTester) (*speedTestTarget, error)
 }
 
 var (
@@ -252,6 +258,50 @@ func HandleCancelSpeedTest() bool {
 	return true
 }
 
+var (
+	speedTestLeases    = map[uint64]context.CancelFunc{}
+	speedTestLeaseNext uint64
+)
+
+func HandleStartDownloadSpeedTest(paramsString string) string {
+	params := SpeedTestParams{}
+	_ = json.Unmarshal([]byte(paramsString), &params)
+	ctx, cancel := context.WithCancel(context.Background())
+	speedTestLock.Lock()
+	speedTestLeaseNext++
+	lease := speedTestLeaseNext
+	speedTestLeases[lease] = cancel
+	speedTestLock.Unlock()
+
+	tester := newSpeedTester(params, !coreRunning())
+	tester.run(ctx, func(state SpeedTestState) {
+		notify(MessageSpeedTest, state)
+	})
+	speedTestLock.Lock()
+	_, current := speedTestLeases[lease]
+	delete(speedTestLeases, lease)
+	speedTestLock.Unlock()
+	if !current {
+		tester.update(func(state *SpeedTestState) {
+			state.Error = speedTestErrorCancelled
+		})
+	}
+	cancel()
+	releaseToolMemory()
+	data, _ := json.Marshal(tester.snapshot())
+	return string(data)
+}
+
+func HandleCancelDownloadSpeedTest() bool {
+	speedTestLock.Lock()
+	defer speedTestLock.Unlock()
+	for lease, cancel := range speedTestLeases {
+		cancel()
+		delete(speedTestLeases, lease)
+	}
+	return true
+}
+
 func ObserveSpeedTestTracker(info *statistic.TrackerInfo) {
 	if info.Metadata == nil || info.Metadata.InName != speedTestInbound {
 		return
@@ -270,8 +320,12 @@ func newSpeedTester(params SpeedTestParams, direct bool) *speedTester {
 	if params.Duration <= 0 {
 		params.Duration = 10
 	}
-	if params.Duration > 30 {
-		params.Duration = 30
+	maxDuration := 30
+	if params.URL != "" {
+		maxDuration = 600
+	}
+	if params.Duration > maxDuration {
+		params.Duration = maxDuration
 	}
 	if params.Streams <= 0 {
 		params.Streams = speedTestStreams
@@ -287,17 +341,22 @@ func newSpeedTester(params SpeedTestParams, direct bool) *speedTester {
 	if direct {
 		params.Proxy = ""
 	}
+	state := SpeedTestState{
+		Provider: params.Provider,
+		Protocol: speedTestProtocolTCP,
+		Streams:  params.Streams,
+		Duration: params.Duration,
+		Phase:    speedTestPhaseConnecting,
+		Direct:   direct,
+	}
+	if params.URL != "" {
+		state.Proxy = params.Proxy
+	}
 	t := &speedTester{
-		params: params,
-		direct: direct,
-		state: SpeedTestState{
-			Provider: params.Provider,
-			Protocol: speedTestProtocolTCP,
-			Streams:  params.Streams,
-			Duration: params.Duration,
-			Phase:    speedTestPhaseConnecting,
-			Direct:   direct,
-		},
+		params:   params,
+		direct:   direct,
+		maxBytes: params.MaxBytes,
+		state:    state,
 	}
 	switch params.Provider {
 	case "cloudflare":
@@ -582,7 +641,26 @@ func (t *speedTester) fetchExitIP(ctx context.Context, target *speedTestTarget) 
 	return ""
 }
 
+func (t *speedTester) executeDownload(ctx context.Context) error {
+	t.setPhase(speedTestPhaseDownload)
+	target := &speedTestTarget{downloadURL: t.params.URL}
+	speed, _ := t.measureLoad(ctx, target, t.downloadWorker(target.downloadURL))
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	if speed <= 0 {
+		return errSpeedTestBlocked
+	}
+	t.update(func(state *SpeedTestState) {
+		state.Download = speed
+	})
+	return nil
+}
+
 func (t *speedTester) execute(ctx context.Context) error {
+	if t.params.URL != "" {
+		return t.executeDownload(ctx)
+	}
 	target, err := t.resolveTarget(ctx)
 	if err != nil {
 		return err
@@ -1089,7 +1167,7 @@ func (t *speedTester) downloadWorker(url string) func(context.Context, *http.Cli
 		}
 		bufPtr := speedBufferPool.Get().(*[]byte)
 		defer speedBufferPool.Put(bufPtr)
-		c := &speedCounter{counter: counter, total: &t.bytes}
+		c := &speedCounter{counter: counter, total: &t.bytes, limit: t.maxBytes, cancel: t.loadCancel}
 		_, err = io.CopyBuffer(c, resp.Body, *bufPtr)
 		return err
 	}
@@ -1119,19 +1197,28 @@ func (t *speedTester) uploadWorker(url string) func(context.Context, *http.Clien
 }
 
 func (t *speedTester) measureLoad(ctx context.Context, target *speedTestTarget, worker func(context.Context, *http.Client, *atomic.Int64) error) (float64, []float64) {
-	_, _, _ = t.latencyOnce(ctx, t.probe, target.latencyURL)
+	if target.latencyURL != "" {
+		_, _, _ = t.latencyOnce(ctx, t.probe, target.latencyURL)
+	}
 	duration := time.Duration(t.params.Duration) * time.Second
 	loadCtx, cancel := context.WithTimeout(ctx, duration)
 	defer cancel()
+	t.loadCancel = cancel
 
 	counter := &atomic.Int64{}
 	var wg sync.WaitGroup
 	var failures atomic.Int32
+	active := int32(t.params.Streams)
 	for i := 0; i < t.params.Streams; i++ {
 		client := t.load[i%len(t.load)]
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			defer func() {
+				if atomic.AddInt32(&active, -1) == 0 {
+					cancel()
+				}
+			}()
 			for loadCtx.Err() == nil {
 				if err := worker(loadCtx, client, counter); err != nil && loadCtx.Err() == nil {
 					if failures.Add(1) > int32(t.params.Streams*3) {
@@ -1145,22 +1232,24 @@ func (t *speedTester) measureLoad(ctx context.Context, target *speedTestTarget, 
 
 	expectedLoaded := int(duration/speedTestLoadedInterval) + 4
 	loaded := make([]float64, 0, expectedLoaded)
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		ticker := time.NewTicker(speedTestLoadedInterval)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-loadCtx.Done():
-				return
-			case <-ticker.C:
-				if rtt, _, err := t.latencyOnce(loadCtx, t.probe, target.latencyURL); err == nil {
-					loaded = append(loaded, rtt)
+	if target.latencyURL != "" {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			ticker := time.NewTicker(speedTestLoadedInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-loadCtx.Done():
+					return
+				case <-ticker.C:
+					if rtt, _, err := t.latencyOnce(loadCtx, t.probe, target.latencyURL); err == nil {
+						loaded = append(loaded, rtt)
+					}
 				}
 			}
-		}
-	}()
+		}()
+	}
 
 	start := time.Now()
 	expectedSamples := int(duration/speedTestSampleInterval) + 4
@@ -1173,6 +1262,9 @@ sampling:
 		case <-loadCtx.Done():
 			break sampling
 		case <-ticker.C:
+			if t.maxBytes > 0 && counter.Load() >= t.maxBytes {
+				break sampling
+			}
 			sample := speedSample{at: time.Since(start), bytes: counter.Load()}
 			samples = append(samples, sample)
 			speed := windowSpeed(samples, time.Second)
@@ -1194,11 +1286,18 @@ sampling:
 type speedCounter struct {
 	counter *atomic.Int64
 	total   *atomic.Int64
+	limit   int64
+	cancel  context.CancelFunc
+	once    sync.Once
 }
 
 func (c *speedCounter) Write(p []byte) (int, error) {
 	c.counter.Add(int64(len(p)))
-	c.total.Add(int64(len(p)))
+	total := c.total.Add(int64(len(p)))
+	if c.limit > 0 && total >= c.limit {
+		c.once.Do(c.cancel)
+		return 0, errSpeedTestLimit
+	}
 	return len(p), nil
 }
 
@@ -1270,6 +1369,10 @@ func stableSpeed(samples []speedSample) float64 {
 		}
 	}
 	elapsed := (last.at - first.at).Seconds()
+	if elapsed <= 0 {
+		first = samples[0]
+		elapsed = (last.at - first.at).Seconds()
+	}
 	if elapsed <= 0 {
 		return 0
 	}

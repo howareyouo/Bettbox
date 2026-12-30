@@ -21,6 +21,7 @@ void main() {
         readStore: readStore,
         writeStore: writeStore,
         isCoreReady: () async => true,
+      cancelDownloadSpeedTest: () async {},
       );
       await first.ensureLoaded();
       first.setSpeed('node-a', null, running: true);
@@ -37,6 +38,7 @@ void main() {
         readStore: readStore,
         writeStore: writeStore,
         isCoreReady: () async => true,
+      cancelDownloadSpeedTest: () async {},
       );
       await second.ensureLoaded();
       expect(second.entryOf('node-a')?.speed, closeTo(5 * 1024 * 1024, 1));
@@ -48,6 +50,7 @@ void main() {
         readStore: readStore,
         writeStore: writeStore,
         isCoreReady: () async => true,
+      cancelDownloadSpeedTest: () async {},
       );
       await third.ensureLoaded();
       expect(third.entryOf('node-a'), isNull);
@@ -58,6 +61,7 @@ void main() {
     readStore: (_) async => '',
     writeStore: (_, _) async {},
     isCoreReady: () async => true,
+    cancelDownloadSpeedTest: () async {},
   );
 
   test('tracks completed speed test count and resets on cancel', () {
@@ -140,6 +144,7 @@ void main() {
         readStore: (key) async => store[key] ?? '',
         writeStore: (key, data) async => store[key] = json.encode(data),
         isCoreReady: () async => true,
+      cancelDownloadSpeedTest: () async {},
       );
       await coordinator.ensureLoaded();
 
@@ -164,6 +169,7 @@ void main() {
         readStore: (key) async => store[key] ?? '',
         writeStore: (key, data) async => store[key] = json.encode(data),
         isCoreReady: () async => true,
+      cancelDownloadSpeedTest: () async {},
       );
       await restarted.ensureLoaded();
       expect(restarted.entryOf('New Name')?.speed, 1024);
@@ -177,6 +183,7 @@ void main() {
       final persisted = <String, double>{'node-old': 3 * 1024 * 1024.0};
       final coordinator = SpeedTestCoordinator(
         isCoreReady: () async => coreReady,
+        cancelDownloadSpeedTest: () async {},
         readStore: (_) async => json.encode(persisted),
         writeStore: (_, data) async {
           persisted
@@ -195,6 +202,7 @@ void main() {
 
       final secondCoordinator = SpeedTestCoordinator(
         isCoreReady: () async => true,
+        cancelDownloadSpeedTest: () async {},
         readStore: (_) async => json.encode({'node-old': 3 * 1024 * 1024.0}),
         writeStore: (_, data) async {
           persisted

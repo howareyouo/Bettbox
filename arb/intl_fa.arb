@@ -973,6 +973,8 @@
   "speedTestDownloadUrl": "آدرس دانلود",
   "speedTestDownloadUrlDesc": "آدرس فایل برای تست سرعت دانلود",
   "speedTestConcurrencyDesc": "تعداد همزمان (۱ یعنی یکی‌یکی)",
+  "speedTestStreamsPerNode": "جریان به ازای هر گره",
+  "speedTestStreamsPerNodeDesc": "اتصال‌های موازی برای تست هر گره",
   "speedTestMaxSize": "حداکثر حجم دانلود",
   "speedTestMaxSizeDesc": "پس از دانلود این حجم تست متوقف می‌شود",
   "speedTestConnections": "اتصالات",

@@ -102,6 +102,10 @@ mixin ClashInterface {
 
   FutureOr<bool> cancelSpeedTest();
 
+  Future<String> startDownloadSpeedTest(String params);
+
+  FutureOr<bool> cancelDownloadSpeedTest();
+
   Future<String> probeSpeedTest(String params);
 
   Future<String> getSpeedTestServers(String params);
@@ -762,6 +766,20 @@ abstract class ClashHandlerInterface with ClashInterface {
   @override
   FutureOr<bool> cancelSpeedTest() {
     return invoke<bool>(method: ActionMethod.cancelSpeedTest);
+  }
+
+  @override
+  Future<String> startDownloadSpeedTest(String params) {
+    return invoke<String>(
+      method: ActionMethod.startDownloadSpeedTest,
+      data: params,
+      timeout: const Duration(minutes: 11),
+    );
+  }
+
+  @override
+  FutureOr<bool> cancelDownloadSpeedTest() {
+    return invoke<bool>(method: ActionMethod.cancelDownloadSpeedTest);
   }
 
   @override

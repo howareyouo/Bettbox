@@ -973,6 +973,8 @@
   "speedTestDownloadUrl": "ダウンロードURL",
   "speedTestDownloadUrlDesc": "速度テストに使用するファイルのURL",
   "speedTestConcurrencyDesc": "同時テスト数（1で1つずつテスト）",
+  "speedTestStreamsPerNode": "ノードごとのストリーム数",
+  "speedTestStreamsPerNodeDesc": "各ノードのテストに使用する並行接続数",
   "speedTestMaxSize": "ノードごとの最大ダウンロード量",
   "speedTestMaxSizeDesc": "このサイズに達したらテストを終了",
   "speedTestConnections": "接続方式",

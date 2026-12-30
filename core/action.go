@@ -208,6 +208,13 @@ func handleAction(action *Action, result ActionResult) {
 	case cancelSpeedTestMethod:
 		result.success(toolbox.HandleCancelSpeedTest())
 		return
+	case startDownloadSpeedTestMethod:
+		data := action.Data.(string)
+		result.success(toolbox.HandleStartDownloadSpeedTest(data))
+		return
+	case cancelDownloadSpeedTestMethod:
+		result.success(toolbox.HandleCancelDownloadSpeedTest())
+		return
 	case startStunTestMethod:
 		data := action.Data.(string)
 		result.success(toolbox.HandleStartStunTest(data))

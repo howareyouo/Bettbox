@@ -973,6 +973,8 @@
   "speedTestDownloadUrl": "다운로드 URL",
   "speedTestDownloadUrlDesc": "속도 측정에 사용하는 파일 URL",
   "speedTestConcurrencyDesc": "동시 테스트 수(1이면 하나씩 테스트)",
+  "speedTestStreamsPerNode": "노드당 스트림 수",
+  "speedTestStreamsPerNodeDesc": "노드별 테스트에 사용하는 병렬 연결 수",
   "speedTestMaxSize": "노드당 최대 다운로드 크기",
   "speedTestMaxSizeDesc": "이 크기에 도달하면 측정 종료",
   "speedTestConnections": "연결 방식",

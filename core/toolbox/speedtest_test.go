@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -527,5 +528,193 @@ func TestSpeedTesterProbeFetchesExitInfo(t *testing.T) {
 	failing.probeOnly(context.Background())
 	if state := failing.snapshot(); state.ExitInfo != nil || state.Error != "" {
 		t.Fatalf("unreachable api must not fail the probe: %+v", state)
+	}
+}
+
+func newDownloadSpeedTestServer(t *testing.T) *httptest.Server {
+	chunk := make([]byte, 32*1024)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for range 64 {
+			if _, err := w.Write(chunk); err != nil {
+				return
+			}
+		}
+	}))
+	t.Cleanup(server.Close)
+	return server
+}
+
+func TestSpeedTesterDownloadOnlyUsesURLAndMaxBytes(t *testing.T) {
+	server := newDownloadSpeedTestServer(t)
+	maxBytes := int64(128 * 1024)
+	tester := newSpeedTester(SpeedTestParams{
+		Proxy:    "node-a",
+		URL:      server.URL + "/download",
+		Duration: 5,
+		Streams:  2,
+		MaxBytes: maxBytes,
+	}, true)
+	tester.run(context.Background(), func(SpeedTestState) {})
+	state := tester.snapshot()
+	if state.Error != "" || state.Phase != speedTestPhaseDone {
+		t.Fatalf("unexpected state %+v", state)
+	}
+	if state.Download <= 0 || state.Server != nil {
+		t.Fatalf("download-only state missing fields %+v", state)
+	}
+	if state.Bytes < maxBytes || state.Bytes > maxBytes+4*32*1024 {
+		t.Fatalf("bytes %d outside limit %d", state.Bytes, maxBytes)
+	}
+}
+
+func TestSpeedTesterDownloadOnlyBlocked(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	t.Cleanup(server.Close)
+	tester := newSpeedTester(SpeedTestParams{URL: server.URL + "/missing", Duration: 1}, true)
+	tester.run(context.Background(), func(SpeedTestState) {})
+	if state := tester.snapshot(); state.Error != speedTestErrorBlocked {
+		t.Fatalf("error = %q, want blocked", state.Error)
+	}
+}
+
+func TestSpeedTesterDownloadOnlyKeepsSpeedWhenDurationEnds(t *testing.T) {
+	// A node that does not reach MaxBytes must still report the measured
+	// speed instead of being discarded as blocked (old Dart semantics).
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		chunk := make([]byte, 16*1024)
+		flusher, _ := w.(http.Flusher)
+		for {
+			if _, err := w.Write(chunk); err != nil {
+				return
+			}
+			if flusher != nil {
+				flusher.Flush()
+			}
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(40 * time.Millisecond):
+			}
+		}
+	}))
+	t.Cleanup(slow.Close)
+	tester := newSpeedTester(SpeedTestParams{
+		Proxy:    "node-a",
+		URL:      slow.URL,
+		Duration: 1,
+		Streams:  1,
+		MaxBytes: 32 * 1024 * 1024,
+	}, true)
+	tester.run(context.Background(), func(SpeedTestState) {})
+	state := tester.snapshot()
+	if state.Error != "" || state.Download <= 0 || state.Bytes >= 32*1024*1024 {
+		t.Fatalf("unexpected state %+v", state)
+	}
+}
+
+func TestHandleDownloadSpeedTestsRunConcurrently(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		chunk := make([]byte, 16*1024)
+		flusher, _ := w.(http.Flusher)
+		deadline := time.Now().Add(600 * time.Millisecond)
+		for time.Now().Before(deadline) {
+			if _, err := w.Write(chunk); err != nil {
+				return
+			}
+			if flusher != nil {
+				flusher.Flush()
+			}
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(40 * time.Millisecond):
+			}
+		}
+	}))
+	t.Cleanup(server.Close)
+	params, _ := json.Marshal(SpeedTestParams{URL: server.URL, Duration: 1})
+	const count = 6
+	results := make(chan SpeedTestState, count)
+	for range count {
+		go func() {
+			var result SpeedTestState
+			_ = json.Unmarshal([]byte(HandleStartDownloadSpeedTest(string(params))), &result)
+			results <- result
+		}()
+	}
+	for range count {
+		select {
+		case result := <-results:
+			if result.Error != "" || result.Download <= 0 || result.Phase != speedTestPhaseDone {
+				t.Fatalf("concurrent download test cancelled or failed: %+v", result)
+			}
+		case <-time.After(4 * time.Second):
+			t.Fatal("concurrent download tests did not finish")
+		}
+	}
+}
+
+func TestHandleDownloadSpeedTestRunsAndCancels(t *testing.T) {
+	server := newDownloadSpeedTestServer(t)
+	params, _ := json.Marshal(SpeedTestParams{URL: server.URL, Duration: 1})
+	var state SpeedTestState
+	if err := json.Unmarshal([]byte(HandleStartDownloadSpeedTest(string(params))), &state); err != nil {
+		t.Fatal(err)
+	}
+	if state.Error != "" || state.Download <= 0 || state.Phase != speedTestPhaseDone {
+		t.Fatalf("unexpected state %+v", state)
+	}
+
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		chunk := make([]byte, 1024)
+		flusher, _ := w.(http.Flusher)
+		for {
+			if _, err := w.Write(chunk); err != nil {
+				return
+			}
+			if flusher != nil {
+				flusher.Flush()
+			}
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(50 * time.Millisecond):
+			}
+		}
+	}))
+	t.Cleanup(slow.Close)
+	params, _ = json.Marshal(SpeedTestParams{URL: slow.URL, Duration: 10})
+	done := make(chan SpeedTestState, 1)
+	go func() {
+		var result SpeedTestState
+		_ = json.Unmarshal([]byte(HandleStartDownloadSpeedTest(string(params))), &result)
+		done <- result
+	}()
+	time.Sleep(300 * time.Millisecond)
+	HandleCancelDownloadSpeedTest()
+	select {
+	case result := <-done:
+		if result.Error != speedTestErrorCancelled {
+			t.Fatalf("error = %q, want cancelled", result.Error)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("cancel did not stop download test")
+	}
+}
+
+func TestSpeedCounterStopsAtLimit(t *testing.T) {
+	counter := &atomic.Int64{}
+	total := &atomic.Int64{}
+	c := &speedCounter{counter: counter, total: total, limit: 10, cancel: func() {}}
+	if n, err := c.Write(make([]byte, 8)); err != nil || n != 8 {
+		t.Fatalf("write below limit: %d %v", n, err)
+	}
+	if _, err := c.Write(make([]byte, 8)); err != errSpeedTestLimit {
+		t.Fatalf("write at limit err = %v", err)
+	}
+	if counter.Load() != 16 || total.Load() != 16 {
+		t.Fatalf("counter = %d total = %d", counter.Load(), total.Load())
 	}
 }
