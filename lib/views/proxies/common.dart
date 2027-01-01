@@ -169,21 +169,12 @@ class SpeedTestCoordinator extends ChangeNotifier {
         names.add(name);
       }
     }
-    for (final key in _persisted.keys) {
-      if (!proxyIdentityRegistry.isId(key)) {
-        names.add(key);
-      }
-    }
     return names.toList();
   }
 
   double? _persistedSpeedOf(String proxyName) {
     final id = proxyIdentityRegistry.idOf(proxyName);
-    if (id != null) {
-      final speed = _persisted[id];
-      if (speed != null) return speed;
-    }
-    return _persisted[proxyName];
+    return id == null ? null : _persisted[id];
   }
 
   Future<void> ensureLoaded() {
@@ -212,9 +203,6 @@ class SpeedTestCoordinator extends ChangeNotifier {
               _persisted.putIfAbsent(key, () => value.toDouble());
             }
             _restored = true;
-            if (_migrateLegacyKeys()) {
-              _schedulePersist();
-            }
             notifyListeners();
             return;
           }
@@ -228,24 +216,7 @@ class SpeedTestCoordinator extends ChangeNotifier {
 
   void _onIdentityRegistryChanged() {
     if (!_restored) return;
-    if (_migrateLegacyKeys()) {
-      _schedulePersist();
-    }
     notifyListeners();
-  }
-
-  bool _migrateLegacyKeys() {
-    var changed = false;
-    for (final name in proxyIdentityRegistry.names) {
-      final id = proxyIdentityRegistry.idOf(name);
-      if (id == null) continue;
-      final legacy = _persisted[name];
-      if (legacy == null) continue;
-      _persisted.remove(name);
-      _persisted[id] = _persisted[id] ?? legacy;
-      changed = true;
-    }
-    return changed;
   }
 
   void _schedulePersist() {
@@ -260,7 +231,8 @@ class SpeedTestCoordinator extends ChangeNotifier {
   }
 
   void _recordPersisted(String name, double speed) {
-    final key = proxyIdentityRegistry.idOf(name) ?? name;
+    final key = proxyIdentityRegistry.idOf(name);
+    if (key == null) return;
     _persisted.remove(key);
     _persisted[key] = speed;
     while (_persisted.length > _maxPersisted) {

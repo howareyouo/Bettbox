@@ -11,6 +11,17 @@ void main() {
   test(
     'persists completed speeds and restores them after restart/cancel',
     () async {
+      addTearDown(proxyIdentityRegistry.clear);
+      proxyIdentityRegistry.updateGroups([
+        const Group(
+          type: GroupType.Selector,
+          name: 'G',
+          all: [
+            Proxy(name: 'node-a', type: 'Vless', id: 'id-a'),
+            Proxy(name: 'node-b', type: 'Vless', id: 'id-b'),
+          ],
+        ),
+      ]);
       final store = <String, String>{};
       Future<String> readStore(String key) async => store[key] ?? '';
       Future<void> writeStore(String key, Map<String, double> data) async {
@@ -21,7 +32,7 @@ void main() {
         readStore: readStore,
         writeStore: writeStore,
         isCoreReady: () async => true,
-      cancelDownloadSpeedTest: () async {},
+        cancelDownloadSpeedTest: () async {},
       );
       await first.ensureLoaded();
       first.setSpeed('node-a', null, running: true);
@@ -113,7 +124,7 @@ void main() {
   });
 
   test(
-    'persists speeds by proxy identity across rename and migrates legacy names',
+    'persists speeds by proxy identity across rename and ignores legacy names',
     () async {
       addTearDown(proxyIdentityRegistry.clear);
       const oldGroup = Group(
@@ -149,18 +160,19 @@ void main() {
       await coordinator.ensureLoaded();
 
       proxyIdentityRegistry.updateGroups([legacyGroup]);
-      expect(coordinator.entryOf('Legacy Name')?.speed, 2048);
+      expect(coordinator.entryOf('Legacy Name'), isNull);
+      expect(coordinator.entryOf('Old Name'), isNull);
       await Future<void>.delayed(Duration.zero);
       Map<String, dynamic> stored() => Map<String, dynamic>.from(
         json.decode(store['proxy_speed_results']!) as Map,
       );
-      expect(stored().keys, contains('node-id-b'));
-      expect(stored().keys, isNot(contains('Legacy Name')));
+      expect(stored().containsKey('node-id-b'), isFalse);
 
       proxyIdentityRegistry.updateGroups([oldGroup]);
       coordinator.setSpeed('Old Name', 1024);
       await Future<void>.delayed(Duration.zero);
       expect(stored()['node-id-a'], 1024);
+      expect(stored().containsKey('node-id-b'), isFalse);
 
       proxyIdentityRegistry.updateGroups([renamedGroup]);
       expect(coordinator.entryOf('New Name')?.speed, 1024);
@@ -179,8 +191,19 @@ void main() {
   test(
     'retries restore until core store is ready and merges before write',
     () async {
+      addTearDown(proxyIdentityRegistry.clear);
+      proxyIdentityRegistry.updateGroups([
+        const Group(
+          type: GroupType.Selector,
+          name: 'G',
+          all: [
+            Proxy(name: 'node-old', type: 'Vless', id: 'node-id-old'),
+            Proxy(name: 'node-new', type: 'Vless', id: 'node-id-new'),
+          ],
+        ),
+      ]);
       var coreReady = false;
-      final persisted = <String, double>{'node-old': 3 * 1024 * 1024.0};
+      final persisted = <String, double>{'node-id-old': 3 * 1024 * 1024.0};
       final coordinator = SpeedTestCoordinator(
         isCoreReady: () async => coreReady,
         cancelDownloadSpeedTest: () async {},
@@ -203,7 +226,8 @@ void main() {
       final secondCoordinator = SpeedTestCoordinator(
         isCoreReady: () async => true,
         cancelDownloadSpeedTest: () async {},
-        readStore: (_) async => json.encode({'node-old': 3 * 1024 * 1024.0}),
+        readStore: (_) async =>
+            json.encode({'node-id-old': 3 * 1024 * 1024.0}),
         writeStore: (_, data) async {
           persisted
             ..clear()
@@ -213,7 +237,10 @@ void main() {
       secondCoordinator.setSpeed('node-new', 6 * 1024 * 1024);
       await secondCoordinator.ensureLoaded();
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      expect(persisted.keys, containsAll(['node-old', 'node-new']));
+      expect(
+        persisted.keys,
+        containsAll(['node-id-old', 'node-id-new']),
+      );
     },
   );
 }

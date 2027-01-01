@@ -7,8 +7,6 @@ class ProxyIdentityRegistry extends ChangeNotifier {
 
   String? idOf(String name) => _idByName[name];
 
-  bool isId(String value) => _namesById.containsKey(value);
-
   List<String> namesOf(String id) => _namesById[id] ?? const [];
 
   Iterable<String> get names => _idByName.keys;
