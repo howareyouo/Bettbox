@@ -72,7 +72,6 @@ class GlobalState {
   late AppState appState;
   bool isPre = true;
 
-  bool get isPreRelease => isPre && !kDebugMode && !AppIdentity.isDev;
   String? coreSHA256;
   late PackageInfo packageInfo;
   VoidCallback? focusDashboardStartSwitch;

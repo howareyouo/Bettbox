@@ -429,9 +429,9 @@ class Request {
             remoteVersion.replaceAll('v', ''),
             version,
           );
-          final hasUpdate =
-              compared > 0 || (compared == 0 && globalState.isPreRelease);
-          if (!hasUpdate) return null;
+          // 只在远端发布版本号更高时提示：pre/dev 构建的版本号与最新正式版
+          // 相同时不应反复提示更新（下载到的其实是同一个版本）。
+          if (compared <= 0) return null;
           return {
             'tag_name': remoteVersion,
             'html_url': 'https://github.com/$repository/releases/latest',
